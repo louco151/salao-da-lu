@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salão da Lu — BellaGestão</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        cream: '#FFF9F7',
+                        salmon: {
+                            50: '#FFF4F1', 100: '#FDE8E1', 200: '#FBE4DC', 300: '#F7D1C4',
+                            400: '#F4A39D', 500: '#F28482', 600: '#E56B6F', 700: '#CC5559',
+                            800: '#A84246', 900: '#7E3134'
+                        },
+                        warm: { text: '#3D3130', muted: '#7A6866', light: '#A89693' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #FFF9F7; color: #3D3130; }
+        .tab-active { background-color: #FDE8E1; color: #CC5559; font-weight: 600; }
+        .fade-in { animation: fadeIn 0.22s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-cream text-warm-text antialiased min-h-screen flex flex-col md:flex-row overflow-x-hidden">
+    <div id="login-screen" class="fixed inset-0 z-[100] bg-gradient-to-br from-salmon-50 via-cream to-salmon-100 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl shadow-xl border border-salmon-100 p-6 sm:p-8 space-y-6 fade-in">
+            <div class="text-center space-y-2">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-salmon-500 to-salmon-600 flex items-center justify-center text-white shadow-lg shadow-salmon-200">
+                    <i data-lucide="sparkles" class="w-7 h-7"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-warm-text tracking-tight">Salão da Lu</h1>
+                <p class="text-xs text-warm-muted">BellaGestão • Acesse sua conta para continuar</p>
+            </div>
+            <div class="space-y-3">
+                <button type="button" onclick="window.signInWithGoogle && window.signInWithGoogle()" class="w-full bg-white hover:bg-salmon-50 border border-salmon-200 text-warm-text font-semibold py-3 rounded-xl text-sm flex items-center justify-center gap-2.5 transition">
+                    <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-9.37z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.26v3.1C3.23 21.3 7.31 24 12 24z"/>
+                        <path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.62H1.26C.46 8.21 0 10.05 0 12s.46 3.79 1.26 5.38l4.02-3.1z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.23 2.7 1.26 6.62l4.02 3.1c.95-2.85 3.6-4.96 6.72-4.97z"/>
+                    </svg>
+                    <span>Entrar com Google</span>
+                </button>
+                <button type="button" onclick="window.forceHardReload && window.forceHardReload()" class="w-full text-xs text-warm-muted hover:text-salmon-700 py-2 rounded-xl transition">
+                    Limpar cache e recarregar
+                </button>
+                <p id="login-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-100 rounded-xl px-3 py-2 text-center"></p>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-shell" class="flex-1 flex flex-col min-w-0">
+        <header class="md:hidden sticky top-0 z-30 bg-white/95 border-b border-salmon-100 px-4 py-3 flex items-center justify-between">
+            <span class="font-bold text-base text-warm-text">Salão da Lu</span>
+            <button type="button" onclick="window.signInWithGoogle && window.signInWithGoogle()" class="text-xs font-semibold text-salmon-700 bg-salmon-50 px-3 py-1.5 rounded-lg">
+                Entrar
+            </button>
+        </header>
+        <main id="main-content" class="flex-1 p-4 sm:p-6">
+            <div id="app-status" class="max-w-xl mx-auto bg-white border border-salmon-100 rounded-2xl p-5 text-sm text-warm-muted flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <span id="app-status-text">Carregando Salão da Lu...</span>
+                <button type="button" onclick="window.forceHardReload && window.forceHardReload()" class="text-xs font-semibold text-salmon-700 bg-salmon-50 hover:bg-salmon-100 px-3 py-1.5 rounded-lg self-start sm:self-auto">
+                    Recarregar sem cache
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4"></div>
+
+    <script>
+        const STORAGE_KEY = 'bella_gestao_salao_v3';
+        let state = { loggedUserId: 'admin', professionals: [] };
+        let isAuthenticated = false;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) state = JSON.parse(raw);
+            } catch (e) {}
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            if (typeof window.syncStateToCloud === 'function') {
+                window.syncStateToCloud(state);
+            }
+        }
+
+        function renderLoggedUserSelector() {}
+
+        function initUI() {
+            renderLoggedUserSelector();
+            isAuthenticated = false;
+            document.getElementById('login-screen').classList.remove('hidden');
+            const statusEl = document.getElementById('app-status-text');
+            if (statusEl) statusEl.textContent = 'Faça login com sua conta Google para acessar o Salão da Lu.';
+            if (window.lucide) lucide.createIcons();
+        }
+
+        window.setAppStatus = function setAppStatus(msg) {
+            const statusEl = document.getElementById('app-status-text');
+            if (statusEl) statusEl.textContent = msg;
+        };
+
+        window.forceHardReload = async function forceHardReload() {
+            try {
+                if ('caches' in window) {
+                    const keys = await caches.keys();
+                    await Promise.all(keys.map((k) => caches.delete(k)));
+                }
+                if ('serviceWorker' in navigator) {
+                    const regs = await navigator.serviceWorker.getRegistrations();
+                    await Promise.all(regs.map((r) => r.unregister()));
+                }
+            } catch (e) {}
+            const url = new URL(window.location.href);
+            url.searchParams.set('v', Date.now().toString());
+            window.location.replace(url.toString());
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            initUI();
+            setTimeout(() => {
+                const loginEl = document.getElementById('login-screen');
+                if (loginEl && loginEl.classList.contains('hidden') && typeof window.renderAll !== 'function') {
+                    loginEl.classList.remove('hidden');
+                    window.setAppStatus && window.setAppStatus('Sessão antiga detectada. Clique em "Entrar" ou "Recarregar sem cache".');
+                }
+            }, 2500);
+        });
+    </script>
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            onAuthStateChanged,
+            signOut
+        } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            onSnapshot
+        } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+        const firebaseConfig = {
+            apiKey: 'AIzaSyAjlyRbkkA5XnZLbQLKxyJU1M-QU8Y5-W8',
+            authDomain: 'salao-da-lu-6a70e.firebaseapp.com',
+            projectId: 'salao-da-lu-6a70e',
+            storageBucket: 'salao-da-lu-6a70e.firebasestorage.app',
+            messagingSenderId: '1048894022384',
+            appId: '1:1048894022384:web:491adeef78cb9c3e7b1835',
+            measurementId: 'G-BWQL9Q05DT'
+        };
+
+        const ADMIN_EMAILS = ['salaodaluguaiba@gmail.com', 'loukco.2@gmail.com'];
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const provider = new GoogleAuthProvider();
+        let unsubscribeState = null;
+
+        function showLoginError(msg) {
+            const el = document.getElementById('login-error');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        function clearLoginError() {
+            const el = document.getElementById('login-error');
+            if (!el) return;
+            el.textContent = '';
+            el.classList.add('hidden');
+        }
+
+        async function isEmailAuthorized(email) {
+            const normalized = (email || '').trim().toLowerCase();
+            if (!normalized) return { ok: false, role: null };
+            if (ADMIN_EMAILS.includes(normalized)) return { ok: true, role: 'admin' };
+            try {
+                const snap = await getDoc(doc(db, 'usuarios_autorizados', normalized));
+                if (snap.exists()) {
+                    const role = (snap.data()?.role || 'staff').toLowerCase();
+                    return { ok: true, role };
+                }
+            } catch (err) {
+                console.error('Erro ao verificar autorização:', err);
+            }
+            return { ok: false, role: null };
+        }
+
+        function formatFirebaseAuthError(err, email = '') {
+            const code = err?.code || '';
+            if (code === 'permission-denied') {
+                return `Permissão negada no Firestore para ${email || 'esta conta'}. Verifique as Regras e a coleção usuarios_autorizados.`;
+            }
+            if (code === 'auth/popup-blocked') {
+                return 'O navegador bloqueou o pop-up do Google. Permita pop-ups para este site.';
+            }
+            if (code === 'auth/unauthorized-domain') {
+                return 'Domínio não autorizado no Firebase Authentication. Adicione o domínio do Netlify em Authorized domains.';
+            }
+            return `Falha na autenticação${code ? ` (${code})` : ''}.`;
+        }
+
+        function renderAuthenticatedFallback(email, role, note = '') {
+            const main = document.getElementById('main-content');
+            if (!main) return;
+            main.innerHTML = `
+                <div class="max-w-xl mx-auto bg-white border border-salmon-100 rounded-2xl p-6 space-y-4">
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-bold text-warm-text">Sessão Google ativa</h2>
+                            <p class="text-xs text-warm-muted">${email} • Perfil: <strong>${role}</strong></p>
+                        </div>
+                        <button type="button" onclick="window.logout && window.logout()" class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg">
+                            Sair
+                        </button>
+                    </div>
+                    <p class="text-sm text-warm-muted">
+                        ${note || 'Autenticado com sucesso, mas o módulo completo da interface não foi carregado neste arquivo.'}
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="window.forceHardReload && window.forceHardReload()" class="text-xs font-semibold text-salmon-700 bg-salmon-50 hover:bg-salmon-100 px-3 py-2 rounded-lg">
+                            Recarregar sem cache
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.signInWithGoogle = async function signInWithGoogle() {
+            clearLoginError();
+            try {
+                const result = await signInWithPopup(auth, provider);
+                const email = (result.user?.email || '').toLowerCase();
+                window.setAppStatus && window.setAppStatus(`Verificando permissão para ${email}...`);
+                const authCheck = await isEmailAuthorized(email);
+                if (!authCheck.ok) {
+                    await signOut(auth);
+                    showLoginError(`A conta ${email} não está autorizada (verifique usuarios_autorizados/${email} com campo role).`);
+                    return;
+                }
+                clearLoginError();
+                document.getElementById('login-screen')?.classList.add('hidden');
+                state.loggedUserId = authCheck.role === 'admin' ? 'admin' : email;
+                if (typeof window.renderAll === 'function') {
+                    window.renderAll();
+                } else {
+                    renderAuthenticatedFallback(email, authCheck.role);
+                }
+            } catch (err) {
+                console.error('Erro no login Google:', err);
+                if (err?.code !== 'auth/popup-closed-by-user') {
+                    showLoginError(formatFirebaseAuthError(err, auth.currentUser?.email || ''));
+                }
+            }
+        };
+
+        window.logout = async function logout() {
+            if (unsubscribeState) {
+                unsubscribeState();
+                unsubscribeState = null;
+            }
+            await signOut(auth);
+            document.getElementById('login-screen')?.classList.remove('hidden');
+        };
+
+        window.syncStateToCloud = async function syncStateToCloud(nextState) {
+            if (!auth.currentUser?.email) return;
+            const email = auth.currentUser.email.toLowerCase();
+            if (email === 'loukco.2@gmail.com') return;
+            const authCheck = await isEmailAuthorized(email);
+            if (!authCheck.ok) return;
+            try {
+                await setDoc(doc(db, 'salao_da_lu', 'estado_principal'), nextState, { merge: true });
+            } catch (err) {
+                console.error('Falha ao sincronizar com Firestore:', err);
+            }
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            if (unsubscribeState) {
+                unsubscribeState();
+                unsubscribeState = null;
+            }
+            if (!user?.email) {
+                document.getElementById('login-screen')?.classList.remove('hidden');
+                window.setAppStatus && window.setAppStatus('Faça login com sua conta Google para acessar o Salão da Lu.');
+                return;
+            }
+            const email = user.email.toLowerCase();
+            window.setAppStatus && window.setAppStatus(`Validando acesso de ${email}...`);
+            let authCheck = { ok: false, role: null };
+            try {
+                authCheck = await isEmailAuthorized(email);
+            } catch (err) {
+                console.error('Erro ao validar usuário:', err);
+                showLoginError(formatFirebaseAuthError(err, email));
+                window.setAppStatus && window.setAppStatus(formatFirebaseAuthError(err, email));
+                return;
+            }
+            if (!authCheck.ok) {
+                await signOut(auth);
+                const msg = `A conta ${email} não tem permissão neste salão (verifique usuarios_autorizados/${email} com campo role).`;
+                showLoginError(msg);
+                window.setAppStatus && window.setAppStatus(msg);
+                return;
+            }
+            clearLoginError();
+            document.getElementById('login-screen')?.classList.add('hidden');
+            state.loggedUserId = authCheck.role === 'admin' ? 'admin' : email;
+            if (typeof window.renderAll === 'function') {
+                window.renderAll();
+            } else {
+                renderAuthenticatedFallback(email, authCheck.role);
+            }
+
+            unsubscribeState = onSnapshot(doc(db, 'salao_da_lu', 'estado_principal'), (snap) => {
+                if (!snap.exists()) return;
+                const cloudData = snap.data();
+                state = { ...state, ...cloudData };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                if (typeof window.renderAll === 'function') {
+                    window.renderAll();
+                } else {
+                    renderAuthenticatedFallback(email, authCheck.role, 'Dados sincronizados com o Firestore.');
+                }
+            }, (err) => {
+                console.error('Erro no onSnapshot:', err);
+                const msg = formatFirebaseAuthError(err, email);
+                window.setAppStatus && window.setAppStatus(msg);
+                renderAuthenticatedFallback(email, authCheck.role, msg);
+            });
+        });
+    </script>
+</body>
+</html>
