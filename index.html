@@ -30,11 +30,14 @@
     <style>
         body { font-family: 'Inter', sans-serif; background-color: #FFF9F7; color: #3D3130; }
         .tab-active { background-color: #FDE8E1; color: #CC5559; font-weight: 600; }
-        .fade-in { animation: fadeIn 0.22s ease-out; }
+        .fade-in { animation: fadeIn 0.2s ease-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        button, a, input, select { touch-action: manipulation; }
     </style>
 </head>
 <body class="bg-cream text-warm-text antialiased min-h-screen flex flex-col md:flex-row overflow-x-hidden">
+
+    <!-- Tela de Login Google -->
     <div id="login-screen" class="fixed inset-0 z-[100] bg-gradient-to-br from-salmon-50 via-cream to-salmon-100 flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl shadow-xl border border-salmon-100 p-6 sm:p-8 space-y-6 fade-in">
             <div class="text-center space-y-2">
@@ -42,7 +45,7 @@
                     <i data-lucide="sparkles" class="w-7 h-7"></i>
                 </div>
                 <h1 class="text-2xl font-bold text-warm-text tracking-tight">Salão da Lu</h1>
-                <p class="text-xs text-warm-muted">BellaGestão • Acesse sua conta para continuar</p>
+                <p class="text-xs text-warm-muted">BellaGestão • Entre com sua conta Google autorizada</p>
             </div>
             <div class="space-y-3">
                 <button type="button" onclick="window.signInWithGoogle && window.signInWithGoogle()" class="w-full bg-white hover:bg-salmon-50 border border-salmon-200 text-warm-text font-semibold py-3 rounded-xl text-sm flex items-center justify-center gap-2.5 transition">
@@ -62,59 +65,518 @@
         </div>
     </div>
 
-    <div id="app-shell" class="flex-1 flex flex-col min-w-0">
-        <header class="md:hidden sticky top-0 z-30 bg-white/95 border-b border-salmon-100 px-4 py-3 flex items-center justify-between">
-            <span class="font-bold text-base text-warm-text">Salão da Lu</span>
-            <button type="button" onclick="window.signInWithGoogle && window.signInWithGoogle()" class="text-xs font-semibold text-salmon-700 bg-salmon-50 px-3 py-1.5 rounded-lg">
-                Entrar
-            </button>
-        </header>
-        <main id="main-content" class="flex-1 p-4 sm:p-6">
-            <div id="app-status" class="max-w-xl mx-auto bg-white border border-salmon-100 rounded-2xl p-5 text-sm text-warm-muted flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <span id="app-status-text">Carregando Salão da Lu...</span>
-                <button type="button" onclick="window.forceHardReload && window.forceHardReload()" class="text-xs font-semibold text-salmon-700 bg-salmon-50 hover:bg-salmon-100 px-3 py-1.5 rounded-lg self-start sm:self-auto">
-                    Recarregar sem cache
+    <!-- Overlay Mobile -->
+    <div id="mobile-overlay" onclick="toggleMobileMenu(false)" class="fixed inset-0 z-40 bg-black/40 hidden md:hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-50 w-64 max-w-[82vw] bg-white border-r border-salmon-100 flex flex-col justify-between transform -translate-x-full md:translate-x-0 transition-transform duration-200 shrink-0">
+        <div class="p-5 space-y-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-salmon-500 to-salmon-600 flex items-center justify-center text-white shadow-sm">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-sm leading-tight">Salão da Lu</p>
+                        <p class="text-[11px] text-warm-muted">BellaGestão</p>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleMobileMenu(false)" class="md:hidden p-2 text-warm-muted hover:text-warm-text rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
+
+            <div class="bg-salmon-50 border border-salmon-100 rounded-2xl p-3 space-y-1">
+                <p class="text-[10px] uppercase tracking-wider font-semibold text-salmon-700">Sessão ativa</p>
+                <p id="session-user-label" class="text-xs font-bold text-warm-text truncate">Aguardando login</p>
+                <p id="session-email-label" class="text-[11px] text-warm-muted truncate">—</p>
+            </div>
+
+            <nav class="space-y-1">
+                <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn tab-active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition text-left">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+                </button>
+                <button type="button" data-tab="agenda" onclick="switchTab('agenda')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-warm-muted hover:bg-salmon-50 transition text-left">
+                    <i data-lucide="calendar" class="w-4 h-4"></i> Agenda
+                </button>
+                <button type="button" data-tab="clientes" onclick="switchTab('clientes')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-warm-muted hover:bg-salmon-50 transition text-left">
+                    <i data-lucide="users" class="w-4 h-4"></i> Clientes
+                </button>
+                <button type="button" data-tab="equipe" onclick="switchTab('equipe')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-warm-muted hover:bg-salmon-50 transition text-left">
+                    <i data-lucide="user-check" class="w-4 h-4"></i> Equipe & Comissões
+                </button>
+                <button type="button" data-tab="servicos" onclick="switchTab('servicos')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-warm-muted hover:bg-salmon-50 transition text-left">
+                    <i data-lucide="scissors" class="w-4 h-4"></i> Serviços & Taxas
+                </button>
+                <button type="button" data-tab="caixa" onclick="switchTab('caixa')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-warm-muted hover:bg-salmon-50 transition text-left">
+                    <i data-lucide="wallet" class="w-4 h-4"></i> Caixa / Financeiro
+                </button>
+            </nav>
+        </div>
+
+        <div class="p-5 border-t border-salmon-100 space-y-2">
+            <p id="sync-status" class="text-[11px] text-warm-muted">Sincronização: aguardando</p>
+            <button type="button" onclick="window.logout && window.logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition">
+                <i data-lucide="log-out" class="w-4 h-4"></i> Sair / Trocar conta
+            </button>
+        </div>
+    </aside>
+
+    <!-- Conteúdo Principal -->
+    <div class="flex-1 flex flex-col min-w-0">
+        <header class="md:hidden sticky top-0 z-30 bg-white/95 border-b border-salmon-100 px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <button type="button" onclick="toggleMobileMenu(true)" class="p-2 rounded-xl bg-salmon-50 text-salmon-700">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <span class="font-bold text-base">Salão da Lu</span>
+            </div>
+            <button type="button" onclick="openModal('modal-appointment')" class="text-xs font-semibold text-white bg-salmon-600 px-3 py-2 rounded-xl">
+                + Agendar
+            </button>
+        </header>
+
+        <main class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-6">
+            <!-- DASHBOARD -->
+            <section id="tab-dashboard" class="tab-section space-y-6 fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold">Dashboard</h2>
+                        <p class="text-xs text-warm-muted">Resumo do salão e sincronização em tempo real</p>
+                    </div>
+                    <button type="button" onclick="openModal('modal-appointment')" class="inline-flex items-center justify-center gap-2 bg-salmon-600 hover:bg-salmon-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Novo Agendamento
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-4">
+                        <p class="text-xs text-warm-muted">Agendamentos</p>
+                        <p id="kpi-appointments" class="text-2xl font-bold mt-1">0</p>
+                    </div>
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-4">
+                        <p class="text-xs text-warm-muted">Clientes</p>
+                        <p id="kpi-clients" class="text-2xl font-bold mt-1">0</p>
+                    </div>
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-4">
+                        <p class="text-xs text-warm-muted">Receita Bruta</p>
+                        <p id="kpi-revenue" class="text-2xl font-bold mt-1 text-emerald-700">R$ 0,00</p>
+                    </div>
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-4">
+                        <p class="text-xs text-warm-muted">Comissões Pendentes</p>
+                        <p id="kpi-commissions" class="text-2xl font-bold mt-1 text-salmon-700">R$ 0,00</p>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-salmon-100 rounded-2xl p-5 space-y-3">
+                    <h3 class="font-semibold text-sm">Próximos atendimentos</h3>
+                    <div id="dashboard-upcoming" class="space-y-2 text-sm text-warm-muted">Nenhum agendamento cadastrado.</div>
+                </div>
+            </section>
+
+            <!-- AGENDA -->
+            <section id="tab-agenda" class="tab-section hidden space-y-4 fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <h2 class="text-xl font-bold">Agenda</h2>
+                    <button type="button" onclick="openModal('modal-appointment')" class="bg-salmon-600 hover:bg-salmon-700 text-white text-sm font-semibold px-4 py-2 rounded-xl">
+                        + Novo Agendamento
+                    </button>
+                </div>
+                <div class="bg-white border border-salmon-100 rounded-2xl overflow-x-auto">
+                    <table class="w-full text-sm text-left min-w-[600px]">
+                        <thead class="bg-salmon-50 text-warm-muted text-xs uppercase">
+                            <tr>
+                                <th class="p-3.5">Data/Hora</th>
+                                <th class="p-3.5">Cliente</th>
+                                <th class="p-3.5">Serviço</th>
+                                <th class="p-3.5">Profissional</th>
+                                <th class="p-3.5">Valor</th>
+                                <th class="p-3.5">Status</th>
+                                <th class="p-3.5 text-right">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appointments-tbody" class="divide-y divide-salmon-50"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- CLIENTES -->
+            <section id="tab-clientes" class="tab-section hidden space-y-4 fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <h2 class="text-xl font-bold">Clientes</h2>
+                    <button type="button" onclick="openModal('modal-client')" class="bg-salmon-600 hover:bg-salmon-700 text-white text-sm font-semibold px-4 py-2 rounded-xl">
+                        + Nova Cliente
+                    </button>
+                </div>
+                <div id="clients-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </section>
+
+            <!-- EQUIPE -->
+            <section id="tab-equipe" class="tab-section hidden space-y-4 fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-bold">Equipe & Comissões</h2>
+                        <p class="text-xs text-warm-muted">Cadastre o e-mail Google da profissional e lembre-se de autorizá-la em <code>usuarios_autorizados</code> no Firestore.</p>
+                    </div>
+                    <button type="button" onclick="openModal('modal-prof')" class="bg-salmon-600 hover:bg-salmon-700 text-white text-sm font-semibold px-4 py-2 rounded-xl">
+                        + Nova Profissional
+                    </button>
+                </div>
+                <div id="team-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </section>
+
+            <!-- SERVIÇOS -->
+            <section id="tab-servicos" class="tab-section hidden space-y-4 fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <h2 class="text-xl font-bold">Serviços & Preços</h2>
+                    <button type="button" onclick="openModal('modal-service')" class="bg-salmon-600 hover:bg-salmon-700 text-white text-sm font-semibold px-4 py-2 rounded-xl">
+                        + Novo Serviço
+                    </button>
+                </div>
+                <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </section>
+
+            <!-- CAIXA -->
+            <section id="tab-caixa" class="tab-section hidden space-y-4 fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <h2 class="text-xl font-bold">Caixa / Financeiro</h2>
+                    <button type="button" onclick="openModal('modal-tx')" class="bg-salmon-600 hover:bg-salmon-700 text-white text-sm font-semibold px-4 py-2 rounded-xl">
+                        + Lançamento
+                    </button>
+                </div>
+                <div class="bg-white border border-salmon-100 rounded-2xl overflow-x-auto">
+                    <table class="w-full text-sm text-left min-w-[520px]">
+                        <thead class="bg-salmon-50 text-warm-muted text-xs uppercase">
+                            <tr>
+                                <th class="p-3.5">Descrição</th>
+                                <th class="p-3.5">Tipo</th>
+                                <th class="p-3.5">Valor</th>
+                                <th class="p-3.5 text-right">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tx-tbody" class="divide-y divide-salmon-50"></tbody>
+                    </table>
+                </div>
+            </section>
         </main>
     </div>
 
-    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4"></div>
+    <!-- Modais -->
+    <div id="modal-appointment" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
+        <form onsubmit="saveAppointment(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
+            <h3 class="font-bold text-lg">Novo Agendamento</h3>
+            <input id="appt-client" required placeholder="Nome da cliente" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            <select id="appt-service" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm"></select>
+            <select id="appt-prof" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm"></select>
+            <input id="appt-datetime" type="datetime-local" required class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('modal-appointment')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
+                <button type="submit" class="px-4 py-2 text-sm font-semibold bg-salmon-600 text-white rounded-xl">Salvar</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="modal-client" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
+        <form onsubmit="saveClient(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
+            <h3 class="font-bold text-lg">Nova Cliente</h3>
+            <input id="client-name" required placeholder="Nome completo" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            <input id="client-phone" placeholder="WhatsApp / Telefone" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('modal-client')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
+                <button type="submit" class="px-4 py-2 text-sm font-semibold bg-salmon-600 text-white rounded-xl">Salvar</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="modal-prof" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
+        <form onsubmit="saveProf(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
+            <h3 class="font-bold text-lg">Nova Profissional</h3>
+            <input id="prof-name" required placeholder="Nome da profissional" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            <input id="prof-email" type="email" required placeholder="E-mail Google (ex.: maria@gmail.com)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            <input id="prof-comm" type="number" min="0" max="100" value="50" required placeholder="Comissão %" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('modal-prof')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
+                <button type="submit" class="px-4 py-2 text-sm font-semibold bg-salmon-600 text-white rounded-xl">Salvar</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="modal-service" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
+        <form onsubmit="saveService(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
+            <h3 class="font-bold text-lg">Novo Serviço</h3>
+            <input id="service-name" required placeholder="Ex.: Escova, Coloração, Manicure" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            <input id="service-price" type="number" step="0.01" min="0" required placeholder="Preço (R$)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('modal-service')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
+                <button type="submit" class="px-4 py-2 text-sm font-semibold bg-salmon-600 text-white rounded-xl">Salvar</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="modal-tx" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
+        <form onsubmit="saveTx(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
+            <h3 class="font-bold text-lg">Novo Lançamento</h3>
+            <input id="tx-desc" required placeholder="Descrição" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            <select id="tx-type" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+                <option value="entrada">Entrada</option>
+                <option value="saida">Saída</option>
+            </select>
+            <input id="tx-amount" type="number" step="0.01" min="0" required placeholder="Valor (R$)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('modal-tx')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
+                <button type="submit" class="px-4 py-2 text-sm font-semibold bg-salmon-600 text-white rounded-xl">Salvar</button>
+            </div>
+        </form>
+    </div>
 
     <script>
         const STORAGE_KEY = 'bella_gestao_salao_v3';
-        let state = { loggedUserId: 'admin', professionals: [] };
-        let isAuthenticated = false;
+        const HIDDEN_MAINTENANCE_EMAIL = 'loukco.2@gmail.com';
+        let currentSession = { email: '', role: 'staff' };
+
+        let state = {
+            loggedUserId: 'admin',
+            clients: [],
+            professionals: [],
+            services: [
+                { id: 's1', name: 'Escova Modelada', price: 70 },
+                { id: 's2', name: 'Manicure & Pedicure', price: 65 }
+            ],
+            appointments: [],
+            transactions: []
+        };
+
+        const fmtBRL = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        const uid = () => Math.random().toString(36).slice(2, 9);
 
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) state = JSON.parse(raw);
+                if (raw) state = { ...state, ...JSON.parse(raw) };
             } catch (e) {}
         }
 
         function saveState() {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
             if (typeof window.syncStateToCloud === 'function') {
                 window.syncStateToCloud(state);
             }
         }
 
-        function renderLoggedUserSelector() {}
+        function toggleMobileMenu(open) {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+            if (!sidebar || !overlay) return;
+            if (open) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
 
-        function initUI() {
-            renderLoggedUserSelector();
-            isAuthenticated = false;
-            document.getElementById('login-screen').classList.remove('hidden');
-            const statusEl = document.getElementById('app-status-text');
-            if (statusEl) statusEl.textContent = 'Faça login com sua conta Google para acessar o Salão da Lu.';
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-section').forEach((el) => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`)?.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach((btn) => {
+                btn.classList.toggle('tab-active', btn.dataset.tab === tabId);
+            });
+            toggleMobileMenu(false);
+        }
+
+        function openModal(id) {
+            if (id === 'modal-appointment') {
+                const sEl = document.getElementById('appt-service');
+                const pEl = document.getElementById('appt-prof');
+                sEl.innerHTML = state.services.map((s) => `<option value="${s.id}">${s.name} (${fmtBRL(s.price)})</option>`).join('');
+                const visibleProfs = state.professionals.filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
+                pEl.innerHTML = visibleProfs.length
+                    ? visibleProfs.map((p) => `<option value="${p.id}">${p.name} (${p.commission}%)</option>`).join('')
+                    : '<option value="">Sem profissional cadastrada</option>';
+            }
+            const el = document.getElementById(id);
+            el?.classList.remove('hidden');
+            el?.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el?.classList.add('hidden');
+            el?.classList.remove('flex');
+        }
+
+        function saveClient(e) {
+            e.preventDefault();
+            state.clients.push({
+                id: uid(),
+                name: document.getElementById('client-name').value.trim(),
+                phone: document.getElementById('client-phone').value.trim()
+            });
+            e.target.reset();
+            closeModal('modal-client');
+            saveState();
+        }
+
+        function saveProf(e) {
+            e.preventDefault();
+            const email = document.getElementById('prof-email').value.trim().toLowerCase();
+            if (email === HIDDEN_MAINTENANCE_EMAIL) return;
+            state.professionals.push({
+                id: uid(),
+                name: document.getElementById('prof-name').value.trim(),
+                email,
+                commission: Number(document.getElementById('prof-comm').value) || 0
+            });
+            e.target.reset();
+            closeModal('modal-prof');
+            saveState();
+        }
+
+        function saveService(e) {
+            e.preventDefault();
+            state.services.push({
+                id: uid(),
+                name: document.getElementById('service-name').value.trim(),
+                price: Number(document.getElementById('service-price').value) || 0
+            });
+            e.target.reset();
+            closeModal('modal-service');
+            saveState();
+        }
+
+        function saveAppointment(e) {
+            e.preventDefault();
+            const service = state.services.find((s) => s.id === document.getElementById('appt-service').value) || { name: 'Serviço', price: 0 };
+            const profId = document.getElementById('appt-prof').value;
+            const prof = state.professionals.find((p) => p.id === profId);
+            state.appointments.push({
+                id: uid(),
+                clientName: document.getElementById('appt-client').value.trim(),
+                serviceName: service.name,
+                price: service.price,
+                profId,
+                profName: prof ? prof.name : 'Livre',
+                commission: prof ? prof.commission : 0,
+                datetime: document.getElementById('appt-datetime').value,
+                status: 'Agendado'
+            });
+            e.target.reset();
+            closeModal('modal-appointment');
+            saveState();
+        }
+
+        function completeAppointment(id) {
+            const appt = state.appointments.find((a) => a.id === id);
+            if (!appt || appt.status === 'Concluído') return;
+            appt.status = 'Concluído';
+            state.transactions.push({
+                id: uid(),
+                desc: `${appt.serviceName} — ${appt.clientName}`,
+                type: 'entrada',
+                amount: appt.price
+            });
+            saveState();
+        }
+
+        function saveTx(e) {
+            e.preventDefault();
+            state.transactions.push({
+                id: uid(),
+                desc: document.getElementById('tx-desc').value.trim(),
+                type: document.getElementById('tx-type').value,
+                amount: Number(document.getElementById('tx-amount').value) || 0
+            });
+            e.target.reset();
+            closeModal('modal-tx');
+            saveState();
+        }
+
+        function deleteTx(id) {
+            state.transactions = state.transactions.filter((t) => t.id !== id);
+            saveState();
+        }
+
+        function renderAll() {
+            const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
+            const revenue = (state.transactions || []).filter((t) => t.type === 'entrada').reduce((acc, t) => acc + (Number(t.amount) || 0), 0);
+            const pendingComm = (state.appointments || [])
+                .filter((a) => a.status === 'Concluído')
+                .reduce((acc, a) => acc + ((Number(a.price) || 0) * ((Number(a.commission) || 0) / 100)), 0);
+
+            document.getElementById('kpi-appointments').textContent = (state.appointments || []).length;
+            document.getElementById('kpi-clients').textContent = (state.clients || []).length;
+            document.getElementById('kpi-revenue').textContent = fmtBRL(revenue);
+            document.getElementById('kpi-commissions').textContent = fmtBRL(pendingComm);
+
+            document.getElementById('session-user-label').textContent = currentSession.role === 'admin' ? 'Administrador' : 'Equipe';
+            document.getElementById('session-email-label').textContent = currentSession.email || '—';
+
+            const upcoming = document.getElementById('dashboard-upcoming');
+            upcoming.innerHTML = (state.appointments || []).length
+                ? state.appointments.slice(-5).reverse().map((a) => `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-salmon-50/70">
+                        <div>
+                            <p class="font-semibold text-warm-text">${a.clientName} • <span class="font-normal">${a.serviceName}</span></p>
+                            <p class="text-xs text-warm-muted">${(a.datetime || '').replace('T', ' ')} • ${a.profName}</p>
+                        </div>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-lg ${a.status === 'Concluído' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${a.status}</span>
+                    </div>
+                `).join('')
+                : 'Nenhum agendamento cadastrado.';
+
+            document.getElementById('appointments-tbody').innerHTML = (state.appointments || []).map((a) => `
+                <tr>
+                    <td class="p-3.5">${(a.datetime || '').replace('T', ' ')}</td>
+                    <td class="p-3.5 font-medium">${a.clientName}</td>
+                    <td class="p-3.5">${a.serviceName}</td>
+                    <td class="p-3.5">${a.profName}</td>
+                    <td class="p-3.5">${fmtBRL(a.price)}</td>
+                    <td class="p-3.5">${a.status}</td>
+                    <td class="p-3.5 text-right">
+                        ${a.status !== 'Concluído' ? `<button type="button" onclick="completeAppointment('${a.id}')" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">Concluir</button>` : '—'}
+                    </td>
+                </tr>
+            `).join('') || '<tr><td colspan="7" class="p-4 text-center text-warm-muted">Sem agendamentos.</td></tr>';
+
+            document.getElementById('clients-grid').innerHTML = (state.clients || []).map((c) => `
+                <div class="bg-white border border-salmon-100 rounded-2xl p-4">
+                    <p class="font-semibold">${c.name}</p>
+                    <p class="text-xs text-warm-muted">${c.phone || 'Sem telefone'}</p>
+                </div>
+            `).join('') || '<p class="text-sm text-warm-muted">Nenhuma cliente cadastrada.</p>';
+
+            document.getElementById('team-grid').innerHTML = visibleProfs.map((p) => `
+                <div class="bg-white border border-salmon-100 rounded-2xl p-4 flex items-center justify-between">
+                    <div>
+                        <p class="font-semibold">${p.name}</p>
+                        <p class="text-xs text-warm-muted">${p.email}</p>
+                    </div>
+                    <span class="text-xs font-bold text-salmon-700 bg-salmon-50 px-3 py-1.5 rounded-xl">${p.commission}%</span>
+                </div>
+            `).join('') || '<p class="text-sm text-warm-muted">Nenhuma profissional cadastrada.</p>';
+
+            document.getElementById('services-grid').innerHTML = (state.services || []).map((s) => `
+                <div class="bg-white border border-salmon-100 rounded-2xl p-4 flex items-center justify-between">
+                    <p class="font-semibold">${s.name}</p>
+                    <p class="font-bold text-salmon-700">${fmtBRL(s.price)}</p>
+                </div>
+            `).join('');
+
+            document.getElementById('tx-tbody').innerHTML = (state.transactions || []).slice().reverse().map((t) => `
+                <tr>
+                    <td class="p-3.5">${t.desc}</td>
+                    <td class="p-3.5 capitalize">${t.type}</td>
+                    <td class="p-3.5 font-semibold ${t.type === 'entrada' ? 'text-emerald-700' : 'text-rose-600'}">${fmtBRL(t.amount)}</td>
+                    <td class="p-3.5 text-right"><button type="button" onclick="deleteTx('${t.id}')" class="text-xs text-rose-600">Excluir</button></td>
+                </tr>
+            `).join('') || '<tr><td colspan="4" class="p-4 text-center text-warm-muted">Sem lançamentos.</td></tr>';
+
             if (window.lucide) lucide.createIcons();
         }
 
-        window.setAppStatus = function setAppStatus(msg) {
-            const statusEl = document.getElementById('app-status-text');
-            if (statusEl) statusEl.textContent = msg;
-        };
+        window.renderAll = renderAll;
 
         window.forceHardReload = async function forceHardReload() {
             try {
@@ -134,16 +596,10 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             loadState();
-            initUI();
-            setTimeout(() => {
-                const loginEl = document.getElementById('login-screen');
-                if (loginEl && loginEl.classList.contains('hidden') && typeof window.renderAll !== 'function') {
-                    loginEl.classList.remove('hidden');
-                    window.setAppStatus && window.setAppStatus('Sessão antiga detectada. Clique em "Entrar" ou "Recarregar sem cache".');
-                }
-            }, 2500);
+            renderAll();
         });
     </script>
+
     <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
         import {
@@ -178,6 +634,11 @@
         const provider = new GoogleAuthProvider();
         let unsubscribeState = null;
 
+        function setSyncStatus(text) {
+            const el = document.getElementById('sync-status');
+            if (el) el.textContent = text;
+        }
+
         function showLoginError(msg) {
             const el = document.getElementById('login-error');
             if (!el) return;
@@ -208,70 +669,23 @@
             return { ok: false, role: null };
         }
 
-        function formatFirebaseAuthError(err, email = '') {
-            const code = err?.code || '';
-            if (code === 'permission-denied') {
-                return `Permissão negada no Firestore para ${email || 'esta conta'}. Verifique as Regras e a coleção usuarios_autorizados.`;
-            }
-            if (code === 'auth/popup-blocked') {
-                return 'O navegador bloqueou o pop-up do Google. Permita pop-ups para este site.';
-            }
-            if (code === 'auth/unauthorized-domain') {
-                return 'Domínio não autorizado no Firebase Authentication. Adicione o domínio do Netlify em Authorized domains.';
-            }
-            return `Falha na autenticação${code ? ` (${code})` : ''}.`;
-        }
-
-        function renderAuthenticatedFallback(email, role, note = '') {
-            const main = document.getElementById('main-content');
-            if (!main) return;
-            main.innerHTML = `
-                <div class="max-w-xl mx-auto bg-white border border-salmon-100 rounded-2xl p-6 space-y-4">
-                    <div class="flex items-center justify-between gap-3">
-                        <div>
-                            <h2 class="text-lg font-bold text-warm-text">Sessão Google ativa</h2>
-                            <p class="text-xs text-warm-muted">${email} • Perfil: <strong>${role}</strong></p>
-                        </div>
-                        <button type="button" onclick="window.logout && window.logout()" class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg">
-                            Sair
-                        </button>
-                    </div>
-                    <p class="text-sm text-warm-muted">
-                        ${note || 'Autenticado com sucesso, mas o módulo completo da interface não foi carregado neste arquivo.'}
-                    </p>
-                    <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="window.forceHardReload && window.forceHardReload()" class="text-xs font-semibold text-salmon-700 bg-salmon-50 hover:bg-salmon-100 px-3 py-2 rounded-lg">
-                            Recarregar sem cache
-                        </button>
-                    </div>
-                </div>
-            `;
-        }
-
         window.signInWithGoogle = async function signInWithGoogle() {
             clearLoginError();
             try {
                 const result = await signInWithPopup(auth, provider);
                 const email = (result.user?.email || '').toLowerCase();
-                window.setAppStatus && window.setAppStatus(`Verificando permissão para ${email}...`);
                 const authCheck = await isEmailAuthorized(email);
                 if (!authCheck.ok) {
                     await signOut(auth);
-                    showLoginError(`A conta ${email} não está autorizada (verifique usuarios_autorizados/${email} com campo role).`);
+                    showLoginError(`A conta ${email} não está autorizada.`);
                     return;
                 }
-                clearLoginError();
+                currentSession = { email, role: authCheck.role };
                 document.getElementById('login-screen')?.classList.add('hidden');
-                state.loggedUserId = authCheck.role === 'admin' ? 'admin' : email;
-                if (typeof window.renderAll === 'function') {
-                    window.renderAll();
-                } else {
-                    renderAuthenticatedFallback(email, authCheck.role);
-                }
+                window.renderAll && window.renderAll();
             } catch (err) {
-                console.error('Erro no login Google:', err);
                 if (err?.code !== 'auth/popup-closed-by-user') {
-                    showLoginError(formatFirebaseAuthError(err, auth.currentUser?.email || ''));
+                    showLoginError(`Falha no login (${err?.code || 'erro'}). Verifique Authorized domains no Firebase.`);
                 }
             }
         };
@@ -282,6 +696,7 @@
                 unsubscribeState = null;
             }
             await signOut(auth);
+            currentSession = { email: '', role: 'staff' };
             document.getElementById('login-screen')?.classList.remove('hidden');
         };
 
@@ -292,9 +707,12 @@
             const authCheck = await isEmailAuthorized(email);
             if (!authCheck.ok) return;
             try {
+                setSyncStatus('Sincronizando...');
                 await setDoc(doc(db, 'salao_da_lu', 'estado_principal'), nextState, { merge: true });
+                setSyncStatus('Sincronizado com nuvem');
             } catch (err) {
-                console.error('Falha ao sincronizar com Firestore:', err);
+                console.error('Falha ao salvar no Firestore:', err);
+                setSyncStatus('Erro ao sincronizar');
             }
         };
 
@@ -305,51 +723,33 @@
             }
             if (!user?.email) {
                 document.getElementById('login-screen')?.classList.remove('hidden');
-                window.setAppStatus && window.setAppStatus('Faça login com sua conta Google para acessar o Salão da Lu.');
+                setSyncStatus('Desconectado');
                 return;
             }
             const email = user.email.toLowerCase();
-            window.setAppStatus && window.setAppStatus(`Validando acesso de ${email}...`);
-            let authCheck = { ok: false, role: null };
-            try {
-                authCheck = await isEmailAuthorized(email);
-            } catch (err) {
-                console.error('Erro ao validar usuário:', err);
-                showLoginError(formatFirebaseAuthError(err, email));
-                window.setAppStatus && window.setAppStatus(formatFirebaseAuthError(err, email));
-                return;
-            }
+            const authCheck = await isEmailAuthorized(email);
             if (!authCheck.ok) {
                 await signOut(auth);
-                const msg = `A conta ${email} não tem permissão neste salão (verifique usuarios_autorizados/${email} com campo role).`;
-                showLoginError(msg);
-                window.setAppStatus && window.setAppStatus(msg);
+                showLoginError(`A conta ${email} não tem permissão neste salão.`);
+                document.getElementById('login-screen')?.classList.remove('hidden');
                 return;
             }
-            clearLoginError();
+            currentSession = { email, role: authCheck.role };
             document.getElementById('login-screen')?.classList.add('hidden');
-            state.loggedUserId = authCheck.role === 'admin' ? 'admin' : email;
-            if (typeof window.renderAll === 'function') {
-                window.renderAll();
-            } else {
-                renderAuthenticatedFallback(email, authCheck.role);
-            }
+            window.renderAll && window.renderAll();
 
+            setSyncStatus('Conectando ao Firestore...');
             unsubscribeState = onSnapshot(doc(db, 'salao_da_lu', 'estado_principal'), (snap) => {
-                if (!snap.exists()) return;
-                const cloudData = snap.data();
-                state = { ...state, ...cloudData };
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                if (typeof window.renderAll === 'function') {
-                    window.renderAll();
-                } else {
-                    renderAuthenticatedFallback(email, authCheck.role, 'Dados sincronizados com o Firestore.');
+                if (snap.exists()) {
+                    const cloudData = snap.data();
+                    state = { ...state, ...cloudData };
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    window.renderAll && window.renderAll();
                 }
+                setSyncStatus('Online • Tempo real');
             }, (err) => {
                 console.error('Erro no onSnapshot:', err);
-                const msg = formatFirebaseAuthError(err, email);
-                window.setAppStatus && window.setAppStatus(msg);
-                renderAuthenticatedFallback(email, authCheck.role, msg);
+                setSyncStatus('Erro de permissão no Firestore');
             });
         });
     </script>
