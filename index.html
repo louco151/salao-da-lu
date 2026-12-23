@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Salão da Lu — BellaGestão</title>
+    <title>Salão da Lu — BellaGestão V3</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,12 +32,11 @@
         .tab-active { background-color: #FDE8E1; color: #CC5559; font-weight: 600; }
         .fade-in { animation: fadeIn 0.2s ease-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-        button, a, input, select { touch-action: manipulation; }
     </style>
 </head>
 <body class="bg-cream text-warm-text antialiased min-h-screen flex flex-col md:flex-row overflow-x-hidden">
 
-    <!-- Tela de Login Google -->
+    <!-- TELA DE LOGIN -->
     <div id="login-screen" class="fixed inset-0 z-[100] bg-gradient-to-br from-salmon-50 via-cream to-salmon-100 flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl shadow-xl border border-salmon-100 p-6 sm:p-8 space-y-6 fade-in">
             <div class="text-center space-y-2">
@@ -45,7 +44,7 @@
                     <i data-lucide="sparkles" class="w-7 h-7"></i>
                 </div>
                 <h1 class="text-2xl font-bold text-warm-text tracking-tight">Salão da Lu</h1>
-                <p class="text-xs text-warm-muted">BellaGestão • Entre com sua conta Google autorizada</p>
+                <p class="text-xs text-warm-muted">BellaGestão V3 • Acesse sua conta Google</p>
             </div>
             <div class="space-y-3">
                 <button type="button" onclick="window.signInWithGoogle && window.signInWithGoogle()" class="w-full bg-white hover:bg-salmon-50 border border-salmon-200 text-warm-text font-semibold py-3 rounded-xl text-sm flex items-center justify-center gap-2.5 transition">
@@ -57,154 +56,194 @@
                     </svg>
                     <span>Entrar com Google</span>
                 </button>
-                <button type="button" onclick="window.forceHardReload && window.forceHardReload()" class="w-full text-xs text-warm-muted hover:text-salmon-700 py-2 rounded-xl transition">
-                    Limpar cache e recarregar
-                </button>
                 <p id="login-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-100 rounded-xl px-3 py-2 text-center"></p>
+                <p id="app-status-text" class="text-[11px] text-center text-warm-muted">Aguardando autenticação...</p>
             </div>
         </div>
     </div>
 
-    <!-- Overlay Mobile -->
-    <div id="mobile-overlay" onclick="toggleMobileMenu(false)" class="fixed inset-0 z-40 bg-black/40 hidden md:hidden"></div>
-
-    <!-- Sidebar -->
-    <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-50 w-64 max-w-[82vw] bg-white border-r border-salmon-100 flex flex-col justify-between transform -translate-x-full md:translate-x-0 transition-transform duration-200 shrink-0">
-        <div class="p-5 space-y-6">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-salmon-500 to-salmon-600 flex items-center justify-center text-white shadow-sm">
-                        <i data-lucide="sparkles" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <p class="font-bold text-sm leading-tight">Salão da Lu</p>
-                        <p class="text-[11px] text-warm-muted">BellaGestão</p>
-                    </div>
-                </div>
-                <button type="button" onclick="toggleMobileMenu(false)" class="md:hidden p-2 text-warm-muted hover:text-warm-text rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+    <!-- SIDEBAR DESKTOP -->
+    <aside class="hidden md:flex md:w-60 md:flex-col bg-white border-r border-salmon-100 p-4 shrink-0">
+        <div class="flex items-center gap-3 px-2 py-3 mb-4">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-salmon-500 to-salmon-600 flex items-center justify-center text-white shadow">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
             </div>
-
-            <div class="bg-salmon-50 border border-salmon-100 rounded-2xl p-3 space-y-1">
-                <p class="text-[10px] uppercase tracking-wider font-semibold text-salmon-700">Sessão ativa</p>
-                <p id="session-user-label" class="text-xs font-bold text-warm-text truncate">Aguardando login</p>
-                <p id="session-email-label" class="text-[11px] text-warm-muted truncate">—</p>
+            <div>
+                <h1 class="font-bold text-base leading-tight">Salão da Lu</h1>
+                <p class="text-[11px] text-warm-muted">BellaGestão V3</p>
             </div>
-
-            <nav class="space-y-1">
-                <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn tab-active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition text-left">
-                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
-                </button>
-                <button type="button" data-tab="agenda" onclick="switchTab('agenda')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-warm-muted hover:bg-salmon-50 transition text-left">
-                    <i data-lucide="calendar" class="w-4 h-4"></i> Agenda
-                </button>
-                <button type="button" data-tab="clientes" onclick="switchTab('clientes')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-warm-muted hover:bg-salmon-50 transition text-left">
-                    <i data-lucide="users" class="w-4 h-4"></i> Clientes
-                </button>
-                <button type="button" data-tab="equipe" onclick="switchTab('equipe')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-warm-muted hover:bg-salmon-50 transition text-left">
-                    <i data-lucide="user-check" class="w-4 h-4"></i> Equipe & Comissões
-                </button>
-                <button type="button" data-tab="servicos" onclick="switchTab('servicos')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-warm-muted hover:bg-salmon-50 transition text-left">
-                    <i data-lucide="scissors" class="w-4 h-4"></i> Serviços & Taxas
-                </button>
-                <button type="button" data-tab="caixa" onclick="switchTab('caixa')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-warm-muted hover:bg-salmon-50 transition text-left">
-                    <i data-lucide="wallet" class="w-4 h-4"></i> Caixa / Financeiro
-                </button>
-            </nav>
         </div>
-
-        <div class="p-5 border-t border-salmon-100 space-y-2">
-            <p id="sync-status" class="text-[11px] text-warm-muted">Sincronização: aguardando</p>
-            <button type="button" onclick="window.logout && window.logout()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition">
-                <i data-lucide="log-out" class="w-4 h-4"></i> Sair / Trocar conta
+        <nav class="space-y-1 flex-1">
+            <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn tab-active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+            </button>
+            <button type="button" data-tab="agenda" onclick="switchTab('agenda')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-warm-muted hover:bg-salmon-50 transition">
+                <i data-lucide="calendar-days" class="w-4 h-4"></i> Agenda
+            </button>
+            <button type="button" data-tab="clientes" onclick="switchTab('clientes')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-warm-muted hover:bg-salmon-50 transition">
+                <i data-lucide="users" class="w-4 h-4"></i> Clientes
+            </button>
+            <button type="button" data-tab="equipe" onclick="switchTab('equipe')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-warm-muted hover:bg-salmon-50 transition">
+                <i data-lucide="scissors" class="w-4 h-4"></i> Equipe
+            </button>
+            <button type="button" data-tab="servicos" onclick="switchTab('servicos')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-warm-muted hover:bg-salmon-50 transition">
+                <i data-lucide="tag" class="w-4 h-4"></i> Serviços
+            </button>
+            <button type="button" data-tab="financeiro" onclick="switchTab('financeiro')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-warm-muted hover:bg-salmon-50 transition">
+                <i data-lucide="wallet" class="w-4 h-4"></i> Caixa
+            </button>
+        </nav>
+        <div class="pt-4 border-t border-salmon-100 space-y-2">
+            <div class="px-2">
+                <p id="user-display-name" class="text-xs font-semibold truncate text-warm-text">—</p>
+                <p id="user-display-role" class="text-[10px] text-warm-muted uppercase tracking-wide">—</p>
+            </div>
+            <button type="button" onclick="window.logout && window.logout()" class="w-full flex items-center justify-center gap-2 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 py-2 rounded-xl transition">
+                <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Sair
             </button>
         </div>
     </aside>
 
-    <!-- Conteúdo Principal -->
+    <!-- CONTEÚDO PRINCIPAL -->
     <div class="flex-1 flex flex-col min-w-0">
-        <header class="md:hidden sticky top-0 z-30 bg-white/95 border-b border-salmon-100 px-4 py-3 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <button type="button" onclick="toggleMobileMenu(true)" class="p-2 rounded-xl bg-salmon-50 text-salmon-700">
-                    <i data-lucide="menu" class="w-5 h-5"></i>
-                </button>
-                <span class="font-bold text-base">Salão da Lu</span>
+        <!-- HEADER MOBILE -->
+        <header class="md:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-salmon-100 px-3 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-salmon-500 flex items-center justify-center text-white">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                </div>
+                <span class="font-bold text-sm">Salão da Lu</span>
             </div>
-            <button type="button" onclick="openModal('modal-appointment')" class="text-xs font-semibold text-white bg-salmon-600 px-3 py-2 rounded-xl">
-                + Agendar
-            </button>
+            <button type="button" onclick="window.logout && window.logout()" class="text-xs font-semibold text-rose-600 bg-rose-50 px-2.5 py-1.5 rounded-lg">Sair</button>
         </header>
 
-        <main class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-6">
+        <!-- NAV MOBILE -->
+        <nav class="md:hidden flex gap-1 overflow-x-auto bg-white border-b border-salmon-100 px-2 py-2 text-xs">
+            <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn tab-active px-3 py-1.5 rounded-lg whitespace-nowrap">Dashboard</button>
+            <button type="button" data-tab="agenda" onclick="switchTab('agenda')" class="nav-btn px-3 py-1.5 rounded-lg text-warm-muted whitespace-nowrap">Agenda</button>
+            <button type="button" data-tab="clientes" onclick="switchTab('clientes')" class="nav-btn px-3 py-1.5 rounded-lg text-warm-muted whitespace-nowrap">Clientes</button>
+            <button type="button" data-tab="equipe" onclick="switchTab('equipe')" class="nav-btn px-3 py-1.5 rounded-lg text-warm-muted whitespace-nowrap">Equipe</button>
+            <button type="button" data-tab="servicos" onclick="switchTab('servicos')" class="nav-btn px-3 py-1.5 rounded-lg text-warm-muted whitespace-nowrap">Serviços</button>
+            <button type="button" data-tab="financeiro" onclick="switchTab('financeiro')" class="nav-btn px-3 py-1.5 rounded-lg text-warm-muted whitespace-nowrap">Caixa</button>
+        </nav>
+
+        <main class="flex-1 p-3 sm:p-5 max-w-6xl w-full mx-auto space-y-4">
+
             <!-- DASHBOARD -->
-            <section id="tab-dashboard" class="tab-section space-y-6 fade-in">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <section id="tab-dashboard" class="tab-section space-y-4 fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
-                        <h2 class="text-xl sm:text-2xl font-bold">Dashboard</h2>
-                        <p class="text-xs text-warm-muted">Resumo do salão e sincronização em tempo real</p>
+                        <h2 class="text-xl font-bold">Dashboard</h2>
+                        <p class="text-xs text-warm-muted">Resumo rápido do Salão da Lu</p>
                     </div>
-                    <button type="button" onclick="openModal('modal-appointment')" class="inline-flex items-center justify-center gap-2 bg-salmon-600 hover:bg-salmon-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition">
-                        <i data-lucide="plus" class="w-4 h-4"></i> Novo Agendamento
+                    <button type="button" onclick="openModal('modal-appointment')" class="bg-salmon-600 hover:bg-salmon-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition">
+                        + Novo Agendamento
                     </button>
                 </div>
-
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                     <div class="bg-white border border-salmon-100 rounded-2xl p-4">
-                        <p class="text-xs text-warm-muted">Agendamentos</p>
-                        <p id="kpi-appointments" class="text-2xl font-bold mt-1">0</p>
+                        <p class="text-[11px] font-semibold text-warm-muted">Receita Total</p>
+                        <p id="kpi-revenue" class="text-xl font-bold text-emerald-700 mt-1">R$ 0,00</p>
                     </div>
                     <div class="bg-white border border-salmon-100 rounded-2xl p-4">
-                        <p class="text-xs text-warm-muted">Clientes</p>
-                        <p id="kpi-clients" class="text-2xl font-bold mt-1">0</p>
+                        <p class="text-[11px] font-semibold text-warm-muted">Despesas</p>
+                        <p id="kpi-expenses" class="text-xl font-bold text-rose-600 mt-1">R$ 0,00</p>
                     </div>
                     <div class="bg-white border border-salmon-100 rounded-2xl p-4">
-                        <p class="text-xs text-warm-muted">Receita Bruta</p>
-                        <p id="kpi-revenue" class="text-2xl font-bold mt-1 text-emerald-700">R$ 0,00</p>
+                        <p class="text-[11px] font-semibold text-warm-muted">Agendados</p>
+                        <p id="kpi-appts" class="text-xl font-bold text-salmon-700 mt-1">0</p>
                     </div>
                     <div class="bg-white border border-salmon-100 rounded-2xl p-4">
-                        <p class="text-xs text-warm-muted">Comissões Pendentes</p>
-                        <p id="kpi-commissions" class="text-2xl font-bold mt-1 text-salmon-700">R$ 0,00</p>
+                        <p class="text-[11px] font-semibold text-warm-muted">Clientes</p>
+                        <p id="kpi-clients" class="text-xl font-bold text-warm-text mt-1">0</p>
                     </div>
                 </div>
-
-                <div class="bg-white border border-salmon-100 rounded-2xl p-5 space-y-3">
-                    <h3 class="font-semibold text-sm">Próximos atendimentos</h3>
-                    <div id="dashboard-upcoming" class="space-y-2 text-sm text-warm-muted">Nenhum agendamento cadastrado.</div>
+                <div class="bg-white border border-salmon-100 rounded-2xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold">Próximos atendimentos</h3>
+                    <div id="dashboard-next-list" class="divide-y divide-salmon-50 text-xs"></div>
                 </div>
             </section>
 
             <!-- AGENDA -->
-            <section id="tab-agenda" class="tab-section hidden space-y-4 fade-in">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <h2 class="text-xl font-bold">Agenda</h2>
-                    <button type="button" onclick="openModal('modal-appointment')" class="bg-salmon-600 hover:bg-salmon-700 text-white text-sm font-semibold px-4 py-2 rounded-xl">
-                        + Novo Agendamento
-                    </button>
+            <section id="tab-agenda" class="tab-section hidden space-y-3 fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <h2 class="text-xl font-bold leading-tight">Agenda</h2>
+                        <p class="text-[11px] text-warm-muted">Filtre por dia, semana ou mês, veja feriados (Guaíba/RS) e bloqueios</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="openModal('modal-block')" class="bg-slate-700 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition">
+                            Bloquear horário
+                        </button>
+                        <button type="button" onclick="openModal('modal-appointment')" class="bg-salmon-600 hover:bg-salmon-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition">
+                            + Novo Agendamento
+                        </button>
+                    </div>
                 </div>
-                <div class="bg-white border border-salmon-100 rounded-2xl overflow-x-auto">
-                    <table class="w-full text-sm text-left min-w-[600px]">
-                        <thead class="bg-salmon-50 text-warm-muted text-xs uppercase">
-                            <tr>
-                                <th class="p-3.5">Data/Hora</th>
-                                <th class="p-3.5">Cliente</th>
-                                <th class="p-3.5">Serviço</th>
-                                <th class="p-3.5">Profissional</th>
-                                <th class="p-3.5">Valor</th>
-                                <th class="p-3.5">Status</th>
-                                <th class="p-3.5 text-right">Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody id="appointments-tbody" class="divide-y divide-salmon-50"></tbody>
-                    </table>
+
+                <div class="bg-white border border-salmon-100 rounded-2xl px-3.5 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <label for="agenda-date-filter" class="text-[11px] font-semibold text-warm-muted">Data:</label>
+                        <input id="agenda-date-filter" type="date" onchange="agendaFilterMode = 'date'; renderAll()" class="border border-salmon-200 rounded-lg px-2.5 py-1 text-xs">
+                        <button type="button" onclick="shiftAgendaDate(-1)" class="text-xs font-semibold px-2 py-1 rounded-lg bg-cream border border-salmon-200 text-warm-text hover:bg-salmon-50" title="Anterior">←</button>
+                        <button type="button" onclick="setAgendaDate('today')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-salmon-50 text-salmon-700 hover:bg-salmon-100">Hoje</button>
+                        <button type="button" onclick="shiftAgendaDate(1)" class="text-xs font-semibold px-2 py-1 rounded-lg bg-cream border border-salmon-200 text-warm-text hover:bg-salmon-50" title="Próximo">→</button>
+                        <button type="button" onclick="setAgendaDate('all')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-cream border border-salmon-100 text-warm-muted hover:text-warm-text">Todos</button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="inline-flex rounded-lg border border-salmon-200 bg-cream p-0.5 text-[11px] font-semibold">
+                            <button type="button" data-view="day" onclick="setAgendaView('day')" class="agenda-view-btn px-2.5 py-1 rounded-md bg-salmon-600 text-white">Dia</button>
+                            <button type="button" data-view="week" onclick="setAgendaView('week')" class="agenda-view-btn px-2.5 py-1 rounded-md text-warm-muted hover:text-warm-text">Semana</button>
+                            <button type="button" data-view="month" onclick="setAgendaView('month')" class="agenda-view-btn px-2.5 py-1 rounded-md text-warm-muted hover:text-warm-text">Mês</button>
+                        </div>
+                        <div id="agenda-day-summary" class="text-[11px] font-medium text-warm-muted">0 agendamentos • R$ 0,00</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+                    <!-- Calendário Compacto -->
+                    <div class="lg:col-span-4 xl:col-span-3 bg-white border border-salmon-100 rounded-2xl p-3 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <h3 id="calendar-month-label" class="font-bold text-xs capitalize text-warm-text"></h3>
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="shiftCalendarMonth(-1)" class="text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-cream border border-salmon-200 hover:bg-salmon-50" title="Mês anterior">←</button>
+                                <button type="button" onclick="shiftCalendarMonth(1)" class="text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-cream border border-salmon-200 hover:bg-salmon-50" title="Próximo mês">→</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-7 gap-0.5 text-center text-[9px] font-semibold text-warm-muted uppercase">
+                            <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
+                        </div>
+                        <div id="calendar-days-grid" class="grid grid-cols-7 gap-0.5 text-center text-[11px]"></div>
+                        <div id="calendar-holiday-legend" class="text-[10px] leading-snug text-rose-600 font-medium space-y-0.5 pt-1 border-t border-salmon-50"></div>
+                    </div>
+
+                    <!-- Lista de Agendamentos -->
+                    <div class="lg:col-span-8 xl:col-span-9 bg-white border border-salmon-100 rounded-2xl overflow-hidden">
+                        <table class="w-full text-xs text-left table-fixed">
+                            <thead class="bg-salmon-50 text-warm-muted text-[10px] uppercase">
+                                <tr>
+                                    <th class="px-2.5 py-2 w-[92px]">Horário</th>
+                                    <th class="px-2.5 py-2">Cliente / Serviço</th>
+                                    <th class="px-2.5 py-2 hidden sm:table-cell w-[96px]">Prof.</th>
+                                    <th class="px-2.5 py-2 w-[78px]">Valor</th>
+                                    <th class="px-2.5 py-2 w-[74px]">Status</th>
+                                    <th class="px-2.5 py-2 text-right w-[124px]">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appointments-tbody" class="divide-y divide-salmon-50"></tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
 
             <!-- CLIENTES -->
             <section id="tab-clientes" class="tab-section hidden space-y-4 fade-in">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <h2 class="text-xl font-bold">Clientes</h2>
-                    <button type="button" onclick="openModal('modal-client')" class="bg-salmon-600 hover:bg-salmon-700 text-white text-sm font-semibold px-4 py-2 rounded-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <h2 class="text-xl font-bold">Clientes</h2>
+                        <p class="text-xs text-warm-muted">Cadastro, aniversários e exclusão de clientes</p>
+                    </div>
+                    <button type="button" onclick="openModal('modal-client')" class="bg-salmon-600 hover:bg-salmon-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition">
                         + Nova Cliente
                     </button>
                 </div>
@@ -213,76 +252,199 @@
 
             <!-- EQUIPE -->
             <section id="tab-equipe" class="tab-section hidden space-y-4 fade-in">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
                         <h2 class="text-xl font-bold">Equipe & Comissões</h2>
-                        <p class="text-xs text-warm-muted">Cadastre o e-mail Google da profissional e lembre-se de autorizá-la em <code>usuarios_autorizados</code> no Firestore.</p>
+                        <p class="text-xs text-warm-muted">Gerencie profissionais e percentuais de comissão</p>
                     </div>
-                    <button type="button" onclick="openModal('modal-prof')" class="bg-salmon-600 hover:bg-salmon-700 text-white text-sm font-semibold px-4 py-2 rounded-xl">
+                    <button type="button" onclick="openModal('modal-prof')" class="bg-salmon-600 hover:bg-salmon-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition">
                         + Nova Profissional
                     </button>
                 </div>
-                <div id="team-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                <div id="team-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
             </section>
 
             <!-- SERVIÇOS -->
             <section id="tab-servicos" class="tab-section hidden space-y-4 fade-in">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <h2 class="text-xl font-bold">Serviços & Preços</h2>
-                    <button type="button" onclick="openModal('modal-service')" class="bg-salmon-600 hover:bg-salmon-700 text-white text-sm font-semibold px-4 py-2 rounded-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <h2 class="text-xl font-bold">Serviços & Taxas</h2>
+                        <p class="text-xs text-warm-muted">Preços padrão dos atendimentos</p>
+                    </div>
+                    <button type="button" onclick="openModal('modal-service')" class="bg-salmon-600 hover:bg-salmon-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition">
                         + Novo Serviço
                     </button>
                 </div>
                 <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
             </section>
 
-            <!-- CAIXA -->
-            <section id="tab-caixa" class="tab-section hidden space-y-4 fade-in">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <h2 class="text-xl font-bold">Caixa / Financeiro</h2>
-                    <button type="button" onclick="openModal('modal-tx')" class="bg-salmon-600 hover:bg-salmon-700 text-white text-sm font-semibold px-4 py-2 rounded-xl">
-                        + Lançamento
+            <!-- FINANCEIRO / CAIXA -->
+            <section id="tab-financeiro" class="tab-section hidden space-y-4 fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <h2 class="text-xl font-bold">Caixa</h2>
+                        <p class="text-xs text-warm-muted">Entradas de atendimentos e saídas manuais</p>
+                    </div>
+                    <button type="button" onclick="openModal('modal-expense')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition">
+                        + Lançar Despesa
                     </button>
                 </div>
-                <div class="bg-white border border-salmon-100 rounded-2xl overflow-x-auto">
-                    <table class="w-full text-sm text-left min-w-[520px]">
-                        <thead class="bg-salmon-50 text-warm-muted text-xs uppercase">
+                <div class="bg-white border border-salmon-100 rounded-2xl overflow-hidden">
+                    <table class="w-full text-xs text-left table-fixed">
+                        <thead class="bg-salmon-50 text-warm-muted text-[10px] uppercase">
                             <tr>
-                                <th class="p-3.5">Descrição</th>
-                                <th class="p-3.5">Tipo</th>
-                                <th class="p-3.5">Valor</th>
-                                <th class="p-3.5 text-right">Ação</th>
+                                <th class="px-3 py-2.5 w-[90px]">Data</th>
+                                <th class="px-3 py-2.5">Descrição</th>
+                                <th class="px-3 py-2.5 w-[90px]">Tipo</th>
+                                <th class="px-3 py-2.5 text-right w-[100px]">Valor</th>
                             </tr>
                         </thead>
-                        <tbody id="tx-tbody" class="divide-y divide-salmon-50"></tbody>
+                        <tbody id="transactions-tbody" class="divide-y divide-salmon-50"></tbody>
                     </table>
                 </div>
             </section>
         </main>
     </div>
 
-    <!-- Modais -->
+    <!-- MODAL: NOVO AGENDAMENTO -->
     <div id="modal-appointment" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
-        <form onsubmit="saveAppointment(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
-            <h3 class="font-bold text-lg">Novo Agendamento</h3>
-            <input id="appt-client" required placeholder="Nome da cliente" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
-            <select id="appt-service" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm"></select>
-            <select id="appt-prof" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm"></select>
-            <input id="appt-datetime" type="datetime-local" required class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
-            <div class="flex justify-end gap-2">
+        <form onsubmit="saveAppointment(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-3.5 shadow-xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-salmon-100 pb-2">
+                <h3 class="font-bold text-lg">Novo Agendamento</h3>
+                <button type="button" onclick="closeModal('modal-appointment')" class="p-1.5 rounded-lg text-warm-muted hover:bg-salmon-50">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="space-y-1">
+                <label for="appt-client" class="block text-xs font-semibold text-warm-muted">Cliente</label>
+                <input id="appt-client" list="clients-datalist" required oninput="checkClientRegistration()" placeholder="Digite ou selecione a cliente..." class="w-full border border-salmon-200 rounded-xl px-3.5 py-2 text-sm">
+                <datalist id="clients-datalist"></datalist>
+            </div>
+            <div id="appt-new-client-phone-wrap" class="hidden space-y-1 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+                <label for="appt-client-phone" class="block text-[11px] font-semibold text-amber-800">Cliente nova! Informe o WhatsApp:</label>
+                <input id="appt-client-phone" type="tel" placeholder="(51) 99999-9999" class="w-full border border-amber-300 rounded-lg px-3 py-1.5 text-sm bg-white">
+            </div>
+            <div class="space-y-1">
+                <label for="appt-service" class="block text-xs font-semibold text-warm-muted">Serviço</label>
+                <select id="appt-service" onchange="updateAppointmentPreview()" required class="w-full border border-salmon-200 rounded-xl px-3.5 py-2 text-sm bg-white"></select>
+            </div>
+            <div class="space-y-1">
+                <label for="appt-prof" class="block text-xs font-semibold text-warm-muted">Profissional</label>
+                <select id="appt-prof" required class="w-full border border-salmon-200 rounded-xl px-3.5 py-2 text-sm bg-white"></select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="space-y-1">
+                    <label for="appt-datetime" class="block text-xs font-semibold text-warm-muted">Data e hora</label>
+                    <input id="appt-datetime" type="datetime-local" required class="w-full border border-salmon-200 rounded-xl px-3 py-2 text-sm">
+                </div>
+                <div class="space-y-1">
+                    <label for="appt-duration" class="block text-xs font-semibold text-warm-muted">Duração</label>
+                    <select id="appt-duration" onchange="toggleCustomDuration()" class="w-full border border-salmon-200 rounded-xl px-3 py-2 text-sm bg-white">
+                        <option value="30">30 min</option>
+                        <option value="60" selected>1h</option>
+                        <option value="90">1h 30min</option>
+                        <option value="120">2h</option>
+                        <option value="custom">Outro tempo...</option>
+                    </select>
+                </div>
+            </div>
+            <div id="appt-duration-custom-wrap" class="hidden space-y-1">
+                <label for="appt-duration-custom" class="block text-xs font-semibold text-warm-muted">Duração personalizada (minutos)</label>
+                <input id="appt-duration-custom" type="number" min="5" step="5" placeholder="Ex.: 150 (2h30)" class="w-full border border-salmon-200 rounded-xl px-3 py-2 text-sm">
+            </div>
+            <div class="space-y-1">
+                <label for="appt-payment" class="block text-xs font-semibold text-warm-muted">Pagamento previsto</label>
+                <select id="appt-payment" class="w-full border border-salmon-200 rounded-xl px-3 py-2 text-sm bg-white">
+                    <option value="Pix">Pix</option>
+                    <option value="Dinheiro">Dinheiro</option>
+                    <option value="Cartão Débito">Cartão Débito</option>
+                    <option value="Cartão Crédito">Cartão Crédito</option>
+                </select>
+            </div>
+            <input id="appt-notes" placeholder="Observações (opcional)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2 text-sm">
+            <div id="appt-preview" class="text-xs font-semibold text-salmon-700 bg-salmon-50 rounded-xl px-3 py-2"></div>
+            <div class="flex justify-end gap-2 pt-1">
                 <button type="button" onclick="closeModal('modal-appointment')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
-                <button type="submit" class="px-4 py-2 text-sm font-semibold bg-salmon-600 text-white rounded-xl">Salvar</button>
+                <button type="submit" class="px-4 py-2 text-sm font-semibold bg-salmon-600 hover:bg-salmon-700 text-white rounded-xl">Agendar & WhatsApp</button>
             </div>
         </form>
     </div>
 
+    <!-- MODAL: BLOQUEAR HORÁRIO -->
+    <div id="modal-block" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
+        <form onsubmit="saveBlockedSlot(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
+            <div class="flex items-center justify-between border-b border-salmon-100 pb-2">
+                <h3 class="font-bold text-lg">Bloquear Horário</h3>
+                <button type="button" onclick="closeModal('modal-block')" class="p-1.5 rounded-lg text-warm-muted hover:bg-salmon-50">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="space-y-1">
+                <label for="block-prof" class="block text-xs font-semibold text-warm-muted">Profissional</label>
+                <select id="block-prof" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm bg-white"></select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="space-y-1">
+                    <label for="block-datetime" class="block text-xs font-semibold text-warm-muted">Início</label>
+                    <input id="block-datetime" type="datetime-local" required class="w-full border border-salmon-200 rounded-xl px-3 py-2 text-sm">
+                </div>
+                <div class="space-y-1">
+                    <label for="block-end-datetime" class="block text-xs font-semibold text-warm-muted">Término</label>
+                    <input id="block-end-datetime" type="datetime-local" required class="w-full border border-salmon-200 rounded-xl px-3 py-2 text-sm">
+                </div>
+            </div>
+            <div class="space-y-1">
+                <label for="block-reason" class="block text-xs font-semibold text-warm-muted">Motivo (opcional)</label>
+                <input id="block-reason" placeholder="Ex.: Almoço, consulta, compromisso pessoal" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('modal-block')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
+                <button type="submit" class="px-4 py-2 text-sm font-semibold bg-slate-700 hover:bg-slate-800 text-white rounded-xl">Bloquear</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- MODAL: COBRAR CLIENTE -->
+    <div id="modal-charge" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
+        <form onsubmit="confirmCharge(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
+            <div class="flex items-center justify-between border-b border-salmon-100 pb-2">
+                <h3 class="font-bold text-lg">Cobrar Cliente</h3>
+                <button type="button" onclick="closeModal('modal-charge')" class="p-1.5 rounded-lg text-warm-muted hover:bg-salmon-50">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <input id="charge-appt-id" type="hidden">
+            <div id="charge-summary" class="text-xs bg-cream border border-salmon-100 rounded-xl p-3 space-y-1"></div>
+            <div class="space-y-1">
+                <label for="charge-method" class="block text-xs font-semibold text-warm-muted">Forma de pagamento</label>
+                <select id="charge-method" onchange="updateChargeTotal()" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2 text-sm bg-white">
+                    <option value="Pix">Pix (0%)</option>
+                    <option value="Dinheiro">Dinheiro (0%)</option>
+                    <option value="Cartão Débito">Cartão Débito (1,99%)</option>
+                    <option value="Cartão Crédito">Cartão Crédito (4,99%)</option>
+                </select>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-medium text-warm-text cursor-pointer">
+                <input id="charge-pass-fee" type="checkbox" onchange="updateChargeTotal()" class="rounded border-salmon-300 text-salmon-600">
+                Repassar taxa da maquininha para a cliente
+            </label>
+            <div id="charge-total-preview" class="text-sm font-bold text-emerald-700 bg-emerald-50 rounded-xl px-3 py-2.5 text-center"></div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('modal-charge')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
+                <button type="submit" class="px-4 py-2 text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl">Confirmar Recebimento</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- MODAL: CLIENTE -->
     <div id="modal-client" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
         <form onsubmit="saveClient(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
-            <h3 class="font-bold text-lg">Nova Cliente</h3>
+            <h3 id="modal-client-title" class="font-bold text-lg">Nova Cliente</h3>
+            <input id="client-id" type="hidden">
             <input id="client-name" required placeholder="Nome completo" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
-            <input id="client-phone" placeholder="WhatsApp / Telefone" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            <input id="client-phone" required placeholder="WhatsApp (ex.: 51999999999)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
             <div class="space-y-1">
-                <label for="client-birthday" class="block text-xs font-medium text-warm-muted">Data de nascimento (opcional)</label>
+                <label for="client-birthday" class="block text-xs font-semibold text-warm-muted">Data de nascimento</label>
                 <input id="client-birthday" type="date" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
             </div>
             <div class="flex justify-end gap-2">
@@ -292,12 +454,20 @@
         </form>
     </div>
 
+    <!-- MODAL: PROFISSIONAL (CRIAR / EDITAR) -->
     <div id="modal-prof" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
         <form onsubmit="saveProf(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
-            <h3 class="font-bold text-lg">Nova Profissional</h3>
+            <h3 id="modal-prof-title" class="font-bold text-lg">Nova Profissional</h3>
+            <input id="prof-id" type="hidden">
             <input id="prof-name" required placeholder="Nome da profissional" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
             <input id="prof-email" type="email" required placeholder="E-mail Google (ex.: maria@gmail.com)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
-            <input id="prof-comm" type="number" min="0" max="100" value="50" required placeholder="Comissão %" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            <div class="grid grid-cols-2 gap-2.5">
+                <input id="prof-comm" type="number" min="0" max="100" value="50" required placeholder="Comissão %" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+                <select id="prof-role" class="w-full border border-salmon-200 rounded-xl px-3 py-2.5 text-sm bg-white">
+                    <option value="staff">Staff (Equipe)</option>
+                    <option value="admin">Admin</option>
+                </select>
+            </div>
             <div class="flex justify-end gap-2">
                 <button type="button" onclick="closeModal('modal-prof')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
                 <button type="submit" class="px-4 py-2 text-sm font-semibold bg-salmon-600 text-white rounded-xl">Salvar</button>
@@ -305,11 +475,12 @@
         </form>
     </div>
 
+    <!-- MODAL: SERVIÇO -->
     <div id="modal-service" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
         <form onsubmit="saveService(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
             <h3 class="font-bold text-lg">Novo Serviço</h3>
-            <input id="service-name" required placeholder="Ex.: Escova, Coloração, Manicure" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
-            <input id="service-price" type="number" step="0.01" min="0" required placeholder="Preço (R$)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            <input id="service-name" required placeholder="Nome do serviço" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            <input id="service-price" type="number" step="0.01" min="0" required placeholder="Valor (R$)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
             <div class="flex justify-end gap-2">
                 <button type="button" onclick="closeModal('modal-service')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
                 <button type="submit" class="px-4 py-2 text-sm font-semibold bg-salmon-600 text-white rounded-xl">Salvar</button>
@@ -317,46 +488,159 @@
         </form>
     </div>
 
-    <div id="modal-tx" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
-        <form onsubmit="saveTx(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
-            <h3 class="font-bold text-lg">Novo Lançamento</h3>
-            <input id="tx-desc" required placeholder="Descrição" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
-            <select id="tx-type" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
-                <option value="entrada">Entrada</option>
-                <option value="saida">Saída</option>
-            </select>
-            <input id="tx-amount" type="number" step="0.01" min="0" required placeholder="Valor (R$)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+    <!-- MODAL: DESPESA -->
+    <div id="modal-expense" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
+        <form onsubmit="saveExpense(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
+            <h3 class="font-bold text-lg">Lançar Despesa</h3>
+            <input id="expense-desc" required placeholder="Descrição (ex.: Compra de esmaltes)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            <input id="expense-amount" type="number" step="0.01" min="0" required placeholder="Valor (R$)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
             <div class="flex justify-end gap-2">
-                <button type="button" onclick="closeModal('modal-tx')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
-                <button type="submit" class="px-4 py-2 text-sm font-semibold bg-salmon-600 text-white rounded-xl">Salvar</button>
+                <button type="button" onclick="closeModal('modal-expense')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
+                <button type="submit" class="px-4 py-2 text-sm font-semibold bg-rose-600 text-white rounded-xl">Lançar</button>
             </div>
         </form>
     </div>
 
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4"></div>
+
+    <!-- LÓGICA PRINCIPAL -->
     <script>
         const STORAGE_KEY = 'bella_gestao_salao_v3';
         const HIDDEN_MAINTENANCE_EMAIL = 'loukco.2@gmail.com';
-        let currentSession = { email: '', role: 'staff' };
+        const ADMIN_EMAILS = ['salaodaluguaiba@gmail.com', 'loukco.2@gmail.com'];
+        const CARD_FEES = { 'Pix': 0, 'Dinheiro': 0, 'Cartão Débito': 0.0199, 'Cartão Crédito': 0.0499 };
 
-        let state = {
-            loggedUserId: 'admin',
-            clients: [],
-            professionals: [],
-            services: [
-                { id: 's1', name: 'Escova Modelada', price: 70 },
-                { id: 's2', name: 'Manicure & Pedicure', price: 65 }
-            ],
-            appointments: [],
-            transactions: []
+        let currentSession = { email: '', role: 'staff' };
+        window.currentSession = currentSession;
+        let agendaFilterMode = 'date';
+        let agendaViewMode = 'day';
+
+        const BR_HOLIDAYS = {
+            '01-01': 'Confraternização Universal (Nacional)',
+            '02-02': 'Nossa Sra. dos Navegantes (Guaíba/RS)',
+            '04-21': 'Tiradentes (Nacional)',
+            '05-01': 'Dia do Trabalho (Nacional)',
+            '09-07': 'Independência do Brasil (Nacional)',
+            '09-20': 'Revolução Farroupilha (RS)',
+            '10-12': 'Nossa Sra. Aparecida (Nacional)',
+            '10-14': 'Emancipação de Guaíba (Municipal)',
+            '11-02': 'Finados (Nacional)',
+            '11-15': 'Proclamação da República (Nacional)',
+            '11-20': 'Consciência Negra (Nacional)',
+            '12-08': 'Nossa Sra. da Conceição (Guaíba/RS)',
+            '12-25': 'Natal (Nacional)'
         };
 
-        const fmtBRL = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        const uid = () => Math.random().toString(36).slice(2, 9);
+        function getEasterDate(year) {
+            const a = year % 19;
+            const b = Math.floor(year / 100);
+            const c = year % 100;
+            const d = Math.floor(b / 4);
+            const e = b % 4;
+            const f = Math.floor((b + 8) / 25);
+            const g = Math.floor((b - f + 1) / 3);
+            const h = (19 * a + b - d - g + 15) % 30;
+            const i = Math.floor(c / 4);
+            const k = c % 4;
+            const l = (32 + 2 * e + 2 * i - h - k) % 7;
+            const m = Math.floor((a + 11 * h + 22 * l) / 451);
+            const month = Math.floor((h + l - 7 * m + 114) / 31);
+            const day = ((h + l - 7 * m + 114) % 31) + 1;
+            return new Date(year, month - 1, day);
+        }
+
+        function getHolidaysForYear(year) {
+            const map = { ...BR_HOLIDAYS };
+            const addOffset = (base, days, label) => {
+                const dt = new Date(base);
+                dt.setDate(dt.getDate() + days);
+                const mm = String(dt.getMonth() + 1).padStart(2, '0');
+                const dd = String(dt.getDate()).padStart(2, '0');
+                map[`${mm}-${dd}`] = label;
+            };
+            const easter = getEasterDate(year);
+            addOffset(easter, -48, 'Segunda de Carnaval');
+            addOffset(easter, -47, 'Carnaval');
+            addOffset(easter, -2, 'Sexta-feira Santa (Nacional)');
+            addOffset(easter, 60, 'Corpus Christi');
+            return map;
+        }
+
+        function uid() {
+            return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+        }
+
+        function getTodayISO() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function fmtBRL(v) {
+            return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function fmtDateTimeShort(dt) {
+            if (!dt || !dt.includes('T')) return dt || '-';
+            const [dPart, tPart] = dt.split('T');
+            const [, mm, dd] = dPart.split('-');
+            return `${tPart.slice(0, 5)} - ${dd}/${mm}`;
+        }
+
+        function fmtDuration(min) {
+            const m = Number(min || 0);
+            if (!m) return '';
+            const h = Math.floor(m / 60);
+            const r = m % 60;
+            if (h && r) return `${h}h${String(r).padStart(2, '0')}`;
+            if (h) return `${h}h`;
+            return `${r}min`;
+        }
+
+        function toggleCustomDuration() {
+            const sel = document.getElementById('appt-duration')?.value;
+            const wrap = document.getElementById('appt-duration-custom-wrap');
+            const input = document.getElementById('appt-duration-custom');
+            const show = sel === 'custom';
+            wrap?.classList.toggle('hidden', !show);
+            if (input) input.required = show;
+        }
+
+        function createSeedState() {
+            const today = getTodayISO();
+            return {
+                clients: [
+                    { id: 'c1', name: 'Ana Paula Silva', phone: '51991234567', birthday: '1992-05-14' },
+                    { id: 'c2', name: 'Mariana Costa', phone: '51998765432', birthday: '1995-12-23' }
+                ],
+                professionals: [
+                    { id: 'p1', name: 'Luciene', email: 'salaodaluguaiba@gmail.com', commission: 100, role: 'admin' }
+                ],
+                services: [
+                    { id: 's1', name: 'Corte Feminino', price: 70 },
+                    { id: 's2', name: 'Escova', price: 50 },
+                    { id: 's3', name: 'Manicure & Pedicure', price: 65 }
+                ],
+                appointments: [
+                    {
+                        id: 'a1', clientName: 'Ana Paula Silva', clientPhone: '51991234567',
+                        serviceName: 'Escova', price: 50, profId: 'p1', profName: 'Luciene',
+                        commission: 100, datetime: `${today}T14:00`, duration: 60, paymentMethod: 'Pix',
+                        notes: 'Cabelo médio', status: 'Agendado', isBlocked: false
+                    }
+                ],
+                transactions: []
+            };
+        }
+
+        let state = createSeedState();
 
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) state = { ...state, ...JSON.parse(raw) };
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = { ...createSeedState(), ...parsed };
+                }
             } catch (e) {}
         }
 
@@ -368,95 +652,429 @@
             }
         }
 
-        function toggleMobileMenu(open) {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('mobile-overlay');
-            if (!sidebar || !overlay) return;
-            if (open) {
-                sidebar.classList.remove('-translate-x-full');
-                overlay.classList.remove('hidden');
+        function showToast(msg, type = 'success') {
+            const c = document.getElementById('toast-container');
+            if (!c) return;
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg border fade-in ${
+                type === 'error' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-white text-warm-text border-salmon-200'
+            }`;
+            el.textContent = msg;
+            c.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-section').forEach((s) => s.classList.add('hidden'));
+            document.getElementById(`tab-${tab}`)?.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach((b) => {
+                const active = b.dataset.tab === tab;
+                b.classList.toggle('tab-active', active);
+                b.classList.toggle('text-warm-muted', !active);
+            });
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function setAgendaDate(mode) {
+            const el = document.getElementById('agenda-date-filter');
+            if (mode === 'today') {
+                agendaFilterMode = 'date';
+                if (el) el.value = getTodayISO();
             } else {
-                sidebar.classList.add('-translate-x-full');
-                overlay.classList.add('hidden');
+                agendaFilterMode = 'all';
+            }
+            renderAll();
+        }
+
+        function setAgendaView(view) {
+            agendaViewMode = view;
+            agendaFilterMode = 'date';
+            document.querySelectorAll('.agenda-view-btn').forEach((b) => {
+                const active = b.dataset.view === view;
+                b.classList.toggle('bg-salmon-600', active);
+                b.classList.toggle('text-white', active);
+                b.classList.toggle('text-warm-muted', !active);
+            });
+            renderAll();
+        }
+
+        function shiftAgendaDate(delta) {
+            const el = document.getElementById('agenda-date-filter');
+            const base = el?.value ? new Date(`${el.value}T12:00:00`) : new Date();
+            if (agendaViewMode === 'month') base.setMonth(base.getMonth() + delta);
+            else if (agendaViewMode === 'week') base.setDate(base.getDate() + delta * 7);
+            else base.setDate(base.getDate() + delta);
+            if (el) {
+                el.value = `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}-${String(base.getDate()).padStart(2, '0')}`;
+            }
+            agendaFilterMode = 'date';
+            renderAll();
+        }
+
+        function shiftCalendarMonth(delta) {
+            const el = document.getElementById('agenda-date-filter');
+            const base = el?.value ? new Date(`${el.value}T12:00:00`) : new Date();
+            base.setDate(1);
+            base.setMonth(base.getMonth() + delta);
+            if (el) {
+                el.value = `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}-01`;
+            }
+            agendaFilterMode = 'date';
+            renderAll();
+        }
+
+        function pickCalendarDate(iso) {
+            const el = document.getElementById('agenda-date-filter');
+            if (el) el.value = iso;
+            agendaFilterMode = 'date';
+            renderAll();
+        }
+
+        function renderCalendar(selectedDate) {
+            const grid = document.getElementById('calendar-days-grid');
+            const label = document.getElementById('calendar-month-label');
+            const legend = document.getElementById('calendar-holiday-legend');
+            if (!grid || !label) return;
+            const ref = selectedDate ? new Date(`${selectedDate}T12:00:00`) : new Date();
+            const year = ref.getFullYear();
+            const month = ref.getMonth();
+            label.textContent = ref.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const apptDates = new Set((state.appointments || []).map((a) => (a.datetime || '').slice(0, 10)));
+            const todayISO = getTodayISO();
+            const yearHolidays = getHolidaysForYear(year);
+            const monthHolidays = [];
+
+            const cells = [];
+            for (let i = 0; i < firstDay; i++) cells.push('<span></span>');
+            for (let d = 1; d <= daysInMonth; d++) {
+                const mm = String(month + 1).padStart(2, '0');
+                const dd = String(d).padStart(2, '0');
+                const iso = `${year}-${mm}-${dd}`;
+                const holidayName = yearHolidays[`${mm}-${dd}`] || '';
+                if (holidayName) monthHolidays.push(`${dd}/${mm} — ${holidayName.replace(/\s*\([^)]*\)/, '')}`);
+
+                const hasAppt = apptDates.has(iso);
+                const isSelected = selectedDate === iso;
+                const isToday = todayISO === iso;
+                const cls = isSelected
+                    ? 'bg-salmon-600 text-white font-bold ring-1 ring-salmon-700'
+                    : holidayName
+                        ? 'bg-rose-100 text-rose-800 font-bold border border-rose-300'
+                        : isToday
+                            ? 'bg-salmon-100 text-salmon-800 font-bold'
+                            : 'hover:bg-salmon-50 text-warm-text';
+                cells.push(`
+                    <button type="button" title="${holidayName || iso}" onclick="pickCalendarDate('${iso}')" class="relative h-6 rounded-md transition text-[11px] leading-none flex flex-col items-center justify-center ${cls}">
+                        <span>${d}</span>
+                        ${hasAppt ? `<span class="w-1 h-1 rounded-full mt-0.5 ${isSelected ? 'bg-white' : 'bg-salmon-500'}"></span>` : ''}
+                    </button>
+                `);
+            }
+            grid.innerHTML = cells.join('');
+            if (legend) {
+                legend.innerHTML = monthHolidays.length
+                    ? `<div class="font-semibold text-warm-muted mb-0.5">Feriados:</div>` + monthHolidays.map((h) => `<div>• ${h}</div>`).join('')
+                    : '<div class="text-warm-muted">Sem feriados neste mês.</div>';
             }
         }
 
-        function switchTab(tabId) {
-            document.querySelectorAll('.tab-section').forEach((el) => el.classList.add('hidden'));
-            document.getElementById(`tab-${tabId}`)?.classList.remove('hidden');
-            document.querySelectorAll('.nav-btn').forEach((btn) => {
-                btn.classList.toggle('tab-active', btn.dataset.tab === tabId);
-            });
-            toggleMobileMenu(false);
+        function checkClientRegistration() {
+            const name = (document.getElementById('appt-client')?.value || '').trim().toLowerCase();
+            const wrap = document.getElementById('appt-new-client-phone-wrap');
+            const phoneInput = document.getElementById('appt-client-phone');
+            if (!wrap || !phoneInput) return;
+            const exists = (state.clients || []).some((c) => (c.name || '').trim().toLowerCase() === name);
+            const show = Boolean(name) && !exists;
+            wrap.classList.toggle('hidden', !show);
+            phoneInput.required = show;
+        }
+
+        function updateAppointmentPreview() {
+            const sId = document.getElementById('appt-service')?.value;
+            const srv = (state.services || []).find((s) => s.id === sId);
+            const el = document.getElementById('appt-preview');
+            if (el) el.textContent = srv ? `Serviço: ${srv.name} • Valor: ${fmtBRL(srv.price)}` : '';
+        }
+
+        function openWhatsApp(phone, message) {
+            const clean = (phone || '').replace(/\D/g, '');
+            if (!clean) return;
+            const brPhone = clean.length <= 11 ? `55${clean}` : clean;
+            window.open(`https://wa.me/${brPhone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
         }
 
         function openModal(id) {
             if (id === 'modal-appointment') {
-                const sEl = document.getElementById('appt-service');
-                const pEl = document.getElementById('appt-prof');
-                sEl.innerHTML = state.services.map((s) => `<option value="${s.id}">${s.name} (${fmtBRL(s.price)})</option>`).join('');
-                const visibleProfs = state.professionals.filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
-                pEl.innerHTML = visibleProfs.length
-                    ? visibleProfs.map((p) => `<option value="${p.id}">${p.name} (${p.commission}%)</option>`).join('')
+                const dlEl = document.getElementById('clients-datalist');
+                if (dlEl) dlEl.innerHTML = (state.clients || []).map((c) => `<option value="${c.name}"></option>`).join('');
+                document.getElementById('appt-service').innerHTML = (state.services || []).map((s) => `<option value="${s.id}">${s.name} (${fmtBRL(s.price)})</option>`).join('');
+                const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
+                document.getElementById('appt-prof').innerHTML = visibleProfs.length
+                    ? visibleProfs.map((p) => `<option value="${p.id}">${p.name}</option>`).join('')
                     : '<option value="">Sem profissional cadastrada</option>';
+                const dtEl = document.getElementById('appt-datetime');
+                if (dtEl && !dtEl.value) dtEl.value = `${getTodayISO()}T09:00`;
+                toggleCustomDuration();
+                checkClientRegistration();
+                updateAppointmentPreview();
+            } else if (id === 'modal-block') {
+                const bpEl = document.getElementById('block-prof');
+                const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
+                bpEl.innerHTML = visibleProfs.length
+                    ? visibleProfs.map((p) => `<option value="${p.id}">${p.name}</option>`).join('')
+                    : '<option value="">Sem profissional cadastrada</option>';
+                const bdtEl = document.getElementById('block-datetime');
+                const bendEl = document.getElementById('block-end-datetime');
+                if (bdtEl && !bdtEl.value) bdtEl.value = `${getTodayISO()}T12:00`;
+                if (bendEl && !bendEl.value) bendEl.value = `${getTodayISO()}T13:00`;
+            } else if (id === 'modal-prof' && !document.getElementById('prof-id')?.value) {
+                document.getElementById('modal-prof-title').textContent = 'Nova Profissional';
+            } else if (id === 'modal-client' && !document.getElementById('client-id')?.value) {
+                document.getElementById('modal-client-title').textContent = 'Nova Cliente';
             }
             const el = document.getElementById(id);
             el?.classList.remove('hidden');
             el?.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
         }
 
         function closeModal(id) {
             const el = document.getElementById(id);
             el?.classList.add('hidden');
             el?.classList.remove('flex');
+            if (id === 'modal-prof') document.getElementById('prof-id').value = '';
+            if (id === 'modal-client') document.getElementById('client-id').value = '';
+        }
+
+        function saveAppointment(e) {
+            e.preventDefault();
+            const clientName = document.getElementById('appt-client').value.trim();
+            let client = (state.clients || []).find((c) => c.name.toLowerCase() === clientName.toLowerCase());
+            let clientPhone = client?.phone || '';
+            if (!client) {
+                clientPhone = (document.getElementById('appt-client-phone').value || '').trim();
+                client = { id: uid(), name: clientName, phone: clientPhone, birthday: '' };
+                state.clients.push(client);
+            }
+            const srv = (state.services || []).find((s) => s.id === document.getElementById('appt-service').value);
+            const prof = (state.professionals || []).find((p) => p.id === document.getElementById('appt-prof').value);
+            const datetime = document.getElementById('appt-datetime').value;
+            const durSel = document.getElementById('appt-duration').value;
+            const duration = durSel === 'custom'
+                ? Math.max(5, Number(document.getElementById('appt-duration-custom').value) || 60)
+                : Number(durSel) || 60;
+            const paymentMethod = document.getElementById('appt-payment').value;
+            const notes = document.getElementById('appt-notes').value.trim();
+
+            state.appointments.push({
+                id: uid(),
+                clientName,
+                clientPhone,
+                serviceName: srv ? srv.name : 'Serviço',
+                price: srv ? Number(srv.price) : 0,
+                profId: prof ? prof.id : '',
+                profName: prof ? prof.name : 'Profissional',
+                commission: prof ? Number(prof.commission) : 0,
+                datetime,
+                duration,
+                paymentMethod,
+                notes,
+                status: 'Agendado',
+                isBlocked: false
+            });
+            e.target.reset();
+            closeModal('modal-appointment');
+            saveState();
+            showToast('Agendamento salvo!');
+            if (clientPhone) {
+                openWhatsApp(clientPhone, `Olá, ${clientName}! Seu agendamento no Salão da Lu foi confirmado para ${fmtDateTimeShort(datetime)} (${srv?.name || 'Serviço'} • ${fmtDuration(duration)}).`);
+            }
+        }
+
+        function saveBlockedSlot(e) {
+            e.preventDefault();
+            const profId = document.getElementById('block-prof').value;
+            const prof = (state.professionals || []).find((p) => p.id === profId);
+            const datetime = document.getElementById('block-datetime').value;
+            const endDatetime = document.getElementById('block-end-datetime').value;
+            if (endDatetime && datetime && endDatetime <= datetime) {
+                showToast('O término precisa ser após o início.', 'error');
+                return;
+            }
+            const reason = (document.getElementById('block-reason')?.value || '').trim() || 'Horário bloqueado';
+            state.appointments.push({
+                id: uid(), clientName: 'Horário bloqueado', clientPhone: '', serviceName: reason,
+                price: 0, profId, profName: prof ? prof.name : 'Profissional', commission: 0,
+                datetime, endDatetime, paymentMethod: '-', notes: '', status: 'Bloqueado', isBlocked: true
+            });
+            e.target.reset();
+            closeModal('modal-block');
+            saveState();
+            showToast('Horário bloqueado.');
+        }
+
+        function removeBlockedSlot(id) {
+            state.appointments = (state.appointments || []).filter((a) => a.id !== id);
+            saveState();
+            showToast('Horário desbloqueado.');
+        }
+
+        function cancelAppointment(id) {
+            const appt = (state.appointments || []).find((a) => a.id === id);
+            if (!appt) return;
+            appt.status = 'Cancelado';
+            saveState();
+            showToast('Agendamento cancelado.');
+            if (appt.clientPhone) {
+                openWhatsApp(appt.clientPhone, `Olá, ${appt.clientName}. Seu horário no Salão da Lu (${fmtDateTimeShort(appt.datetime)}) foi cancelado.`);
+            }
+        }
+
+        function openChargeModal(id) {
+            const appt = (state.appointments || []).find((a) => a.id === id);
+            if (!appt) return;
+            document.getElementById('charge-appt-id').value = appt.id;
+            document.getElementById('charge-method').value = appt.paymentMethod || 'Pix';
+            document.getElementById('charge-pass-fee').checked = false;
+            document.getElementById('charge-summary').innerHTML = `
+                <div><strong>Cliente:</strong> ${appt.clientName}</div>
+                <div><strong>Serviço:</strong> ${appt.serviceName} (${fmtBRL(appt.price)})</div>
+                <div><strong>Horário:</strong> ${fmtDateTimeShort(appt.datetime)}</div>
+            `;
+            updateChargeTotal();
+            openModal('modal-charge');
+        }
+
+        function updateChargeTotal() {
+            const appt = (state.appointments || []).find((a) => a.id === document.getElementById('charge-appt-id').value);
+            if (!appt) return;
+            const method = document.getElementById('charge-method').value;
+            const passFee = document.getElementById('charge-pass-fee').checked;
+            const feeRate = CARD_FEES[method] || 0;
+            const total = passFee ? appt.price * (1 + feeRate) : appt.price;
+            document.getElementById('charge-total-preview').textContent = `Total a cobrar: ${fmtBRL(total)}${passFee && feeRate > 0 ? ' (c/ taxa)' : ''}`;
+        }
+
+        function confirmCharge(e) {
+            e.preventDefault();
+            const appt = (state.appointments || []).find((a) => a.id === document.getElementById('charge-appt-id').value);
+            if (!appt) return;
+            const method = document.getElementById('charge-method').value;
+            const passFee = document.getElementById('charge-pass-fee').checked;
+            const feeRate = CARD_FEES[method] || 0;
+            const charged = passFee ? appt.price * (1 + feeRate) : appt.price;
+            const net = passFee ? appt.price : appt.price * (1 - feeRate);
+
+            appt.status = 'Concluído';
+            appt.paymentMethod = method;
+            state.transactions.push({
+                id: uid(), date: getTodayISO(),
+                description: `${appt.serviceName} - ${appt.clientName} (${method})`,
+                type: 'entrada', amount: Number(net.toFixed(2)), charged: Number(charged.toFixed(2))
+            });
+            closeModal('modal-charge');
+            saveState();
+            showToast(`Recebimento de ${fmtBRL(charged)} registrado!`);
+
+            if (appt.clientPhone) {
+                const feeAmount = passFee ? charged - appt.price : 0;
+                const lines = [
+                    `Olá, ${appt.clientName}! Obrigado por escolher o Salão da Lu`,
+                    ``,
+                    `*Resumo do atendimento:*`,
+                    `• ${appt.serviceName}: ${fmtBRL(appt.price)}`,
+                    ...(feeAmount > 0 ? [`• Taxa (${method}): ${fmtBRL(feeAmount)}`] : []),
+                    `• Forma de pagamento: ${method}`,
+                    `*Total cobrado: ${fmtBRL(charged)}*`
+                ];
+                openWhatsApp(appt.clientPhone, lines.join('\n'));
+            }
         }
 
         function saveClient(e) {
             e.preventDefault();
-            const birthday = document.getElementById('client-birthday')?.value || '';
-            state.clients.push({
-                id: uid(),
-                name: document.getElementById('client-name').value.trim(),
-                phone: document.getElementById('client-phone').value.trim(),
-                birthday
-            });
+            const id = document.getElementById('client-id').value;
+            const name = document.getElementById('client-name').value.trim();
+            const phone = document.getElementById('client-phone').value.trim();
+            const birthday = document.getElementById('client-birthday').value;
+            if (id) {
+                const c = (state.clients || []).find((x) => x.id === id);
+                if (c) { c.name = name; c.phone = phone; c.birthday = birthday; }
+            } else {
+                state.clients.push({ id: uid(), name, phone, birthday });
+            }
+            document.getElementById('client-id').value = '';
             e.target.reset();
             closeModal('modal-client');
             saveState();
+            showToast(id ? 'Cliente atualizada!' : 'Cliente cadastrada!');
+        }
+
+        function editClient(id) {
+            const c = (state.clients || []).find((x) => x.id === id);
+            if (!c) return;
+            document.getElementById('client-id').value = c.id;
+            document.getElementById('client-name').value = c.name || '';
+            document.getElementById('client-phone').value = c.phone || '';
+            document.getElementById('client-birthday').value = c.birthday || '';
+            document.getElementById('modal-client-title').textContent = 'Editar Cliente';
+            openModal('modal-client');
         }
 
         function deleteClient(id) {
             state.clients = (state.clients || []).filter((c) => c.id !== id);
             saveState();
-        }
-
-        function formatBirthdayLabel(birthday) {
-            if (!birthday) return 'Sem data de nascimento';
-            const parts = String(birthday).split('-');
-            if (parts.length !== 3) return birthday;
-            const [year, month, day] = parts;
-            const now = new Date();
-            const isBirthdayMonth = Number(month) === (now.getMonth() + 1);
-            const isBirthdayToday = isBirthdayMonth && Number(day) === now.getDate();
-            const base = `Aniversário: ${day}/${month}/${year}`;
-            if (isBirthdayToday) return `${base} • Hoje!`;
-            if (isBirthdayMonth) return `${base} • Este mês`;
-            return base;
+            showToast('Cliente excluída.');
         }
 
         function saveProf(e) {
             e.preventDefault();
+            const id = document.getElementById('prof-id').value;
+            const name = document.getElementById('prof-name').value.trim();
             const email = document.getElementById('prof-email').value.trim().toLowerCase();
+            const commission = Number(document.getElementById('prof-comm').value) || 0;
+            const role = (document.getElementById('prof-role')?.value || 'staff').toLowerCase();
             if (email === HIDDEN_MAINTENANCE_EMAIL) return;
-            state.professionals.push({
-                id: uid(),
-                name: document.getElementById('prof-name').value.trim(),
-                email,
-                commission: Number(document.getElementById('prof-comm').value) || 0
-            });
+            if (id) {
+                const p = (state.professionals || []).find((x) => x.id === id);
+                if (p) { p.name = name; p.email = email; p.commission = commission; p.role = role; }
+            } else {
+                state.professionals.push({ id: uid(), name, email, commission, role });
+            }
+            if (typeof window.syncAuthorizedUser === 'function') {
+                window.syncAuthorizedUser(email, role);
+            }
+            document.getElementById('prof-id').value = '';
             e.target.reset();
             closeModal('modal-prof');
             saveState();
+            showToast('Profissional salva e acesso sincronizado!');
+        }
+
+        function editProf(id) {
+            const p = (state.professionals || []).find((x) => x.id === id);
+            if (!p) return;
+            document.getElementById('prof-id').value = p.id;
+            document.getElementById('prof-name').value = p.name || '';
+            document.getElementById('prof-email').value = p.email || '';
+            document.getElementById('prof-comm').value = Number(p.commission) || 0;
+            const roleEl = document.getElementById('prof-role');
+            if (roleEl) roleEl.value = (p.role || 'staff').toLowerCase();
+            document.getElementById('modal-prof-title').textContent = 'Editar Profissional';
+            openModal('modal-prof');
+        }
+
+        function deleteProf(id) {
+            const target = (state.professionals || []).find((x) => x.id === id);
+            state.professionals = (state.professionals || []).filter((x) => x.id !== id);
+            if (target?.email && typeof window.removeAuthorizedUser === 'function') {
+                window.removeAuthorizedUser(target.email);
+            }
+            saveState();
+            showToast('Profissional excluída.');
         }
 
         function saveService(e) {
@@ -469,184 +1087,166 @@
             e.target.reset();
             closeModal('modal-service');
             saveState();
+            showToast('Serviço adicionado!');
         }
 
-        function saveAppointment(e) {
-            e.preventDefault();
-            const service = state.services.find((s) => s.id === document.getElementById('appt-service').value) || { name: 'Serviço', price: 0 };
-            const profId = document.getElementById('appt-prof').value;
-            const prof = state.professionals.find((p) => p.id === profId);
-            state.appointments.push({
-                id: uid(),
-                clientName: document.getElementById('appt-client').value.trim(),
-                serviceName: service.name,
-                price: service.price,
-                profId,
-                profName: prof ? prof.name : 'Livre',
-                commission: prof ? prof.commission : 0,
-                datetime: document.getElementById('appt-datetime').value,
-                status: 'Agendado'
-            });
-            e.target.reset();
-            closeModal('modal-appointment');
-            saveState();
-        }
-
-        function completeAppointment(id) {
-            const appt = state.appointments.find((a) => a.id === id);
-            if (!appt || appt.status === 'Concluído') return;
-            appt.status = 'Concluído';
-            state.transactions.push({
-                id: uid(),
-                desc: `${appt.serviceName} — ${appt.clientName}`,
-                type: 'entrada',
-                amount: appt.price
-            });
-            saveState();
-        }
-
-        function saveTx(e) {
+        function saveExpense(e) {
             e.preventDefault();
             state.transactions.push({
                 id: uid(),
-                desc: document.getElementById('tx-desc').value.trim(),
-                type: document.getElementById('tx-type').value,
-                amount: Number(document.getElementById('tx-amount').value) || 0
+                date: getTodayISO(),
+                description: document.getElementById('expense-desc').value.trim(),
+                type: 'saida',
+                amount: Number(document.getElementById('expense-amount').value) || 0
             });
             e.target.reset();
-            closeModal('modal-tx');
+            closeModal('modal-expense');
             saveState();
-        }
-
-        function deleteTx(id) {
-            state.transactions = state.transactions.filter((t) => t.id !== id);
-            saveState();
+            showToast('Despesa lançada!');
         }
 
         function renderAll() {
-            const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
-            const revenue = (state.transactions || []).filter((t) => t.type === 'entrada').reduce((acc, t) => acc + (Number(t.amount) || 0), 0);
-            const pendingComm = (state.appointments || [])
-                .filter((a) => a.status === 'Concluído')
-                .reduce((acc, a) => acc + ((Number(a.price) || 0) * ((Number(a.commission) || 0) / 100)), 0);
+            const isAdmin = currentSession.role === 'admin' || ADMIN_EMAILS.includes((currentSession.email || '').toLowerCase());
+            const dateInput = document.getElementById('agenda-date-filter');
+            if (dateInput && !dateInput.value) dateInput.value = getTodayISO();
+            const selectedDate = dateInput?.value || getTodayISO();
 
-            document.getElementById('kpi-appointments').textContent = (state.appointments || []).length;
+            // KPIs
+            const rev = (state.transactions || []).filter((t) => t.type === 'entrada').reduce((s, t) => s + Number(t.amount || 0), 0);
+            const exp = (state.transactions || []).filter((t) => t.type === 'saida').reduce((s, t) => s + Number(t.amount || 0), 0);
+            const scheduled = (state.appointments || []).filter((a) => a.status === 'Agendado');
+            document.getElementById('kpi-revenue').textContent = fmtBRL(rev);
+            document.getElementById('kpi-expenses').textContent = fmtBRL(exp);
+            document.getElementById('kpi-appts').textContent = scheduled.length;
             document.getElementById('kpi-clients').textContent = (state.clients || []).length;
-            document.getElementById('kpi-revenue').textContent = fmtBRL(revenue);
-            document.getElementById('kpi-commissions').textContent = fmtBRL(pendingComm);
 
-            document.getElementById('session-user-label').textContent = currentSession.role === 'admin' ? 'Administrador' : 'Equipe';
-            document.getElementById('session-email-label').textContent = currentSession.email || '—';
+            document.getElementById('dashboard-next-list').innerHTML = scheduled
+                .sort((a, b) => (a.datetime || '').localeCompare(b.datetime || ''))
+                .slice(0, 5)
+                .map((a) => `<div class="py-2 flex items-center justify-between gap-2"><div><span class="font-semibold">${a.clientName}</span> • ${a.serviceName}</div><span class="text-warm-muted whitespace-nowrap">${fmtDateTimeShort(a.datetime)}</span></div>`)
+                .join('') || '<p class="text-warm-muted py-2">Nenhum atendimento agendado.</p>';
 
-            const upcoming = document.getElementById('dashboard-upcoming');
-            upcoming.innerHTML = (state.appointments || []).length
-                ? state.appointments.slice(-5).reverse().map((a) => `
-                    <div class="flex items-center justify-between p-3 rounded-xl bg-salmon-50/70">
-                        <div>
-                            <p class="font-semibold text-warm-text">${a.clientName} • <span class="font-normal">${a.serviceName}</span></p>
-                            <p class="text-xs text-warm-muted">${(a.datetime || '').replace('T', ' ')} • ${a.profName}</p>
-                        </div>
-                        <span class="text-xs font-semibold px-2.5 py-1 rounded-lg ${a.status === 'Concluído' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${a.status}</span>
-                    </div>
-                `).join('')
-                : 'Nenhum agendamento cadastrado.';
+            // Calendar & Agenda
+            renderCalendar(selectedDate);
+            const filteredAppts = (state.appointments || []).filter((a) => {
+                if (agendaFilterMode === 'all') return true;
+                const d = (a.datetime || '').slice(0, 10);
+                if (!d) return false;
+                if (agendaViewMode === 'month') return d.slice(0, 7) === selectedDate.slice(0, 7);
+                if (agendaViewMode === 'week') {
+                    const ref = new Date(`${selectedDate}T12:00:00`);
+                    const start = new Date(ref); start.setDate(ref.getDate() - ref.getDay());
+                    const end = new Date(start); end.setDate(start.getDate() + 6);
+                    const cur = new Date(`${d}T12:00:00`);
+                    return cur >= start && cur <= end;
+                }
+                return d === selectedDate;
+            }).sort((a, b) => (a.datetime || '').localeCompare(b.datetime || ''));
 
-            document.getElementById('appointments-tbody').innerHTML = (state.appointments || []).map((a) => `
-                <tr>
-                    <td class="p-3.5">${(a.datetime || '').replace('T', ' ')}</td>
-                    <td class="p-3.5 font-medium">${a.clientName}</td>
-                    <td class="p-3.5">${a.serviceName}</td>
-                    <td class="p-3.5">${a.profName}</td>
-                    <td class="p-3.5">${fmtBRL(a.price)}</td>
-                    <td class="p-3.5">${a.status}</td>
-                    <td class="p-3.5 text-right">
-                        ${a.status !== 'Concluído' ? `<button type="button" onclick="completeAppointment('${a.id}')" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">Concluir</button>` : '—'}
+            const sumVal = filteredAppts.filter((a) => !a.isBlocked && a.status !== 'Cancelado').reduce((s, a) => s + Number(a.price || 0), 0);
+            document.getElementById('agenda-day-summary').textContent = `${filteredAppts.length} registro(s) • ${fmtBRL(sumVal)}`;
+
+            document.getElementById('appointments-tbody').innerHTML = filteredAppts.map((a) => {
+                const isBlocked = a.status === 'Bloqueado' || a.isBlocked;
+                const timeRange = isBlocked && a.endDatetime
+                    ? `${fmtDateTimeShort(a.datetime)}<div class="text-[10px] text-slate-500">até ${a.endDatetime.slice(11, 16)}</div>`
+                    : `${fmtDateTimeShort(a.datetime)}${a.duration ? `<div class="text-[10px] text-warm-muted">${fmtDuration(a.duration)}</div>` : ''}`;
+                return `
+                <tr class="${isBlocked ? 'bg-slate-100/90 text-slate-600' : ''}">
+                    <td class="px-2.5 py-2 whitespace-nowrap font-medium">${timeRange}</td>
+                    <td class="px-2.5 py-2">
+                        <div class="font-semibold truncate ${isBlocked ? 'text-slate-700' : 'text-warm-text'}">${a.clientName}</div>
+                        <div class="text-[11px] text-warm-muted truncate">${a.serviceName}${a.notes ? ` • ${a.notes}` : ''}</div>
+                        <div class="text-[10px] text-warm-muted sm:hidden truncate">${a.profName}</div>
                     </td>
-                </tr>
-            `).join('') || '<tr><td colspan="7" class="p-4 text-center text-warm-muted">Sem agendamentos.</td></tr>';
+                    <td class="px-2.5 py-2 hidden sm:table-cell truncate">${a.profName}</td>
+                    <td class="px-2.5 py-2">
+                        ${isBlocked ? '<span class="text-[11px] text-slate-500">—</span>' : `<div class="font-semibold">${fmtBRL(a.price)}</div><div class="text-[10px] text-warm-muted truncate">${a.paymentMethod || 'Pix'}</div>`}
+                    </td>
+                    <td class="px-2.5 py-2">
+                        <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${a.status === 'Concluído' ? 'bg-emerald-100 text-emerald-800' : a.status === 'Cancelado' ? 'bg-rose-100 text-rose-800' : isBlocked ? 'bg-slate-200 text-slate-700' : 'bg-amber-100 text-amber-800'}">${a.status}</span>
+                    </td>
+                    <td class="px-2.5 py-2 text-right whitespace-nowrap space-x-1">
+                        ${isBlocked
+                            ? `<button type="button" onclick="removeBlockedSlot('${a.id}')" class="text-[10px] font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 px-2 py-1 rounded-md">Desbloquear</button>`
+                            : a.status === 'Agendado'
+                                ? `<button type="button" onclick="openChargeModal('${a.id}')" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded-md">Cobrar</button>
+                                   <button type="button" onclick="cancelAppointment('${a.id}')" class="text-[10px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-md">Cancelar</button>`
+                                : a.status === 'Concluído'
+                                    ? '<span class="text-[10px] text-warm-muted">Pago</span>'
+                                    : '<span class="text-[10px] text-rose-500">Cancelado</span>'}
+                    </td>
+                </tr>`;
+            }).join('') || '<tr><td colspan="6" class="p-4 text-center text-warm-muted">Sem agendamentos para o filtro selecionado.</td></tr>';
 
-            document.getElementById('clients-grid').innerHTML = (state.clients || []).map((c) => `
-                <div class="bg-white border border-salmon-100 rounded-2xl p-4 flex items-start justify-between gap-3">
-                    <div class="space-y-1 min-w-0">
-                        <p class="font-semibold truncate">${c.name}</p>
-                        <p class="text-xs text-warm-muted">${c.phone || 'Sem telefone'}</p>
-                        <p class="text-xs text-salmon-700">${formatBirthdayLabel(c.birthday)}</p>
+            // Clientes
+            const curMonth = String(new Date().getMonth() + 1).padStart(2, '0');
+            document.getElementById('clients-grid').innerHTML = (state.clients || []).map((c) => {
+                const bdayMonth = (c.birthday || '').slice(5, 7);
+                const bdayFmt = c.birthday ? `${c.birthday.slice(8, 10)}/${c.birthday.slice(5, 7)}` : '';
+                const isBdayMonth = bdayMonth === curMonth;
+                return `
+                <div class="bg-white border border-salmon-100 rounded-2xl p-4 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="font-semibold text-sm truncate">${c.name}</p>
+                        <p class="text-xs text-warm-muted truncate">${c.phone || 'Sem telefone'}</p>
+                        ${bdayFmt ? `<p class="text-[11px] mt-1 font-medium ${isBdayMonth ? 'text-salmon-700' : 'text-warm-muted'}">Aniversário: ${bdayFmt}${isBdayMonth ? ' 🎉' : ''}</p>` : ''}
                     </div>
-                    <button type="button" onclick="deleteClient('${c.id}')" class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-lg shrink-0">
-                        Excluir
-                    </button>
-                </div>
-            `).join('') || '<p class="text-sm text-warm-muted">Nenhuma cliente cadastrada.</p>';
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="editClient('${c.id}')" class="text-xs font-semibold text-salmon-700 bg-salmon-50 hover:bg-salmon-100 px-2.5 py-1.5 rounded-lg">Editar</button>
+                        <button type="button" onclick="deleteClient('${c.id}')" class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-lg">Excluir</button>
+                    </div>
+                </div>`;
+            }).join('') || '<p class="text-sm text-warm-muted">Nenhuma cliente cadastrada.</p>';
 
+            // Equipe
+            const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
             document.getElementById('team-grid').innerHTML = visibleProfs.map((p) => `
-                <div class="bg-white border border-salmon-100 rounded-2xl p-4 flex items-center justify-between">
-                    <div>
-                        <p class="font-semibold">${p.name}</p>
-                        <p class="text-xs text-warm-muted">${p.email}</p>
+                <div class="bg-white border border-salmon-100 rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="font-semibold text-warm-text truncate">${p.name}</p>
+                        <p class="text-xs text-warm-muted truncate">${p.email}</p>
                     </div>
-                    <span class="text-xs font-bold text-salmon-700 bg-salmon-50 px-3 py-1.5 rounded-xl">${p.commission}%</span>
-                </div>
-            `).join('') || '<p class="text-sm text-warm-muted">Nenhuma profissional cadastrada.</p>';
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-xs font-bold text-salmon-700 bg-salmon-50 px-2.5 py-1 rounded-xl">${p.commission}%</span>
+                        ${isAdmin ? `
+                            <button type="button" onclick="editProf('${p.id}')" class="text-xs font-semibold text-salmon-700 bg-salmon-50 hover:bg-salmon-100 px-2.5 py-1 rounded-lg">Editar</button>
+                            <button type="button" onclick="deleteProf('${p.id}')" class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg">Excluir</button>
+                        ` : ''}
+                    </div>
+                </div>`).join('') || '<p class="text-sm text-warm-muted">Nenhuma profissional cadastrada.</p>';
 
+            // Serviços
             document.getElementById('services-grid').innerHTML = (state.services || []).map((s) => `
                 <div class="bg-white border border-salmon-100 rounded-2xl p-4 flex items-center justify-between">
-                    <p class="font-semibold">${s.name}</p>
-                    <p class="font-bold text-salmon-700">${fmtBRL(s.price)}</p>
-                </div>
-            `).join('');
+                    <p class="font-semibold text-sm">${s.name}</p>
+                    <span class="text-sm font-bold text-salmon-700">${fmtBRL(s.price)}</span>
+                </div>`).join('');
 
-            document.getElementById('tx-tbody').innerHTML = (state.transactions || []).slice().reverse().map((t) => `
+            // Caixa
+            document.getElementById('transactions-tbody').innerHTML = (state.transactions || []).slice().reverse().map((t) => `
                 <tr>
-                    <td class="p-3.5">${t.desc}</td>
-                    <td class="p-3.5 capitalize">${t.type}</td>
-                    <td class="p-3.5 font-semibold ${t.type === 'entrada' ? 'text-emerald-700' : 'text-rose-600'}">${fmtBRL(t.amount)}</td>
-                    <td class="p-3.5 text-right"><button type="button" onclick="deleteTx('${t.id}')" class="text-xs text-rose-600">Excluir</button></td>
-                </tr>
-            `).join('') || '<tr><td colspan="4" class="p-4 text-center text-warm-muted">Sem lançamentos.</td></tr>';
+                    <td class="px-3 py-2 text-warm-muted">${t.date ? `${t.date.slice(8, 10)}/${t.date.slice(5, 7)}` : '-'}</td>
+                    <td class="px-3 py-2 truncate">${t.description}</td>
+                    <td class="px-3 py-2"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md ${t.type === 'entrada' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${t.type === 'entrada' ? 'Entrada' : 'Saída'}</span></td>
+                    <td class="px-3 py-2 text-right font-semibold ${t.type === 'entrada' ? 'text-emerald-700' : 'text-rose-600'}">${fmtBRL(t.amount)}</td>
+                </tr>`).join('') || '<tr><td colspan="4" class="p-4 text-center text-warm-muted">Sem movimentações no caixa.</td></tr>';
 
             if (window.lucide) lucide.createIcons();
         }
 
         window.renderAll = renderAll;
-
-        window.forceHardReload = async function forceHardReload() {
-            try {
-                if ('caches' in window) {
-                    const keys = await caches.keys();
-                    await Promise.all(keys.map((k) => caches.delete(k)));
-                }
-                if ('serviceWorker' in navigator) {
-                    const regs = await navigator.serviceWorker.getRegistrations();
-                    await Promise.all(regs.map((r) => r.unregister()));
-                }
-            } catch (e) {}
-            const url = new URL(window.location.href);
-            url.searchParams.set('v', Date.now().toString());
-            window.location.replace(url.toString());
-        };
-
         window.addEventListener('DOMContentLoaded', () => {
             loadState();
             renderAll();
         });
     </script>
 
+    <!-- FIREBASE AUTH + FIRESTORE -->
     <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-        import {
-            getAuth,
-            GoogleAuthProvider,
-            signInWithPopup,
-            onAuthStateChanged,
-            signOut
-        } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-        import {
-            getFirestore,
-            doc,
-            getDoc,
-            setDoc,
-            onSnapshot
-        } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+        import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+        import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
         const firebaseConfig = {
             apiKey: 'AIzaSyAjlyRbkkA5XnZLbQLKxyJU1M-QU8Y5-W8',
@@ -665,23 +1265,11 @@
         const provider = new GoogleAuthProvider();
         let unsubscribeState = null;
 
-        function setSyncStatus(text) {
-            const el = document.getElementById('sync-status');
-            if (el) el.textContent = text;
-        }
-
         function showLoginError(msg) {
             const el = document.getElementById('login-error');
             if (!el) return;
             el.textContent = msg;
             el.classList.remove('hidden');
-        }
-
-        function clearLoginError() {
-            const el = document.getElementById('login-error');
-            if (!el) return;
-            el.textContent = '';
-            el.classList.add('hidden');
         }
 
         async function isEmailAuthorized(email) {
@@ -690,120 +1278,91 @@
             if (ADMIN_EMAILS.includes(normalized)) return { ok: true, role: 'admin' };
             try {
                 const snap = await getDoc(doc(db, 'usuarios_autorizados', normalized));
-                if (snap.exists()) {
-                    const role = (snap.data()?.role || 'staff').toLowerCase();
-                    return { ok: true, role };
-                }
+                if (snap.exists()) return { ok: true, role: (snap.data()?.role || 'staff').toLowerCase() };
             } catch (err) {
                 console.error('Erro ao verificar autorização:', err);
             }
             return { ok: false, role: null };
         }
 
-        window.signInWithGoogle = async function signInWithGoogle() {
-            clearLoginError();
+        window.signInWithGoogle = async function () {
             try {
-                const result = await signInWithPopup(auth, provider);
-                const email = (result.user?.email || '').toLowerCase();
-                const authCheck = await isEmailAuthorized(email);
-                if (!authCheck.ok) {
-                    await signOut(auth);
-                    showLoginError(`A conta ${email} não está autorizada.`);
-                    return;
-                }
-                currentSession = { email, role: authCheck.role };
-                document.getElementById('login-screen')?.classList.add('hidden');
-                window.renderAll && window.renderAll();
+                await signInWithPopup(auth, provider);
             } catch (err) {
-                if (err?.code !== 'auth/popup-closed-by-user') {
-                    showLoginError(`Falha no login (${err?.code || 'erro'}). Verifique Authorized domains no Firebase.`);
+                console.error(err);
+                if (err?.code === 'auth/unauthorized-domain') {
+                    showLoginError(`Domínio não autorizado (${window.location.hostname}). Adicione em Firebase Authentication → Domínios autorizados.`);
+                } else if (err?.code !== 'auth/popup-closed-by-user') {
+                    showLoginError(`Falha no login (${err?.code || 'erro'}).`);
                 }
             }
         };
 
-        window.logout = async function logout() {
-            if (unsubscribeState) {
-                unsubscribeState();
-                unsubscribeState = null;
-            }
+        window.logout = async function () {
+            if (unsubscribeState) { unsubscribeState(); unsubscribeState = null; }
+            window.currentSession = { email: '', role: 'staff' };
             await signOut(auth);
-            currentSession = { email: '', role: 'staff' };
             document.getElementById('login-screen')?.classList.remove('hidden');
         };
 
-        window.syncStateToCloud = async function syncStateToCloud(nextState) {
-            if (!auth.currentUser?.email) {
-                setSyncStatus('Offline (faça login Google)');
-                return;
-            }
-            const email = auth.currentUser.email.toLowerCase();
-            const authCheck = await isEmailAuthorized(email);
-            if (!authCheck.ok) {
-                setSyncStatus('Sem permissão para salvar');
-                return;
-            }
+        window.syncStateToCloud = async function (nextState) {
+            if (!auth.currentUser?.email) return;
             try {
-                setSyncStatus('Sincronizando...');
-                const payload = {
-                    ...nextState,
-                    updatedAt: Date.now(),
-                    updatedBy: email
-                };
-                await setDoc(doc(db, 'salao_da_lu', 'estado_principal'), payload);
-                setSyncStatus('Sincronizado com nuvem');
+                await setDoc(doc(db, 'salao_da_lu', 'estado_principal'), nextState);
             } catch (err) {
-                console.error('Falha ao salvar no Firestore:', err);
-                const msg = err?.code === 'permission-denied'
-                    ? 'Erro: sem permissão no Firestore (verifique Rules)'
-                    : 'Erro ao sincronizar';
-                setSyncStatus(msg);
+                console.error('Erro ao gravar no Firestore:', err);
+            }
+        };
+
+        window.syncAuthorizedUser = async function (email, role = 'staff') {
+            const normalized = (email || '').trim().toLowerCase();
+            if (!normalized || !auth.currentUser?.email) return;
+            try {
+                await setDoc(doc(db, 'usuarios_autorizados', normalized), {
+                    role: (role || 'staff').toLowerCase(),
+                    updatedAt: new Date().toISOString()
+                });
+            } catch (err) {
+                console.error('Erro ao autorizar usuário no Firestore:', err);
+            }
+        };
+
+        window.removeAuthorizedUser = async function (email) {
+            const normalized = (email || '').trim().toLowerCase();
+            if (!normalized || ADMIN_EMAILS.includes(normalized) || !auth.currentUser?.email) return;
+            try {
+                await deleteDoc(doc(db, 'usuarios_autorizados', normalized));
+            } catch (err) {
+                console.error('Erro ao remover autorização no Firestore:', err);
             }
         };
 
         onAuthStateChanged(auth, async (user) => {
-            if (unsubscribeState) {
-                unsubscribeState();
-                unsubscribeState = null;
-            }
+            if (unsubscribeState) { unsubscribeState(); unsubscribeState = null; }
             if (!user?.email) {
                 document.getElementById('login-screen')?.classList.remove('hidden');
-                setSyncStatus('Desconectado');
                 return;
             }
             const email = user.email.toLowerCase();
             const authCheck = await isEmailAuthorized(email);
             if (!authCheck.ok) {
                 await signOut(auth);
-                showLoginError(`A conta ${email} não tem permissão neste salão.`);
-                document.getElementById('login-screen')?.classList.remove('hidden');
+                showLoginError(`A conta ${email} não está autorizada.`);
                 return;
             }
             currentSession = { email, role: authCheck.role };
+            window.currentSession = currentSession;
+            document.getElementById('user-display-name').textContent = email;
+            document.getElementById('user-display-role').textContent = authCheck.role;
             document.getElementById('login-screen')?.classList.add('hidden');
-            window.renderAll && window.renderAll();
+            renderAll();
 
-            setSyncStatus('Conectando ao Firestore...');
             unsubscribeState = onSnapshot(doc(db, 'salao_da_lu', 'estado_principal'), (snap) => {
-                if (snap.exists()) {
-                    const cloudData = snap.data();
-                    state = {
-                        ...state,
-                        clients: Array.isArray(cloudData.clients) ? cloudData.clients : (state.clients || []),
-                        professionals: Array.isArray(cloudData.professionals) ? cloudData.professionals : (state.professionals || []),
-                        services: Array.isArray(cloudData.services) ? cloudData.services : (state.services || []),
-                        appointments: Array.isArray(cloudData.appointments) ? cloudData.appointments : (state.appointments || []),
-                        transactions: Array.isArray(cloudData.transactions) ? cloudData.transactions : (state.transactions || [])
-                    };
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                    window.renderAll && window.renderAll();
-                } else {
-                    setSyncStatus('Nuvem vazia • Salvando inicial...');
-                    window.syncStateToCloud && window.syncStateToCloud(state);
-                }
-                setSyncStatus('Online • Tempo real');
-            }, (err) => {
-                console.error('Erro no onSnapshot:', err);
-                setSyncStatus(err?.code === 'permission-denied' ? 'Erro: permissão negada no Firestore' : 'Erro de conexão');
+                if (!snap.exists()) return;
+                const cloudData = snap.data();
+                state = { ...state, ...cloudData };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                renderAll();
             });
         });
     </script>
