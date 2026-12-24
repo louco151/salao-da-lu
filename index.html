@@ -2482,6 +2482,9 @@
                 if (bpEl) bpEl.innerHTML = visibleProfs.length
                     ? visibleProfs.map((p) => `<option value="${p.id}">${p.name}</option>`).join('')
                     : '<option value="">Sem profissional cadastrada</option>';
+                // prioriza a funcionária filtrada na agenda
+                const preferida = agendaProfFilter !== 'all' ? agendaProfFilter : getCurrentUserProf()?.id;
+                if (bpEl && visibleProfs.some((p) => p.id === preferida)) bpEl.value = preferida;
                 const bdtEl = document.getElementById('block-datetime');
                 const bendEl = document.getElementById('block-end-datetime');
                 const badEl = document.getElementById('block-all-day-date');
@@ -3709,7 +3712,7 @@
                                     <div class="min-w-0">
                                         <p class="font-semibold text-sm truncate">${c.name}</p>
                                         <p class="text-xs text-warm-muted truncate">${c.phone ? formatPhoneDisplay(c.phone) : 'Sem telefone'}</p>
-                                        ${bdayFmt ? `<p class="text-[11px] mt-0.5 text-salmon-700 font-medium">Aniversário: ${bdayFmt}${month === curMonth && day === curDay ? ' 🎂' : ''}</p>` : ''}
+                                        ${bdayFmt ? `<p class="text-[11px] mt-0.5 text-salmon-700 font-medium">Aniversário: ${bdayFmt}${month === curMonth && day === curDay ? (c.phone ? ` <button type="button" onclick="sendBirthdayWhatsApp('${c.name.replace(/'/g, "\\'")}', '${c.phone}')" title="Enviar feliz aniversário" class="text-base align-middle hover:scale-125 transition">🎂</button>` : ' 🎂') : ''}</p>` : ''}
                                     </div>
                                     <div class="flex items-center gap-1 shrink-0">
                                         ${c.phone ? `<button type="button" onclick="openWhatsApp('${c.phone}', 'Olá, ${c.name.replace(/'/g, "\\'")}! Tudo bem? Aqui é do Salão da Lu.')" class="text-emerald-700 bg-emerald-50 hover:bg-emerald-100 p-1.5 rounded-lg" title="WhatsApp"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>` : ''}
