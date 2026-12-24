@@ -265,6 +265,7 @@
                     </div>
 
                     <div class="lg:col-span-8 xl:col-span-9 bg-white border border-salmon-100 rounded-2xl overflow-hidden">
+                        <div id="agenda-allday-blocks" class="hidden p-2.5 bg-slate-100 border-b border-slate-200 space-y-1.5"></div>
                         <div id="agenda-hourly-grid" class="hidden divide-y divide-salmon-50"></div>
                         <div id="agenda-columns-grid" class="hidden p-3 overflow-x-auto"></div>
                         <table id="appointments-table" class="w-full text-xs text-left table-fixed">
@@ -492,7 +493,7 @@
 
     <!-- MODAL: NOVO / EDITAR AGENDAMENTO -->
     <div id="modal-appointment" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
-        <form onsubmit="saveAppointment(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-3.5 shadow-xl max-h-[90vh] overflow-y-auto">
+        <form onsubmit="saveAppointment(event)" class="bg-white w-full max-w-lg rounded-2xl p-6 space-y-3.5 shadow-xl max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-salmon-100 pb-2">
                 <h3 id="modal-appointment-title" class="font-bold text-lg">Novo Agendamento</h3>
                 <button type="button" onclick="closeModal('modal-appointment')" class="p-1.5 rounded-lg text-warm-muted hover:bg-salmon-50">
@@ -500,14 +501,38 @@
                 </button>
             </div>
             <input id="appt-edit-id" type="hidden">
-            <div class="space-y-1 relative">
+            <div class="relative space-y-1">
                 <label for="appt-client" class="block text-xs font-semibold text-warm-muted">Cliente</label>
-                <input id="appt-client" autocomplete="off" required oninput="renderClientSuggestions(); checkClientRegistration()" onfocus="renderClientSuggestions()" placeholder="Digite para buscar (ex.: Ca)..." class="w-full border border-salmon-200 rounded-xl px-3.5 py-2 text-sm">
-                <div id="appt-client-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-20 bg-white border border-salmon-200 rounded-xl shadow-lg max-h-40 overflow-y-auto divide-y divide-salmon-50 text-xs"></div>
+                <input id="appt-client" autocomplete="off" required oninput="checkClientRegistration(); renderClientSuggestions()" onfocus="renderClientSuggestions()" onblur="setTimeout(() => document.getElementById('appt-client-suggestions')?.classList.add('hidden'), 150)" placeholder="Digite ou selecione a cliente..." class="w-full border border-salmon-200 rounded-xl px-3.5 py-2 text-sm">
+                <div id="appt-client-suggestions" class="hidden absolute z-20 left-0 right-0 bg-white border border-salmon-200 rounded-xl shadow-lg max-h-48 overflow-y-auto divide-y divide-salmon-50 text-xs"></div>
             </div>
-            <div id="appt-new-client-phone-wrap" class="hidden space-y-1 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
-                <label for="appt-client-phone" class="block text-[11px] font-semibold text-amber-800">Cliente nova! Informe o WhatsApp:</label>
-                <input id="appt-client-phone" type="tel" placeholder="(51) 99999-9999" class="w-full border border-amber-300 rounded-lg px-3 py-1.5 text-sm bg-white">
+            <div id="appt-new-client-phone-wrap" class="hidden space-y-2 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+                <div>
+                    <label for="appt-client-phone" class="block text-[11px] font-semibold text-amber-800">Cliente nova! Informe o WhatsApp:</label>
+                    <input id="appt-client-phone" type="tel" placeholder="(51) 99999-9999" class="w-full border border-amber-300 rounded-lg px-3 py-1.5 text-sm bg-white mt-1">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label for="appt-client-birth-day" class="block text-[10px] font-semibold text-amber-800">Aniversário (dia - opcional)</label>
+                        <select id="appt-client-birth-day" class="w-full border border-amber-300 rounded-lg px-2 py-1.5 text-xs bg-white mt-0.5">
+                            <option value="">Dia...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="appt-client-birth-month" class="block text-[10px] font-semibold text-amber-800">Mês (opcional)</label>
+                        <select id="appt-client-birth-month" class="w-full border border-amber-300 rounded-lg px-2 py-1.5 text-xs bg-white mt-0.5">
+                            <option value="">Mês...</option>
+                            <option value="01">Jan</option><option value="02">Fev</option><option value="03">Mar</option>
+                            <option value="04">Abr</option><option value="05">Mai</option><option value="06">Jun</option>
+                            <option value="07">Jul</option><option value="08">Ago</option><option value="09">Set</option>
+                            <option value="10">Out</option><option value="11">Nov</option><option value="12">Dez</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label for="appt-client-address" class="block text-[10px] font-semibold text-amber-800">Endereço (opcional)</label>
+                    <input id="appt-client-address" type="text" placeholder="Rua, número, bairro..." class="w-full border border-amber-300 rounded-lg px-3 py-1.5 text-xs bg-white mt-0.5">
+                </div>
             </div>
             <div id="appt-debt-warning-wrap" class="hidden space-y-1.5 bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-xs text-rose-800">
                 <p id="appt-debt-warning-text" class="font-semibold"></p>
@@ -622,28 +647,27 @@
                 <input id="charge-amount" type="number" step="0.01" min="0.01" oninput="updateChargeTotal()" required class="w-full border border-salmon-200 rounded-xl px-3.5 py-2 text-sm">
                 <p id="charge-remaining-hint" class="text-[11px] text-amber-700 font-medium hidden"></p>
             </div>
+            <div class="space-y-1 bg-amber-50/60 border border-amber-200 rounded-xl p-2.5">
+                <label for="charge-service-price" class="block text-[11px] font-semibold text-amber-900">Ajustar valor do serviço (opcional — preço flutuante)</label>
+                <input id="charge-service-price" type="number" step="0.01" min="0" oninput="onChargeServicePriceInput()" class="w-full border border-amber-300 rounded-lg px-3 py-1.5 text-sm bg-white">
+                <p class="text-[10px] text-amber-800">Se alterar este valor, o saldo total deste atendimento será atualizado automaticamente.</p>
+            </div>
             <div class="space-y-1">
-                <label for="charge-method" class="block text-xs font-semibold text-warm-muted">Forma de pagamento (cadastradas em Serviços & Taxas)</label>
-                <select id="charge-method" onchange="updateChargeTotal()" required class="w-full border border-salmon-200 rounded-xl px-3.5 py-2 text-sm bg-white"></select>
+                <label for="charge-method" class="block text-xs font-semibold text-warm-muted">Forma de pagamento</label>
+                <select id="charge-method" onchange="updateChargeTotal()" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2 text-sm bg-white"></select>
             </div>
             <label class="flex items-center gap-2 text-xs font-medium text-warm-text cursor-pointer">
                 <input id="charge-pass-fee" type="checkbox" onchange="updateChargeTotal()" class="rounded border-salmon-300 text-salmon-600">
                 Repassar taxa da maquininha para a cliente
             </label>
-            <div class="border-t border-salmon-100 pt-3 space-y-2">
+            <div class="space-y-2 border-t border-salmon-100 pt-2">
                 <label class="flex items-center gap-2 text-xs font-semibold text-indigo-800 cursor-pointer">
                     <input id="charge-has-assistant" type="checkbox" onchange="toggleChargeAssistant()" class="rounded border-indigo-300 text-indigo-600">
-                    Adicionar auxiliar neste atendimento
+                    Houve profissional auxiliar neste atendimento?
                 </label>
-                <div id="charge-assistant-wrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 bg-indigo-50/70 border border-indigo-100 rounded-xl p-2.5">
-                    <div class="space-y-1">
-                        <label for="charge-assistant-prof" class="block text-[11px] font-semibold text-indigo-900">Auxiliar</label>
-                        <select id="charge-assistant-prof" class="w-full border border-indigo-200 rounded-lg px-2.5 py-1.5 text-xs bg-white"></select>
-                    </div>
-                    <div class="space-y-1">
-                        <label for="charge-assistant-amount" class="block text-[11px] font-semibold text-indigo-900">Valor do auxiliar (R$)</label>
-                        <input id="charge-assistant-amount" type="number" step="0.01" min="0" value="0" class="w-full border border-indigo-200 rounded-lg px-2.5 py-1.5 text-xs bg-white">
-                    </div>
+                <div id="charge-assistant-wrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 bg-indigo-50/60 border border-indigo-100 rounded-xl p-2.5">
+                    <select id="charge-assistant-prof" class="border border-indigo-200 rounded-lg px-2.5 py-1.5 text-xs bg-white"></select>
+                    <input id="charge-assistant-amount" type="number" step="0.01" min="0" placeholder="Valor auxiliar (R$)" class="border border-indigo-200 rounded-lg px-2.5 py-1.5 text-xs bg-white">
                 </div>
             </div>
             <div id="charge-total-preview" class="text-sm font-bold text-emerald-700 bg-emerald-50 rounded-xl px-3 py-2.5 text-center"></div>
@@ -654,36 +678,43 @@
         </form>
     </div>
 
-    <!-- MODAL: CLIENTE (CRIAR / EDITAR) -->
+    <!-- MODAL: PAGAR COMISSÃO / AUXILIAR -->
+    <div id="modal-pay-staff" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
+        <form onsubmit="confirmStaffPayout(event)" class="bg-white w-full max-w-lg rounded-2xl p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-salmon-100 pb-2">
+                <h3 id="pay-staff-title" class="font-bold text-lg">Pagar Profissional</h3>
+                <button type="button" onclick="closeModal('modal-pay-staff')" class="p-1.5 rounded-lg text-warm-muted hover:bg-salmon-50">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <input id="pay-staff-id" type="hidden">
+            <div id="pay-staff-items" class="space-y-2 text-xs"></div>
+            <div id="pay-staff-total-preview" class="text-sm font-bold text-indigo-700 bg-indigo-50 rounded-xl px-3 py-2.5 text-center"></div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('modal-pay-staff')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
+                <button type="submit" class="px-4 py-2 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl">Confirmar Pagamento</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- MODAL: CLIENTE -->
     <div id="modal-client" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
-        <form onsubmit="saveClient(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
+        <form onsubmit="saveClient(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-3.5 shadow-xl">
             <h3 id="modal-client-title" class="font-bold text-lg">Nova Cliente</h3>
             <input id="client-id" type="hidden">
             <input id="client-name" required placeholder="Nome completo" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
             <input id="client-phone" required placeholder="WhatsApp (ex.: 51999999999)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
-            <div class="space-y-1">
-                <label for="client-birth-day" class="block text-xs font-semibold text-warm-muted">Aniversário (dia e mês)</label>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <select id="client-birth-day" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm bg-white">
-                        <option value="">Dia...</option>
-                    </select>
-                    <select id="client-birth-month" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm bg-white">
-                        <option value="">Mês...</option>
-                        <option value="01">Janeiro</option>
-                        <option value="02">Fevereiro</option>
-                        <option value="03">Março</option>
-                        <option value="04">Abril</option>
-                        <option value="05">Maio</option>
-                        <option value="06">Junho</option>
-                        <option value="07">Julho</option>
-                        <option value="08">Agosto</option>
-                        <option value="09">Setembro</option>
-                        <option value="10">Outubro</option>
-                        <option value="11">Novembro</option>
-                        <option value="12">Dezembro</option>
-                    </select>
-                </div>
+            <div class="grid grid-cols-2 gap-2">
+                <select id="client-birth-day" class="border border-salmon-200 rounded-xl px-3 py-2 text-sm bg-white"><option value="">Dia (opcional)</option></select>
+                <select id="client-birth-month" class="border border-salmon-200 rounded-xl px-3 py-2 text-sm bg-white">
+                    <option value="">Mês (opcional)</option>
+                    <option value="01">Jan</option><option value="02">Fev</option><option value="03">Mar</option>
+                    <option value="04">Abr</option><option value="05">Mai</option><option value="06">Jun</option>
+                    <option value="07">Jul</option><option value="08">Ago</option><option value="09">Set</option>
+                    <option value="10">Out</option><option value="11">Nov</option><option value="12">Dez</option>
+                </select>
             </div>
+            <input id="client-address" placeholder="Endereço (opcional)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
             <div class="flex justify-end gap-2">
                 <button type="button" onclick="closeModal('modal-client')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
                 <button type="submit" class="px-4 py-2 text-sm font-semibold bg-salmon-600 text-white rounded-xl">Salvar</button>
@@ -691,43 +722,24 @@
         </form>
     </div>
 
-    <!-- MODAL: PROFISSIONAL (CRIAR / EDITAR) -->
+    <!-- MODAL: PROFISSIONAL -->
     <div id="modal-prof" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
-        <form onsubmit="saveProf(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
+        <form onsubmit="saveProf(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-3.5 shadow-xl">
             <h3 id="modal-prof-title" class="font-bold text-lg">Nova Profissional</h3>
             <input id="prof-id" type="hidden">
             <input id="prof-name" required placeholder="Nome da profissional" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
             <input id="prof-email" type="email" required placeholder="E-mail Google (ex.: maria@gmail.com)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
-            <input id="prof-phone" type="tel" placeholder="WhatsApp (opcional)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
-            <div class="grid grid-cols-2 gap-2.5">
-                <input id="prof-comm" type="number" min="0" max="100" value="50" required placeholder="Comissão %" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
-                <select id="prof-role" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm bg-white">
-                    <option value="staff">Equipe</option>
-                    <option value="admin">Admin</option>
+            <input id="prof-phone" placeholder="WhatsApp (opcional)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            <div class="grid grid-cols-2 gap-2">
+                <input id="prof-comm" type="number" min="0" max="100" value="50" required placeholder="Comissão %" class="border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+                <select id="prof-role" class="border border-salmon-200 rounded-xl px-3 py-2 text-sm bg-white">
+                    <option value="staff">Funcionária</option>
+                    <option value="admin">Administradora</option>
                 </select>
             </div>
             <div class="flex justify-end gap-2">
                 <button type="button" onclick="closeModal('modal-prof')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
                 <button type="submit" class="px-4 py-2 text-sm font-semibold bg-salmon-600 text-white rounded-xl">Salvar</button>
-            </div>
-        </form>
-    </div>
-
-    <!-- MODAL: PAGAR PROFISSIONAL -->
-    <div id="modal-pay-staff" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
-        <form onsubmit="confirmStaffPayout(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl max-h-[90vh] flex flex-col">
-            <div class="flex items-center justify-between border-b border-salmon-100 pb-2 shrink-0">
-                <h3 id="pay-staff-title" class="font-bold text-lg">Pagar Profissional</h3>
-                <button type="button" onclick="closeModal('modal-pay-staff')" class="p-1.5 rounded-lg text-warm-muted hover:bg-salmon-50">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <input id="pay-staff-id" type="hidden">
-            <div id="pay-staff-items" class="space-y-2 overflow-y-auto flex-1 pr-1 text-xs"></div>
-            <div id="pay-staff-total-preview" class="text-sm font-bold text-indigo-700 bg-indigo-50 rounded-xl px-3 py-2 text-center shrink-0">Total a pagar: R$ 0,00</div>
-            <div class="flex justify-end gap-2 shrink-0">
-                <button type="button" onclick="closeModal('modal-pay-staff')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
-                <button type="submit" class="px-4 py-2 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl">Confirmar Pagamento</button>
             </div>
         </form>
     </div>
@@ -743,7 +755,7 @@
             </div>
             <input id="pm-id" type="hidden">
             <div class="space-y-1">
-                <label for="pm-type" class="block text-xs font-semibold text-warm-muted">Tipo de cobrança</label>
+                <label for="pm-type" class="block text-xs font-semibold text-warm-muted">Tipo</label>
                 <select id="pm-type" onchange="togglePaymentMethodCardFields()" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm bg-white">
                     <option value="Pix">Pix</option>
                     <option value="Dinheiro">Dinheiro</option>
@@ -972,11 +984,28 @@
             return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
         }
 
+        function getNextAvailableSlot(isoDate) {
+            const todayISO = getTodayISO();
+            if (isoDate !== todayISO) return '09:00';
+            const now = new Date();
+            let nextHour = now.getHours() + 1;
+            if (nextHour < 7) nextHour = 7;
+            if (nextHour > 22) return '09:00';
+            return `${String(nextHour).padStart(2, '0')}:00`;
+        }
+
         function fmtTimeFromTS(ts) {
             if (!ts) return '';
             const d = new Date(Number(ts));
             if (isNaN(d.getTime())) return '';
             return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function openWhatsApp(phone, message) {
+            const clean = String(phone || '').replace(/\D/g, '');
+            if (!clean) { showToast('Telefone não informado.', 'error'); return; }
+            const brPhone = clean.length <= 11 ? `55${clean}` : clean;
+            window.open(`https://wa.me/${brPhone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
         }
 
         function fmtBRL(v) {
@@ -1075,15 +1104,18 @@
         }
 
         function populateBirthdayDaySelect() {
-            const sel = document.getElementById('client-birth-day');
-            if (!sel || sel.options.length > 1) return;
-            for (let d = 1; d <= 31; d++) {
-                const dd = String(d).padStart(2, '0');
-                const opt = document.createElement('option');
-                opt.value = dd;
-                opt.textContent = dd;
-                sel.appendChild(opt);
-            }
+            const ids = ['client-birth-day', 'appt-client-birth-day'];
+            ids.forEach((id) => {
+                const sel = document.getElementById(id);
+                if (!sel || sel.options.length > 1) return;
+                for (let d = 1; d <= 31; d++) {
+                    const dd = String(d).padStart(2, '0');
+                    const opt = document.createElement('option');
+                    opt.value = dd;
+                    opt.textContent = dd;
+                    sel.appendChild(opt);
+                }
+            });
         }
 
         function toggleCustomDuration() {
@@ -1320,21 +1352,24 @@
             const input = document.getElementById('appt-client');
             const box = document.getElementById('appt-client-suggestions');
             if (input) input.value = name;
-            box?.classList.add('hidden');
+            if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
             checkClientRegistration();
         }
 
-        function addApptItemRow(serviceId = '', profId = '') {
+        function addApptItemRow(serviceId = '', profId = '', customPrice = null) {
             const container = document.getElementById('appt-items-container');
             if (!container) return;
             const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
+            const selectedSrv = (state.services || []).find((s) => s.id === serviceId) || (state.services || [])[0];
+            const initialPrice = customPrice !== null && customPrice !== undefined ? Number(customPrice) : Number(selectedSrv?.price || 0);
             const row = document.createElement('div');
             row.className = 'appt-item-row grid grid-cols-12 gap-1.5 items-center bg-cream/60 border border-salmon-100 rounded-xl p-2';
             row.innerHTML = `
-                <select onchange="updateAppointmentPreview()" required class="appt-item-service col-span-6 border border-salmon-200 rounded-lg px-2 py-1.5 text-xs bg-white">
-                    ${(state.services || []).map((s) => `<option value="${s.id}" ${s.id === serviceId ? 'selected' : ''}>${s.name} (${fmtBRL(s.price)})</option>`).join('')}
+                <select onchange="onApptItemServiceChange(this)" required class="appt-item-service col-span-5 border border-salmon-200 rounded-lg px-2 py-1.5 text-xs bg-white">
+                    ${(state.services || []).map((s) => `<option value="${s.id}" ${s.id === (serviceId || selectedSrv?.id) ? 'selected' : ''}>${s.name}</option>`).join('')}
                 </select>
-                <select required class="appt-item-prof col-span-5 border border-salmon-200 rounded-lg px-2 py-1.5 text-xs bg-white">
+                <input type="number" step="0.01" min="0" value="${initialPrice.toFixed(2)}" oninput="updateAppointmentPreview()" title="Valor ajustável (R$)" placeholder="R$" class="appt-item-price col-span-2 border border-salmon-200 rounded-lg px-1.5 py-1.5 text-xs bg-white text-right font-semibold">
+                <select required class="appt-item-prof col-span-4 border border-salmon-200 rounded-lg px-2 py-1.5 text-xs bg-white">
                     ${visibleProfs.length ? visibleProfs.map((p) => `<option value="${p.id}" ${p.id === profId ? 'selected' : ''}>${p.name}</option>`).join('') : '<option value="">Sem prof.</option>'}
                 </select>
                 <button type="button" onclick="removeApptItemRow(this)" class="col-span-1 text-rose-500 hover:bg-rose-50 rounded-lg py-1 text-xs font-bold" title="Remover">×</button>
@@ -1343,32 +1378,61 @@
             updateAppointmentPreview();
         }
 
+        function onApptItemServiceChange(selectEl) {
+            const row = selectEl?.closest('.appt-item-row');
+            if (!row) return;
+            const srv = (state.services || []).find((s) => s.id === selectEl.value);
+            const priceInput = row.querySelector('.appt-item-price');
+            if (priceInput && srv) priceInput.value = Number(srv.price || 0).toFixed(2);
+            updateAppointmentPreview();
+        }
+
         function removeApptItemRow(btn) {
             const container = document.getElementById('appt-items-container');
-            if (!container || container.querySelectorAll('.appt-item-row').length <= 1) return;
+            if (!container) return;
+            const rows = container.querySelectorAll('.appt-item-row');
+            if (rows.length <= 1) {
+                showToast('O agendamento precisa ter pelo menos 1 serviço.', 'error');
+                return;
+            }
             btn.closest('.appt-item-row')?.remove();
             updateAppointmentPreview();
         }
 
         function updateAppointmentPreview() {
-            const el = document.getElementById('appt-preview');
-            if (!el) return;
             const rows = [...document.querySelectorAll('#appt-items-container .appt-item-row')];
-            const selected = rows.map((r) => {
-                const sId = r.querySelector('.appt-item-service')?.value;
-                return (state.services || []).find((s) => s.id === sId);
-            }).filter(Boolean);
-            const total = selected.reduce((sum, s) => sum + Number(s.price || 0), 0);
-            el.textContent = selected.length
-                ? `${selected.length} serviço(s): ${selected.map((s) => s.name).join(', ')} • Total: ${fmtBRL(total)}`
-                : 'Selecione pelo menos um serviço.';
+            const total = rows.reduce((sum, row) => {
+                const val = Number(row.querySelector('.appt-item-price')?.value || 0);
+                return sum + Math.max(0, val);
+            }, 0);
+            const el = document.getElementById('appt-preview');
+            if (el) el.textContent = `${rows.length} serviço(s) • Valor total: ${fmtBRL(total)}`;
         }
 
-        function openWhatsApp(phone, message) {
-            const clean = (phone || '').replace(/\D/g, '');
-            if (!clean) return;
-            const brPhone = clean.length <= 11 ? `55${clean}` : clean;
-            window.open(`https://wa.me/${brPhone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+        function isTimeBlockedForProf(profId, startDtStr, durationMin) {
+            if (!profId || !startDtStr || !startDtStr.includes('T')) return null;
+            const datePart = startDtStr.slice(0, 10);
+            const sh = Number(startDtStr.slice(11, 13)) || 0;
+            const sm = Number(startDtStr.slice(14, 16)) || 0;
+            const reqStartMin = sh * 60 + sm;
+            const reqEndMin = reqStartMin + Math.max(5, Number(durationMin) || 60);
+
+            return (state.appointments || []).find((a) => {
+                if (!a.isBlocked || a.profId !== profId) return false;
+                const bDate = (a.datetime || '').slice(0, 10);
+                if (bDate !== datePart) return false;
+                if (a.allDay) return true;
+                const bh = Number((a.datetime || '').slice(11, 13)) || 0;
+                const bm = Number((a.datetime || '').slice(14, 16)) || 0;
+                const blockStartMin = bh * 60 + bm;
+                let blockEndMin = blockStartMin + 60;
+                if (a.endDatetime && a.endDatetime.startsWith(datePart + 'T')) {
+                    const eh = Number(a.endDatetime.slice(11, 13)) || 0;
+                    const em = Number(a.endDatetime.slice(14, 16)) || 0;
+                    blockEndMin = Math.max(blockStartMin + 15, eh * 60 + em);
+                }
+                return reqStartMin < blockEndMin && reqEndMin > blockStartMin;
+            }) || null;
         }
 
         function saveAppointment(e) {
@@ -1380,13 +1444,6 @@
                 showToast(`Confirme a ciência da pendência de ${fmtBRL(debt)} antes de agendar.`, 'error');
                 return;
             }
-            let client = (state.clients || []).find((c) => c.name.toLowerCase() === clientName.toLowerCase());
-            let clientPhone = client?.phone || '';
-            if (!client) {
-                clientPhone = (document.getElementById('appt-client-phone').value || '').trim();
-                client = { id: uid(), name: clientName, phone: clientPhone, birthday: '' };
-                state.clients.push(client);
-            }
             const itemRows = [...document.querySelectorAll('#appt-items-container .appt-item-row')];
             if (!itemRows.length) {
                 showToast('Adicione pelo menos um serviço.', 'error');
@@ -1397,6 +1454,30 @@
             const duration = durSel === 'custom'
                 ? Math.max(5, Number(document.getElementById('appt-duration-custom').value) || 60)
                 : Number(durSel) || 60;
+
+            // Impede agendamento em horário bloqueado para qualquer profissional selecionada
+            for (const row of itemRows) {
+                const profId = row.querySelector('.appt-item-prof')?.value;
+                const conflict = isTimeBlockedForProf(profId, datetime, duration);
+                if (conflict) {
+                    const profName = conflict.profName || 'esta profissional';
+                    const reasonTxt = conflict.serviceName ? ` (${conflict.serviceName})` : '';
+                    showToast(`Este horário está bloqueado para ${profName}${reasonTxt}. Escolha outro horário.`, 'error');
+                    return;
+                }
+            }
+
+            let client = (state.clients || []).find((c) => c.name.toLowerCase() === clientName.toLowerCase());
+            let clientPhone = client?.phone || '';
+            if (!client) {
+                clientPhone = (document.getElementById('appt-client-phone').value || '').trim();
+                const bDay = document.getElementById('appt-client-birth-day')?.value || '';
+                const bMonth = document.getElementById('appt-client-birth-month')?.value || '';
+                const birthday = (bDay && bMonth) ? `${bMonth}-${bDay}` : '';
+                const address = (document.getElementById('appt-client-address')?.value || '').trim();
+                client = { id: uid(), name: clientName, phone: clientPhone, birthday, address };
+                state.clients.push(client);
+            }
             const paymentMethod = document.getElementById('appt-payment').value;
             const notes = document.getElementById('appt-notes').value.trim();
 
@@ -1406,11 +1487,12 @@
                     itemRows.forEach((row, idx) => {
                         const srv = (state.services || []).find((s) => s.id === row.querySelector('.appt-item-service')?.value);
                         const prof = (state.professionals || []).find((p) => p.id === row.querySelector('.appt-item-prof')?.value);
+                        const customPrice = Math.max(0, Number(row.querySelector('.appt-item-price')?.value ?? srv?.price ?? 0));
                         if (idx === 0) {
                             existing.clientName = clientName;
                             existing.clientPhone = clientPhone || existing.clientPhone;
                             existing.serviceName = srv ? srv.name : existing.serviceName;
-                            existing.price = srv ? Number(srv.price) : existing.price;
+                            existing.price = customPrice;
                             existing.profId = prof ? prof.id : existing.profId;
                             existing.profName = prof ? prof.name : existing.profName;
                             existing.commission = prof ? Number(prof.commission) : existing.commission;
@@ -1424,7 +1506,7 @@
                                 clientName,
                                 clientPhone: clientPhone || existing.clientPhone,
                                 serviceName: srv ? srv.name : 'Serviço',
-                                price: srv ? Number(srv.price) : 0,
+                                price: customPrice,
                                 paidAmount: 0,
                                 profId: prof ? prof.id : '',
                                 profName: prof ? prof.name : 'Profissional',
@@ -1451,13 +1533,14 @@
             itemRows.forEach((row) => {
                 const srv = (state.services || []).find((s) => s.id === row.querySelector('.appt-item-service')?.value);
                 const prof = (state.professionals || []).find((p) => p.id === row.querySelector('.appt-item-prof')?.value);
+                const customPrice = Math.max(0, Number(row.querySelector('.appt-item-price')?.value ?? srv?.price ?? 0));
                 if (srv) createdNames.push(srv.name);
                 state.appointments.push({
                     id: uid(),
                     clientName,
                     clientPhone,
                     serviceName: srv ? srv.name : 'Serviço',
-                    price: srv ? Number(srv.price) : 0,
+                    price: customPrice,
                     paidAmount: 0,
                     profId: prof ? prof.id : '',
                     profName: prof ? prof.name : 'Profissional',
@@ -1508,7 +1591,7 @@
             if (container) {
                 container.innerHTML = '';
                 const srv = (state.services || []).find((s) => s.name === a.serviceName);
-                addApptItemRow(srv?.id || '', a.profId || '');
+                addApptItemRow(srv?.id || '', a.profId || '', Number(a.price || 0));
             }
             toggleCustomDuration();
             checkClientRegistration();
@@ -1681,40 +1764,61 @@
                 if (match) pmSel.value = match.id;
             }
             document.getElementById('charge-pass-fee').checked = false;
+            const servicePriceEl = document.getElementById('charge-service-price');
+            if (servicePriceEl) servicePriceEl.value = Number(appt.price || 0).toFixed(2);
+            const assistCb = document.getElementById('charge-has-assistant');
+            const assistSel = document.getElementById('charge-assistant-prof');
+            const assistAmt = document.getElementById('charge-assistant-amount');
+            const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
+            if (assistSel) {
+                assistSel.innerHTML = `<option value="">Selecione...</option>` + visibleProfs.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
+                assistSel.value = appt.assistantProfId || '';
+            }
+            if (assistAmt) assistAmt.value = appt.assistantAmount ? Number(appt.assistantAmount).toFixed(2) : '';
+            if (assistCb) assistCb.checked = Boolean(appt.assistantProfId && Number(appt.assistantAmount || 0) > 0);
+            toggleChargeAssistant();
             const chargeAmtEl = document.getElementById('charge-amount');
             if (chargeAmtEl) {
                 chargeAmtEl.value = remaining.toFixed(2);
                 chargeAmtEl.max = remaining.toFixed(2);
             }
-            const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
-            const assistSel = document.getElementById('charge-assistant-prof');
-            if (assistSel) {
-                assistSel.innerHTML = visibleProfs.length
-                    ? `<option value="">Selecione...</option>` + visibleProfs.map((p) => `<option value="${p.id}">${p.name}</option>`).join('')
-                    : `<option value="">Sem prof.</option>`;
-                assistSel.value = appt.assistantProfId || '';
+            const summaryEl = document.getElementById('charge-summary');
+            if (summaryEl) {
+                summaryEl.innerHTML = `
+                    <div><strong>Cliente:</strong> ${appt.clientName}</div>
+                    <div><strong>Serviço:</strong> ${appt.serviceName} (${fmtBRL(appt.price)})</div>
+                    ${paid > 0 ? `<div class="text-emerald-700"><strong>Já pago:</strong> ${fmtBRL(paid)} • <strong>Restante:</strong> ${fmtBRL(remaining)}</div>` : ''}
+                    <div><strong>Horário:</strong> ${fmtDateTimeShort(appt.datetime)}</div>
+                `;
             }
-            const hasAssist = Boolean(appt.assistantProfId && Number(appt.assistantAmount || 0) > 0);
-            const hasAssistEl = document.getElementById('charge-has-assistant');
-            if (hasAssistEl) hasAssistEl.checked = hasAssist;
-            const assistAmtEl = document.getElementById('charge-assistant-amount');
-            if (assistAmtEl) assistAmtEl.value = hasAssist ? Number(appt.assistantAmount).toFixed(2) : '';
-            toggleChargeAssistant();
-            document.getElementById('charge-summary').innerHTML = `
-                <div><strong>Cliente:</strong> ${appt.clientName}</div>
-                <div><strong>Serviço:</strong> ${appt.serviceName} (${fmtBRL(appt.price)})</div>
-                ${paid > 0 ? `<div class="text-emerald-700"><strong>Já pago:</strong> ${fmtBRL(paid)} • <strong>Restante:</strong> ${fmtBRL(remaining)}</div>` : ''}
-                <div><strong>Horário:</strong> ${fmtDateTimeShort(appt.datetime)}</div>
-            `;
             updateChargeTotal();
             openModal('modal-charge');
+        }
+
+        function onChargeServicePriceInput() {
+            const appt = (state.appointments || []).find((a) => a.id === document.getElementById('charge-appt-id').value);
+            if (!appt) return;
+            const paid = Number(appt.paidAmount || 0);
+            const servicePriceEl = document.getElementById('charge-service-price');
+            const newPrice = Math.max(paid, Number(servicePriceEl?.value || 0));
+            const newRemaining = Math.max(0, newPrice - paid);
+            const chargeAmtEl = document.getElementById('charge-amount');
+            if (chargeAmtEl) {
+                chargeAmtEl.max = newRemaining.toFixed(2);
+                chargeAmtEl.value = newRemaining.toFixed(2);
+            }
+            updateChargeTotal();
         }
 
         function updateChargeTotal() {
             const appt = (state.appointments || []).find((a) => a.id === document.getElementById('charge-appt-id').value);
             if (!appt) return;
             const paid = Number(appt.paidAmount || 0);
-            const remaining = Math.max(0, Number(appt.price || 0) - paid);
+            const servicePriceEl = document.getElementById('charge-service-price');
+            const effectivePrice = servicePriceEl && servicePriceEl.value !== ''
+                ? Math.max(paid, Number(servicePriceEl.value || 0))
+                : Number(appt.price || 0);
+            const remaining = Math.max(0, effectivePrice - paid);
             const chargeAmtEl = document.getElementById('charge-amount');
             let payNow = Math.max(0, Number(chargeAmtEl?.value || 0));
             const exceeds = payNow > remaining + 0.009;
@@ -1746,6 +1850,11 @@
                 return;
             }
             const paid = Number(appt.paidAmount || 0);
+            const servicePriceEl = document.getElementById('charge-service-price');
+            if (servicePriceEl && servicePriceEl.value !== '') {
+                const adjusted = Math.max(paid, Number(servicePriceEl.value || 0));
+                appt.price = Number(adjusted.toFixed(2));
+            }
             const remaining = Math.max(0, Number(appt.price || 0) - paid);
             const payNow = Math.max(0, Number(document.getElementById('charge-amount')?.value || 0));
             if (payNow <= 0) { showToast('Informe um valor válido.', 'error'); return; }
@@ -1861,7 +1970,11 @@
                 return;
             }
             if (id === 'modal-appointment') {
+                populateBirthdayDaySelect();
                 if (document.getElementById('appt-edit-id')) document.getElementById('appt-edit-id').value = '';
+                if (document.getElementById('appt-client-birth-day')) document.getElementById('appt-client-birth-day').value = '';
+                if (document.getElementById('appt-client-birth-month')) document.getElementById('appt-client-birth-month').value = '';
+                if (document.getElementById('appt-client-address')) document.getElementById('appt-client-address').value = '';
                 if (document.getElementById('modal-appointment-title')) document.getElementById('modal-appointment-title').textContent = 'Novo Agendamento';
                 if (document.getElementById('appt-submit-btn')) document.getElementById('appt-submit-btn').textContent = 'Agendar & WhatsApp';
                 const container = document.getElementById('appt-items-container');
@@ -1870,7 +1983,14 @@
                     addApptItemRow();
                 }
                 const dtEl = document.getElementById('appt-datetime');
-                if (dtEl && !dtEl.value) dtEl.value = `${getTodayISO()}T09:00`;
+                const selectedAgendaDate = document.getElementById('agenda-date-filter')?.value || getTodayISO();
+                if (dtEl) {
+                    // Se o campo veio de um clique direto num horário específico (ex.: openModalAtTime), respeita.
+                    if (!dtEl.dataset.fromSlot) {
+                        dtEl.value = `${selectedAgendaDate}T${getNextAvailableSlot(selectedAgendaDate)}`;
+                    }
+                    delete dtEl.dataset.fromSlot;
+                }
                 toggleCustomDuration();
                 checkClientRegistration();
                 updateAppointmentPreview();
@@ -1909,19 +2029,24 @@
                     const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
                     const isAdmin = isCurrentUserAdmin();
                     const myProf = getCurrentUserProf();
-                    if (isAdmin) {
-                        epSel.innerHTML = `<option value="">Despesa geral do salão</option>` + visibleProfs.map((p) => `<option value="${p.id}">Descontar de: ${p.name}</option>`).join('');
-                        epSel.disabled = false;
-                    } else if (myProf) {
-                        epSel.innerHTML = `<option value="${myProf.id}" selected>Descontar de: ${myProf.name}</option>`;
-                        epSel.disabled = true;
-                    }
+                    epSel.innerHTML = (isAdmin ? '<option value="">Despesa geral do salão</option>' : '') +
+                        (isAdmin ? visibleProfs : (myProf ? [myProf] : []))
+                            .map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
                 }
             }
             const el = document.getElementById(id);
             el?.classList.remove('hidden');
             el?.classList.add('flex');
             if (window.lucide) lucide.createIcons();
+        }
+
+        function openModalAtTime(isoDate, hourStr) {
+            const dtEl = document.getElementById('appt-datetime');
+            if (dtEl) {
+                dtEl.value = `${isoDate}T${hourStr}`;
+                dtEl.dataset.fromSlot = '1';
+            }
+            openModal('modal-appointment');
         }
 
         function closeModal(id) {
@@ -1940,14 +2065,15 @@
             const id = document.getElementById('client-id').value;
             const name = document.getElementById('client-name').value.trim();
             const phone = document.getElementById('client-phone').value.trim();
+            const address = (document.getElementById('client-address')?.value || '').trim();
             const bDay = document.getElementById('client-birth-day')?.value || '';
             const bMonth = document.getElementById('client-birth-month')?.value || '';
             const birthday = (bDay && bMonth) ? `${bMonth}-${bDay}` : '';
             if (id) {
                 const c = (state.clients || []).find((x) => x.id === id);
-                if (c) { c.name = name; c.phone = phone; c.birthday = birthday; }
+                if (c) { c.name = name; c.phone = phone; c.birthday = birthday; c.address = address; }
             } else {
-                state.clients.push({ id: uid(), name, phone, birthday });
+                state.clients.push({ id: uid(), name, phone, birthday, address });
             }
             document.getElementById('client-id').value = '';
             e.target.reset();
@@ -1964,6 +2090,7 @@
             document.getElementById('client-id').value = c.id;
             document.getElementById('client-name').value = c.name || '';
             document.getElementById('client-phone').value = c.phone || '';
+            if (document.getElementById('client-address')) document.getElementById('client-address').value = c.address || '';
             if (document.getElementById('client-birth-day')) document.getElementById('client-birth-day').value = day;
             if (document.getElementById('client-birth-month')) document.getElementById('client-birth-month').value = month;
             document.getElementById('modal-client-title').textContent = 'Editar Cliente';
@@ -2660,17 +2787,21 @@
             if (dateInput && !dateInput.value) dateInput.value = getTodayISO();
             const selectedDate = dateInput?.value || getTodayISO();
 
-            // Item 5: Dashboard individualizado para funcionária; Admin vê geral ou escolhe profissional
-            const dashFilterWrap = document.getElementById('dashboard-prof-filter-wrap');
-            const dashFilterSel = document.getElementById('dashboard-prof-filter');
-            if (dashFilterWrap && dashFilterSel) {
-                dashFilterWrap.classList.toggle('hidden', !isAdmin);
-                if (isAdmin) {
-                    const prevDashProf = dashFilterSel.value || 'all';
-                    dashFilterSel.innerHTML = `<option value="all">Geral (Salão inteiro)</option>` + visibleProfs.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
-                    dashFilterSel.value = [...dashFilterSel.options].some((o) => o.value === prevDashProf) ? prevDashProf : 'all';
-                }
+            // Renderiza calendário lateral da Agenda e botões rápidos de profissionais
+            renderCalendar(selectedDate);
+            const profButtonsEl = document.getElementById('agenda-prof-buttons');
+            if (profButtonsEl) {
+                const allActive = agendaProfFilter === 'all';
+                profButtonsEl.innerHTML = [
+                    `<button type="button" onclick="setAgendaProfFilter('all')" class="text-[11px] font-semibold px-3 py-1 rounded-full border transition ${allActive ? 'bg-salmon-600 text-white border-salmon-600' : 'bg-white text-warm-text border-salmon-200 hover:bg-salmon-50'}">Todas</button>`,
+                    ...visibleProfs.map((p) => {
+                        const active = agendaProfFilter === p.id;
+                        const col = getProfColor(p.id);
+                        return `<button type="button" onclick="setAgendaProfFilter('${p.id}')" class="text-[11px] font-semibold px-3 py-1 rounded-full border transition ${active ? 'bg-salmon-600 text-white border-salmon-600' : `${col.badge} hover:opacity-90`}">${p.name}</button>`;
+                    })
+                ].join('');
             }
+            const dashFilterSel = document.getElementById('dashboard-prof-filter');
             const activeDashProfId = isAdmin ? (dashFilterSel?.value || 'all') : (myProf?.id || '__none__');
 
             const dashAppts = (state.appointments || []).filter((a) => {
@@ -2698,53 +2829,14 @@
                 .reduce((sum, p) => sum + getProfUnpaidItems(p.id).reduce((s, x) => s + x.remaining, 0), 0);
             const curMonth = String(new Date().getMonth() + 1).padStart(2, '0');
             const curDay = String(new Date().getDate()).padStart(2, '0');
-            const bdayClients = (state.clients || []).filter((c) => parseClientBirthday(c.birthday).month === curMonth);
 
-            document.getElementById('kpi-revenue-label').textContent = isIndividualView ? 'Meus Recebimentos' : 'Receita Total';
-            document.getElementById('kpi-expenses-label').textContent = isIndividualView ? 'Descontos / Vales' : 'Despesas / Saídas';
-            document.getElementById('kpi-balance-label').textContent = isIndividualView ? 'Líquido a Receber' : 'Saldo Líquido';
-            document.getElementById('kpi-fichas-label').textContent = isIndividualView ? 'Minhas Fichas' : 'A receber (Fichas)';
-            document.getElementById('kpi-pending-comm-label').textContent = isIndividualView ? 'Comissões Pendentes' : 'Comissões Pendentes';
-
-            document.getElementById('kpi-revenue').textContent = fmtBRL(rev);
-            document.getElementById('kpi-expenses').textContent = fmtBRL(isIndividualView ? profDiscounts : expAll);
-            document.getElementById('kpi-balance').textContent = fmtBRL(isIndividualView ? Math.max(0, totalPendingComm - profDiscounts) : (rev - expAll));
-            document.getElementById('kpi-fichas').textContent = fmtBRL(fichasTotal);
-            document.getElementById('kpi-appts').textContent = scheduled.length;
-            document.getElementById('kpi-clients').textContent = (state.clients || []).length;
-            document.getElementById('kpi-pending-comm').textContent = fmtBRL(totalPendingComm);
-            document.getElementById('kpi-birthdays').textContent = bdayClients.length;
-
-            document.getElementById('dashboard-next-list').innerHTML = scheduled
-                .sort((a, b) => (a.datetime || '').localeCompare(b.datetime || ''))
-                .slice(0, 5)
-                .map((a) => `<div class="py-2 flex items-center justify-between gap-2"><div><span class="font-semibold">${a.clientName}</span> • ${a.serviceName}</div><span class="text-warm-muted whitespace-nowrap">${fmtDateTimeShort(a.datetime)}</span></div>`)
-                .join('') || '<p class="text-warm-muted py-2">Nenhum atendimento agendado.</p>';
-
-            document.getElementById('dashboard-birthday-list').innerHTML = bdayClients.map((c) => {
-                const { day, month } = parseClientBirthday(c.birthday);
-                const isToday = day === curDay && month === curMonth;
-                return `<div class="py-2 flex items-center justify-between gap-2 ${isToday ? 'bg-pink-50 px-2 rounded-xl border border-pink-200' : ''}"><div><span class="font-semibold">${c.name}</span> ${isToday ? '<span class="text-[10px] font-bold bg-pink-600 text-white px-1.5 py-0.5 rounded-md ml-1">HOJE!</span>' : ''} <span class="text-warm-muted">(${day}/${month})</span></div>${c.phone ? `<button type="button" onclick="sendBirthdayWhatsApp('${c.name.replace(/'/g, "\\'")}', '${c.phone}')" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded-lg">🎂 Parabéns</button>` : ''}</div>`;
-            }).join('') || '<p class="text-warm-muted py-2">Nenhuma aniversariante neste mês.</p>';
-
-            // Botões de filtro de profissionais na Agenda
-            const profBtnsEl = document.getElementById('agenda-prof-buttons');
-            if (profBtnsEl) {
-                profBtnsEl.innerHTML = [
-                    `<button type="button" onclick="setAgendaProfFilter('all')" class="text-[11px] font-semibold px-3 py-1.5 rounded-xl border transition ${agendaProfFilter === 'all' ? 'bg-salmon-600 text-white border-salmon-600' : 'bg-white text-warm-text border-salmon-200 hover:bg-salmon-50'}">Todos</button>`,
-                    ...visibleProfs.map((p) => {
-                        const col = getProfColor(p.id);
-                        const active = agendaProfFilter === p.id;
-                        return `<button type="button" onclick="setAgendaProfFilter('${p.id}')" class="text-[11px] font-semibold px-3 py-1.5 rounded-xl border transition ${active ? 'ring-2 ring-salmon-500 ' + col.badge : col.badge + ' opacity-80 hover:opacity-100'}">${p.name}</button>`;
-                    })
-                ].join('');
-            }
-
-            // Calendário & Agenda
-            renderCalendar(selectedDate);
+            // Referências da Agenda e lista filtrada
+            const hourlyGrid = document.getElementById('agenda-hourly-grid');
+            const allDayBlocksEl = document.getElementById('agenda-allday-blocks');
+            const columnsGrid = document.getElementById('agenda-columns-grid');
+            const apptsTable = document.getElementById('appointments-table');
             const filteredAppts = (state.appointments || []).filter((a) => {
-                if (a.status === 'Cancelado') return false;
-                if (agendaProfFilter !== 'all' && a.profId !== agendaProfFilter) return false;
+                if (agendaProfFilter !== 'all' && a.profId !== agendaProfFilter && a.assistantProfId !== agendaProfFilter) return false;
                 if (agendaFilterMode === 'all') return true;
                 const d = (a.datetime || '').slice(0, 10);
                 if (!d) return false;
@@ -2759,33 +2851,123 @@
                 return d === selectedDate;
             }).sort((a, b) => (a.datetime || '').localeCompare(b.datetime || ''));
 
-            const sumVal = filteredAppts.filter((a) => !a.isBlocked).reduce((s, a) => s + Number(a.price || 0), 0);
-            document.getElementById('agenda-day-summary').textContent = `${filteredAppts.length} registro(s) • ${fmtBRL(sumVal)}`;
-
-            const hourlyGrid = document.getElementById('agenda-hourly-grid');
-            const columnsGrid = document.getElementById('agenda-columns-grid');
-            const apptsTable = document.getElementById('appointments-table');
-            const showHourly = agendaFilterMode === 'date' && agendaViewMode === 'day';
+            const showHourly = agendaFilterMode === 'date' && agendaViewMode === 'day' && agendaProfFilter !== 'all';
+            const showDayProfColumns = agendaFilterMode === 'date' && agendaViewMode === 'day' && agendaProfFilter === 'all';
             const showColumns = agendaFilterMode === 'date' && (agendaViewMode === 'week' || agendaViewMode === 'month');
 
             if (hourlyGrid) hourlyGrid.classList.toggle('hidden', !showHourly);
-            if (columnsGrid) columnsGrid.classList.toggle('hidden', !showColumns);
-            if (apptsTable) apptsTable.classList.toggle('hidden', showHourly || showColumns);
+            if (allDayBlocksEl) allDayBlocksEl.classList.add('hidden');
+            if (columnsGrid) columnsGrid.classList.toggle('hidden', !(showColumns || showDayProfColumns));
+            if (apptsTable) apptsTable.classList.toggle('hidden', showHourly || showColumns || showDayProfColumns);
+
+            // Banner único para bloqueios de dia inteiro na visão diária (tanto individual quanto por colunas)
+            if ((showHourly || showDayProfColumns) && allDayBlocksEl) {
+                const allDayBlocks = filteredAppts.filter((a) => a.isBlocked && a.allDay);
+                if (allDayBlocks.length) {
+                    allDayBlocksEl.classList.remove('hidden');
+                    allDayBlocksEl.innerHTML = allDayBlocks.map((b) => `
+                        <div class="flex items-center justify-between gap-2 bg-slate-200/90 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800">
+                            <div class="min-w-0">
+                                <span class="font-bold">Dia inteiro bloqueado</span> • <span>${b.profName}</span>
+                                ${b.serviceName ? `<span class="text-slate-600"> — ${b.serviceName}</span>` : ''}
+                            </div>
+                            <button type="button" onclick="removeBlockedSlot('${b.id}')" class="text-[11px] font-semibold bg-slate-700 hover:bg-slate-800 text-white px-2.5 py-1 rounded-lg shrink-0">Desbloquear dia</button>
+                        </div>
+                    `).join('');
+                } else {
+                    allDayBlocksEl.innerHTML = '';
+                }
+            }
+
+            if (showDayProfColumns && columnsGrid) {
+                if (!visibleProfs.length) {
+                    columnsGrid.innerHTML = '<p class="text-xs text-warm-muted text-center py-6">Nenhuma profissional cadastrada.</p>';
+                } else {
+                    columnsGrid.innerHTML = `<div class="flex gap-2.5 items-start">${visibleProfs.map((p) => {
+                        const col = getProfColor(p.id);
+                        const profAppts = filteredAppts.filter((a) => a.profId === p.id && !(a.isBlocked && a.allDay));
+                        const profDayBlocked = filteredAppts.some((a) => a.profId === p.id && a.isBlocked && a.allDay);
+                        const slotsHtml = [];
+                        for (let h = 7; h <= 22; h++) {
+                            const hh = String(h).padStart(2, '0');
+                            const slotStartMin = h * 60;
+                            const slotEndMin = (h + 1) * 60;
+                            const slotItems = profAppts.filter((a) => {
+                                const start = a.datetime || '';
+                                if (!start.startsWith(selectedDate + 'T')) return false;
+                                const sh = Number(start.slice(11, 13)) || 0;
+                                const sm = Number(start.slice(14, 16)) || 0;
+                                const apptStartMin = sh * 60 + sm;
+                                if (a.isBlocked && a.endDatetime && a.endDatetime.startsWith(selectedDate + 'T')) {
+                                    const eh = Number(a.endDatetime.slice(11, 13)) || 0;
+                                    const em = Number(a.endDatetime.slice(14, 16)) || 0;
+                                    const blockEndMin = Math.max(apptStartMin + 60, eh * 60 + em);
+                                    return slotStartMin < blockEndMin && slotEndMin > apptStartMin;
+                                }
+                                const dur = Math.max(30, Number(a.duration || 60));
+                                const apptEndMin = apptStartMin + dur;
+                                return slotStartMin < apptEndMin && slotEndMin > apptStartMin;
+                            });
+                            if (!slotItems.length) {
+                                slotsHtml.push(`<div class="flex items-center justify-between px-2 py-1 rounded-lg bg-white/70 border border-salmon-50 text-[10px]">
+                                    <span class="font-semibold text-warm-muted">${hh}:00</span>
+                                    <button type="button" onclick="openModalAtTime('${selectedDate}', '${hh}:00')" class="text-salmon-700 hover:underline font-semibold">+ Livre</button>
+                                </div>`);
+                            } else {
+                                slotItems.forEach((a) => {
+                                    const isBlocked = a.status === 'Bloqueado' || a.isBlocked;
+                                    const isFicha = a.status === 'Ficha' || a.status === 'Fixa';
+                                    const startHour = Number((a.datetime || '').slice(11, 13));
+                                    const isContinuation = startHour !== h;
+                                    const rangeText = isBlocked && a.endDatetime
+                                        ? `${(a.datetime || '').slice(11, 16)}–${a.endDatetime.slice(11, 16)}`
+                                        : (a.datetime || '').slice(11, 16);
+                                    slotsHtml.push(`<div class="p-1.5 rounded-lg border text-[11px] space-y-1 ${isBlocked ? 'bg-slate-100 border-slate-300 text-slate-600' : col.card} ${isContinuation ? 'opacity-80 border-dashed' : ''}">
+                                        <div class="font-bold leading-tight">${isContinuation ? '↳ ' : ''}${rangeText} • ${a.clientName}</div>
+                                        <div class="text-[10px] text-warm-muted truncate">${a.serviceName}${!isBlocked ? ` • ${fmtBRL(a.price)}` : ''}${a.duration && !isBlocked ? ` • ${fmtDuration(a.duration)}` : ''}</div>
+                                        ${!isContinuation ? `<div class="flex flex-wrap gap-1 pt-0.5">
+                                            ${isBlocked
+                                                ? `<button type="button" onclick="removeBlockedSlot('${a.id}')" class="text-[9px] font-semibold bg-slate-200 hover:bg-slate-300 text-slate-700 px-1.5 py-0.5 rounded">Desbloquear</button>`
+                                                : `${a.status === 'Agendado' || isFicha ? `<button type="button" onclick="editAppointment('${a.id}')" class="text-[9px] font-semibold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">Editar</button><button type="button" onclick="openChargeModal('${a.id}')" class="text-[9px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">Cobrar</button>` : ''}
+                                                   ${a.status === 'Agendado' ? `<button type="button" onclick="markAsFicha('${a.id}')" class="text-[9px] font-semibold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">Ficha</button>` : ''}`}
+                                        </div>` : ''}
+                                    </div>`);
+                                });
+                            }
+                        }
+                        return `<div class="min-w-[230px] w-[230px] shrink-0 bg-cream border border-salmon-100 rounded-xl p-2 space-y-1.5">
+                            <div class="flex items-center justify-between border-b border-salmon-100 pb-1.5">
+                                <span class="text-xs font-bold px-2 py-0.5 rounded-md border ${col.badge}">${p.name}</span>
+                                <span class="text-[10px] font-semibold text-warm-muted">${profDayBlocked ? 'Bloqueado' : `${profAppts.length} reg.`}</span>
+                            </div>
+                            <div class="space-y-1">${slotsHtml.join('')}</div>
+                        </div>`;
+                    }).join('')}</div>`;
+                }
+            }
 
             if (showHourly && hourlyGrid) {
                 const rows = [];
                 for (let h = 7; h <= 22; h++) {
                     const hh = String(h).padStart(2, '0');
-                    const slotPrefix = `${selectedDate}T${hh}`;
+                    const slotStartMin = h * 60;
+                    const slotEndMin = (h + 1) * 60;
                     const slotItems = filteredAppts.filter((a) => {
+                        if (a.isBlocked && a.allDay) return false;
                         const start = a.datetime || '';
-                        if (a.isBlocked && a.allDay) return true;
-                        if (start.startsWith(slotPrefix)) return true;
-                        if (a.isBlocked && a.endDatetime) {
-                            const curDt = `${selectedDate}T${hh}:00`;
-                            return curDt >= start && curDt < a.endDatetime;
+                        if (!start.startsWith(selectedDate + 'T')) return false;
+                        const sh = Number(start.slice(11, 13)) || 0;
+                        const sm = Number(start.slice(14, 16)) || 0;
+                        const apptStartMin = sh * 60 + sm;
+                        if (a.isBlocked && a.endDatetime && a.endDatetime.startsWith(selectedDate + 'T')) {
+                            const eh = Number(a.endDatetime.slice(11, 13)) || 0;
+                            const em = Number(a.endDatetime.slice(14, 16)) || 0;
+                            const blockEndMin = Math.max(apptStartMin + 60, eh * 60 + em);
+                            return slotStartMin < blockEndMin && slotEndMin > apptStartMin;
                         }
-                        return false;
+                        const dur = Math.max(30, Number(a.duration || 60));
+                        const apptEndMin = apptStartMin + dur;
+                        return slotStartMin < apptEndMin && slotEndMin > apptStartMin;
                     });
                     if (!slotItems.length) {
                         rows.push(`<div class="flex items-center justify-between px-3 py-1.5 text-xs hover:bg-salmon-50/50 transition"><div class="flex items-center gap-3"><span class="font-semibold text-warm-muted w-11">${hh}:00</span><span class="text-[11px] text-warm-light">Horário livre</span></div><button type="button" onclick="openModalAtTime('${selectedDate}', '${hh}:00')" class="text-[10px] font-semibold text-salmon-700 bg-salmon-50 hover:bg-salmon-100 px-2 py-0.5 rounded-md">+ Agendar</button></div>`);
@@ -2795,17 +2977,24 @@
                             const isFicha = a.status === 'Ficha' || a.status === 'Fixa';
                             const col = getProfColor(a.profId);
                             const isBday = !isBlocked && isClientBirthdayOn(a.clientName, selectedDate);
-                            return `<div class="border rounded-xl p-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs ${isBlocked ? 'bg-slate-100 border-slate-200 text-slate-600' : col.card}">
+                            const startHour = Number((a.datetime || '').slice(11, 13));
+                            const isContinuation = startHour !== h;
+                            const rangeText = isBlocked && a.endDatetime
+                                ? `${(a.datetime || '').slice(11, 16)}–${a.endDatetime.slice(11, 16)}`
+                                : (a.datetime || '').slice(11, 16);
+                            return `<div class="border rounded-xl p-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs ${isBlocked ? 'bg-slate-100 border-slate-300 text-slate-600' : col.card} ${isContinuation ? 'opacity-85 border-dashed' : ''}">
                                 <div class="min-w-0">
-                                    <div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold">${(a.datetime || '').slice(11, 16)}</span><span class="font-semibold truncate">${a.clientName}</span><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ${isBlocked ? 'bg-slate-200 border-slate-300' : col.badge}">${a.profName}</span>${isBday && a.clientPhone ? `<button type="button" onclick="sendBirthdayWhatsApp('${a.clientName.replace(/'/g, "\\'")}', '${a.clientPhone}')" title="Enviar feliz aniversário" class="text-xs">🎂</button>` : ''}</div>
-                                    <div class="text-[10px] text-warm-muted">${a.serviceName}${!isBlocked ? ` • ${fmtBRL(a.price)}` : ''}${a.duration && !isBlocked ? ` • ${fmtDuration(a.duration)}` : ''}</div>
+                                    <div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold">${isContinuation ? '↳ ' : ''}${rangeText}</span><span class="font-semibold truncate">${a.clientName}</span><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ${isBlocked ? 'bg-slate-200 border-slate-300' : col.badge}">${a.profName}</span>${isBday && a.clientPhone && !isContinuation ? `<button type="button" onclick="sendBirthdayWhatsApp('${a.clientName.replace(/'/g, "\\'")}', '${a.clientPhone}')" title="Enviar feliz aniversário" class="text-xs">🎂</button>` : ''}</div>
+                                    <div class="text-[10px] text-warm-muted">${a.serviceName}${!isBlocked ? ` • ${fmtBRL(a.price)}` : ''}${a.duration && !isBlocked ? ` • ${fmtDuration(a.duration)}` : ''}${isContinuation ? ' • continuação' : ''}</div>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-1 shrink-0">
                                     ${isBlocked
                                         ? `<button type="button" onclick="removeBlockedSlot('${a.id}')" class="text-[10px] font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 px-2 py-0.5 rounded-md">Desbloquear</button>`
-                                        : `${a.clientPhone ? `<button type="button" onclick="openWhatsApp('${a.clientPhone}', 'Olá, ${a.clientName.replace(/'/g, "\\'")}! Lembrete do seu horário no Salão da Lu às ${(a.datetime || '').slice(11, 16)}.')" class="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 p-1 rounded-md inline-flex items-center justify-center" title="WhatsApp"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>` : ''}
-                                           ${a.status === 'Agendado' || isFicha ? `<button type="button" onclick="editAppointment('${a.id}')" class="text-[10px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2 py-0.5 rounded-md">Editar</button><button type="button" onclick="openChargeModal('${a.id}')" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2 py-0.5 rounded-md">Cobrar</button>` : ''}
-                                           ${a.status === 'Agendado' ? `<button type="button" onclick="markAsFicha('${a.id}')" class="text-[10px] font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 px-2 py-0.5 rounded-md">Ficha</button><button type="button" onclick="cancelAppointment('${a.id}')" class="text-[10px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2 py-0.5 rounded-md">Cancelar</button>` : ''}`}
+                                        : isContinuation
+                                            ? `<span class="text-[10px] font-medium text-warm-muted px-1.5">Em atendimento</span>`
+                                            : `${a.clientPhone ? `<button type="button" onclick="openWhatsApp('${a.clientPhone}', 'Olá, ${a.clientName.replace(/'/g, "\\'")}! Lembrete do seu horário no Salão da Lu às ${(a.datetime || '').slice(11, 16)}.')" class="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 p-1 rounded-md inline-flex items-center justify-center" title="WhatsApp"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>` : ''}
+                                               ${a.status === 'Agendado' || isFicha ? `<button type="button" onclick="editAppointment('${a.id}')" class="text-[10px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2 py-0.5 rounded-md">Editar</button><button type="button" onclick="openChargeModal('${a.id}')" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2 py-0.5 rounded-md">Cobrar</button>` : ''}
+                                               ${a.status === 'Agendado' ? `<button type="button" onclick="markAsFicha('${a.id}')" class="text-[10px] font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 px-2 py-0.5 rounded-md">Ficha</button><button type="button" onclick="cancelAppointment('${a.id}')" class="text-[10px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2 py-0.5 rounded-md">Cancelar</button>` : ''}`}
                                 </div>
                             </div>`;
                         }).join('');
@@ -2823,157 +3012,261 @@
                     if (!byDate[d]) byDate[d] = [];
                     byDate[d].push(a);
                 });
-                const dates = Object.keys(byDate).sort();
-                columnsGrid.innerHTML = dates.length ? `<div class="flex gap-2.5 items-start">${dates.map((d) => `
-                    <div class="min-w-[200px] w-[200px] shrink-0 bg-cream border border-salmon-100 rounded-xl p-2 space-y-1.5">
-                        <div class="flex items-center justify-between border-b border-salmon-100 pb-1"><span class="text-xs font-bold">${d.slice(8, 10)}/${d.slice(5, 7)}</span><button type="button" onclick="openModalAtTime('${d}', '09:00')" class="text-[10px] font-bold text-salmon-700 bg-salmon-50 px-1.5 rounded">+</button></div>
-                        ${byDate[d].map((a) => `<div onclick="${a.isBlocked ? '' : `editAppointment('${a.id}')`}" class="p-1.5 rounded-lg border text-[11px] cursor-pointer ${a.isBlocked ? 'bg-slate-100 border-slate-200' : getProfColor(a.profId).card}"><div class="font-bold">${(a.datetime || '').slice(11, 16)} • ${a.clientName}</div><div class="text-[10px] text-warm-muted truncate">${a.profName} • ${a.serviceName}</div></div>`).join('')}
-                    </div>`).join('')}</div>` : '<p class="text-xs text-warm-muted text-center py-6">Sem agendamentos neste período.</p>';
+                const weekNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+                if (agendaViewMode === 'month') {
+                    // Visão Mês estilo Outlook (grade de 7 colunas D–S)
+                    const ref = new Date(`${selectedDate}T12:00:00`);
+                    const year = ref.getFullYear();
+                    const month = ref.getMonth();
+                    const firstDayOfWeek = new Date(year, month, 1).getDay();
+                    const daysInMonth = new Date(year, month + 1, 0).getDate();
+                    const mm = String(month + 1).padStart(2, '0');
+                    const todayISO = getTodayISO();
+                    const yearHolidays = getHolidaysForYear(year);
+                    const cells = [];
+                    for (let i = 0; i < firstDayOfWeek; i++) {
+                        cells.push(`<div class="min-h-[110px] rounded-xl bg-salmon-50/30 border border-salmon-50"></div>`);
+                    }
+                    for (let d = 1; d <= daysInMonth; d++) {
+                        const dd = String(d).padStart(2, '0');
+                        const iso = `${year}-${mm}-${dd}`;
+                        const dayItems = (byDate[iso] || []).slice().sort((a, b) => (a.datetime || '').localeCompare(b.datetime || ''));
+                        const isToday = iso === todayISO;
+                        const isSelected = iso === selectedDate;
+                        const holidayName = yearHolidays[`${mm}-${dd}`] || '';
+                        const visibleItems = dayItems.slice(0, 3);
+                        const extraCount = Math.max(0, dayItems.length - visibleItems.length);
+                        cells.push(`
+                            <div onclick="pickCalendarDate('${iso}')" class="min-h-[110px] rounded-xl border p-1.5 flex flex-col gap-1 cursor-pointer transition ${isSelected ? 'bg-salmon-50/70 border-salmon-400 ring-1 ring-salmon-300' : isToday ? 'bg-white border-salmon-300' : 'bg-white border-salmon-100 hover:border-salmon-200'}">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md ${isToday ? 'bg-salmon-600 text-white' : holidayName ? 'text-rose-700' : 'text-warm-text'}">${d}</span>
+                                    <button type="button" onclick="event.stopPropagation(); openModalAtTime('${iso}', getNextAvailableSlot('${iso}'))" class="text-[10px] font-bold text-salmon-700 bg-salmon-50 hover:bg-salmon-100 px-1.5 rounded" title="Agendar neste dia">+</button>
+                                </div>
+                                ${holidayName ? `<div class="text-[9px] font-semibold text-rose-600 truncate" title="${holidayName}">${holidayName.replace(/\s*\([^)]*\)/, '')}</div>` : ''}
+                                <div class="space-y-0.5 flex-1">
+                                    ${visibleItems.map((a) => `
+                                        <div onclick="event.stopPropagation(); ${a.isBlocked ? '' : `editAppointment('${a.id}')`}" class="px-1.5 py-0.5 rounded border text-[10px] truncate ${a.isBlocked ? 'bg-slate-100 border-slate-200 text-slate-600' : getProfColor(a.profId).card}" title="${(a.datetime || '').slice(11, 16)} ${a.clientName} - ${a.serviceName} (${a.profName})">
+                                            <span class="font-bold">${(a.datetime || '').slice(11, 16)}</span> ${a.clientName}
+                                        </div>
+                                    `).join('')}
+                                    ${extraCount > 0 ? `<div class="text-[9px] font-semibold text-warm-muted pl-1">+${extraCount} mais</div>` : ''}
+                                </div>
+                            </div>
+                        `);
+                    }
+                    columnsGrid.innerHTML = `
+                        <div class="min-w-[680px] space-y-1.5">
+                            <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold uppercase text-warm-muted">
+                                ${weekNames.map((w) => `<div>${w}</div>`).join('')}
+                            </div>
+                            <div class="grid grid-cols-7 gap-1.5">
+                                ${cells.join('')}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    const ref = new Date(`${selectedDate}T12:00:00`);
+                    const start = new Date(ref);
+                    start.setDate(ref.getDate() - ref.getDay());
+                    const dates = [];
+                    for (let i = 0; i < 7; i++) {
+                        const cur = new Date(start);
+                        cur.setDate(start.getDate() + i);
+                        dates.push(`${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`);
+                    }
+                    columnsGrid.innerHTML = `<div class="flex gap-2.5 items-start">${dates.map((d) => {
+                        const dtObj = new Date(`${d}T12:00:00`);
+                        const dayItems = byDate[d] || [];
+                        return `
+                        <div class="min-w-[190px] w-[190px] shrink-0 bg-cream border border-salmon-100 rounded-xl p-2 space-y-1.5">
+                            <div class="flex items-center justify-between border-b border-salmon-100 pb-1">
+                                <span class="text-xs font-bold">${d.slice(8, 10)}/${d.slice(5, 7)} <span class="text-[10px] font-medium text-warm-muted">${weekNames[dtObj.getDay()]}</span></span>
+                                <button type="button" onclick="openModalAtTime('${d}', getNextAvailableSlot('${d}'))" class="text-[10px] font-bold text-salmon-700 bg-salmon-50 hover:bg-salmon-100 px-1.5 rounded">+</button>
+                            </div>
+                            ${dayItems.length
+                                ? dayItems.map((a) => `<div onclick="${a.isBlocked ? '' : `editAppointment('${a.id}')`}" class="p-1.5 rounded-lg border text-[11px] cursor-pointer ${a.isBlocked ? 'bg-slate-100 border-slate-200' : getProfColor(a.profId).card}"><div class="font-bold">${(a.datetime || '').slice(11, 16)} • ${a.clientName}</div><div class="text-[10px] text-warm-muted truncate">${a.profName} • ${a.serviceName}</div></div>`).join('')
+                                : '<p class="text-[10px] text-warm-light italic py-2 text-center">Sem agendamentos</p>'}
+                        </div>`;
+                    }).join('')}</div>`;
+                }
             }
 
-            document.getElementById('appointments-tbody').innerHTML = filteredAppts.map((a) => {
-                const isBlocked = a.status === 'Bloqueado' || a.isBlocked;
-                return `<tr class="${isBlocked ? 'bg-slate-100/90 text-slate-600' : ''}">
-                    <td class="px-2.5 py-2 whitespace-nowrap font-medium">${fmtDateTimeShort(a.datetime)}</td>
-                    <td class="px-2.5 py-2"><div class="font-semibold truncate">${a.clientName}</div><div class="text-[11px] text-warm-muted truncate">${a.serviceName}</div></td>
-                    <td class="px-2.5 py-2 hidden sm:table-cell truncate">${a.profName}</td>
-                    <td class="px-2.5 py-2 font-semibold">${isBlocked ? '—' : fmtBRL(a.price)}</td>
-                    <td class="px-2.5 py-2"><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800">${a.status}</span></td>
-                    <td class="px-2.5 py-2 text-right whitespace-nowrap space-x-1">${isBlocked ? `<button type="button" onclick="removeBlockedSlot('${a.id}')" class="text-[10px] font-semibold bg-slate-200 px-2 py-1 rounded-md">Desbloquear</button>` : `${a.clientPhone ? `<button type="button" onclick="openWhatsApp('${a.clientPhone}', 'Olá, ${a.clientName.replace(/'/g, "\\'")}! Lembrete do seu horário no Salão da Lu às ${(a.datetime || '').slice(11, 16)}.')" class="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 p-1 rounded-md inline-flex items-center justify-center align-middle" title="WhatsApp"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>` : ''}<button type="button" onclick="editAppointment('${a.id}')" class="text-[10px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-1 rounded-md">Editar</button><button type="button" onclick="openChargeModal('${a.id}')" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md">Cobrar</button>`}</td>
-                </tr>`;
-            }).join('') || '<tr><td colspan="6" class="p-4 text-center text-warm-muted">Sem agendamentos para o filtro selecionado.</td></tr>';
+            // Resumo da Agenda e Tabela
+            const sumVal = filteredAppts.filter((a) => !a.isBlocked && a.status !== 'Cancelado').reduce((s, a) => s + Number(a.price || 0), 0);
+            const sumEl = document.getElementById('agenda-day-summary');
+            if (sumEl) sumEl.textContent = `${filteredAppts.length} registro(s) • ${fmtBRL(sumVal)}`;
+
+            const apptsTbody = document.getElementById('appointments-tbody');
+            if (apptsTbody) {
+                apptsTbody.innerHTML = filteredAppts.map((a) => {
+                    const isBlocked = a.status === 'Bloqueado' || a.isBlocked;
+                    const isFicha = a.status === 'Ficha' || a.status === 'Fixa';
+                    return `<tr class="${isBlocked ? 'bg-slate-100/90 text-slate-600' : isFicha ? 'bg-amber-50/50' : ''}">
+                        <td class="px-2.5 py-2 whitespace-nowrap font-medium">${fmtDateTimeShort(a.datetime)}</td>
+                        <td class="px-2.5 py-2"><div class="font-semibold truncate">${a.clientName}</div><div class="text-[10px] text-warm-muted truncate">${a.serviceName}</div></td>
+                        <td class="px-2.5 py-2 hidden sm:table-cell truncate">${a.profName}</td>
+                        <td class="px-2.5 py-2 font-semibold">${isBlocked ? '—' : fmtBRL(a.price)}</td>
+                        <td class="px-2.5 py-2"><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${a.status === 'Concluído' ? 'bg-emerald-100 text-emerald-800' : a.status === 'Cancelado' ? 'bg-rose-100 text-rose-800' : isFicha ? 'bg-amber-200 text-amber-900' : isBlocked ? 'bg-slate-200 text-slate-700' : 'bg-amber-100 text-amber-800'}">${a.status}</span></td>
+                        <td class="px-2.5 py-2 text-right whitespace-nowrap space-x-1">
+                            ${isBlocked
+                                ? `<button type="button" onclick="removeBlockedSlot('${a.id}')" class="text-[10px] font-semibold text-slate-700 bg-slate-200 px-2 py-1 rounded-md">Desbloquear</button>`
+                                : (a.status === 'Agendado' || isFicha)
+                                    ? `<button type="button" onclick="editAppointment('${a.id}')" class="text-[10px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-1 rounded-md">Editar</button><button type="button" onclick="openChargeModal('${a.id}')" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md">Cobrar</button>`
+                                    : `<span class="text-[10px] text-warm-muted">${a.status}</span>`}
+                        </td>
+                    </tr>`;
+                }).join('') || '<tr><td colspan="6" class="p-4 text-center text-warm-muted">Sem agendamentos para o filtro selecionado.</td></tr>';
+            }
+
+            // Dashboard KPIs & listas
+            const dashFilterWrap = document.getElementById('dashboard-prof-filter-wrap');
+            if (dashFilterWrap) dashFilterWrap.classList.toggle('hidden', !isAdmin);
+            if (dashFilterSel && isAdmin) {
+                const prev = dashFilterSel.value || 'all';
+                dashFilterSel.innerHTML = `<option value="all">Salão (Geral)</option>` + visibleProfs.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
+                if ([...dashFilterSel.options].some((o) => o.value === prev)) dashFilterSel.value = prev;
+            }
+            const bdayClients = (state.clients || []).filter((c) => parseClientBirthday(c.birthday).month === curMonth);
+            const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setTxt('kpi-revenue', fmtBRL(rev));
+            setTxt('kpi-expenses', fmtBRL(isIndividualView ? profDiscounts : expAll));
+            setTxt('kpi-balance', fmtBRL(rev - (isIndividualView ? profDiscounts : expAll)));
+            setTxt('kpi-fichas', fmtBRL(fichasTotal));
+            setTxt('kpi-appts', scheduled.length);
+            setTxt('kpi-clients', (state.clients || []).length);
+            setTxt('kpi-pending-comm', fmtBRL(totalPendingComm));
+            setTxt('kpi-birthdays', bdayClients.length);
+
+            const nextList = document.getElementById('dashboard-next-list');
+            if (nextList) {
+                nextList.innerHTML = scheduled.sort((a, b) => (a.datetime || '').localeCompare(b.datetime || '')).slice(0, 5)
+                    .map((a) => `<div class="py-2 flex items-center justify-between gap-2"><div class="truncate"><span class="font-semibold">${a.clientName}</span> • ${a.serviceName}</div><span class="text-warm-muted whitespace-nowrap">${fmtDateTimeShort(a.datetime)}</span></div>`)
+                    .join('') || '<p class="text-warm-muted py-2">Nenhum atendimento agendado.</p>';
+            }
+            const bdayList = document.getElementById('dashboard-birthday-list');
+            if (bdayList) {
+                bdayList.innerHTML = bdayClients.map((c) => {
+                    const { day, month } = parseClientBirthday(c.birthday);
+                    return `<div class="py-2 flex items-center justify-between gap-2"><div><span class="font-semibold">${c.name}</span> <span class="text-warm-muted">(${day}/${month})</span></div>${c.phone ? `<button type="button" onclick="sendBirthdayWhatsApp('${c.name.replace(/'/g, "\\'")}', '${c.phone}')" class="text-[11px] font-semibold text-pink-700 bg-pink-50 hover:bg-pink-100 px-2 py-1 rounded-lg">🎂 Parabéns</button>` : ''}</div>`;
+                }).join('') || '<p class="text-warm-muted py-2">Nenhum aniversariante neste mês.</p>';
+            }
 
             // Clientes
-            document.getElementById('clients-grid').innerHTML = (state.clients || []).map((c) => {
-                const { day, month } = parseClientBirthday(c.birthday);
-                const bdayFmt = (day && month) ? `${day}/${month}` : '';
-                return `<div class="bg-white border border-salmon-100 rounded-2xl p-4 flex items-center justify-between gap-2">
-                    <div class="min-w-0"><p class="font-semibold text-sm truncate">${c.name}</p><p class="text-xs text-warm-muted truncate">${c.phone || 'Sem telefone'}</p>${bdayFmt ? `<p class="text-[11px] text-warm-muted mt-0.5">Aniversário: ${bdayFmt}</p>` : ''}</div>
-                    <div class="flex items-center gap-1.5 shrink-0">${c.phone ? `<button type="button" onclick="openWhatsApp('${c.phone}', 'Olá, ${c.name.replace(/'/g, "\\'")}!')" class="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 p-1.5 rounded-lg" title="WhatsApp"><i data-lucide="message-circle" class="w-4 h-4"></i></button>` : ''}<button type="button" onclick="editClient('${c.id}')" class="text-xs font-semibold text-salmon-700 bg-salmon-50 hover:bg-salmon-100 px-2.5 py-1.5 rounded-lg">Editar</button><button type="button" onclick="deleteClient('${c.id}')" class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-lg">Excluir</button></div>
-                </div>`;
-            }).join('') || '<p class="text-sm text-warm-muted">Nenhuma cliente cadastrada.</p>';
+            const clientsGrid = document.getElementById('clients-grid');
+            if (clientsGrid) {
+                clientsGrid.innerHTML = (state.clients || []).map((c) => {
+                    const { day, month } = parseClientBirthday(c.birthday);
+                    const bdayFmt = day && month ? `${day}/${month}` : '';
+                    return `<div class="bg-white border border-salmon-100 rounded-2xl p-4 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="font-semibold text-sm truncate">${c.name}</p>
+                            <p class="text-xs text-warm-muted truncate">${c.phone || 'Sem telefone'}</p>
+                            ${bdayFmt ? `<p class="text-[11px] mt-0.5 text-salmon-700 font-medium">Aniversário: ${bdayFmt}${month === curMonth && day === curDay ? ' 🎂' : ''}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            ${c.phone ? `<button type="button" onclick="openWhatsApp('${c.phone}', 'Olá, ${c.name.replace(/'/g, "\\'")}! Tudo bem? Aqui é do Salão da Lu.')" class="text-emerald-700 bg-emerald-50 hover:bg-emerald-100 p-1.5 rounded-lg" title="WhatsApp"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>` : ''}
+                            <button type="button" onclick="editClient('${c.id}')" class="text-[11px] font-semibold text-salmon-700 bg-salmon-50 hover:bg-salmon-100 px-2 py-1 rounded-lg">Editar</button>
+                            <button type="button" onclick="deleteClient('${c.id}')" class="text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-lg">Excluir</button>
+                        </div>
+                    </div>`;
+                }).join('') || '<p class="text-sm text-warm-muted">Nenhuma cliente cadastrada.</p>';
+            }
 
-            // Equipe (somente admin enxerga a aba)
-            document.getElementById('team-grid').innerHTML = visibleProfs.map((p) => `
-                <div class="bg-white border ${p.blocked ? 'border-rose-200 bg-rose-50/30' : 'border-salmon-100'} rounded-2xl p-4 flex items-center justify-between gap-3">
-                    <div class="min-w-0"><p class="font-semibold text-warm-text truncate">${p.name} ${p.blocked ? '<span class="text-[10px] font-bold text-rose-700 bg-rose-100 px-1.5 py-0.5 rounded ml-1">Acesso bloqueado</span>' : ''}</p><p class="text-xs text-warm-muted truncate">${p.email}</p></div>
-                    <div class="flex items-center gap-1.5 shrink-0"><span class="text-xs font-bold text-salmon-700 bg-salmon-50 px-2 py-1 rounded-xl">${p.commission}%</span>${isAdmin ? `<button type="button" onclick="toggleProfBlock('${p.id}')" title="${p.blocked ? 'Restaurar acesso' : 'Bloquear acesso'}" class="p-1.5 rounded-lg ${p.blocked ? 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100' : 'text-rose-600 bg-rose-50 hover:bg-rose-100'}"><i data-lucide="${p.blocked ? 'check-circle' : 'ban'}" class="w-4 h-4"></i></button><button type="button" onclick="editProf('${p.id}')" class="text-xs font-semibold text-salmon-700 bg-salmon-50 hover:bg-salmon-100 px-2 py-1 rounded-lg">Editar</button><button type="button" onclick="deleteProf('${p.id}')" class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-lg">Excluir</button>` : ''}</div>
-                </div>`).join('') || '<p class="text-sm text-warm-muted">Nenhuma profissional cadastrada.</p>';
+            // Equipe
+            const teamGrid = document.getElementById('team-grid');
+            if (teamGrid) {
+                teamGrid.innerHTML = visibleProfs.map((p) => `
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-4 flex items-center justify-between gap-3 ${p.blocked ? 'opacity-65' : ''}">
+                        <div class="min-w-0">
+                            <p class="font-semibold text-warm-text truncate">${p.name} ${p.blocked ? '<span class="text-[10px] text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded">Bloqueada</span>' : ''}</p>
+                            <p class="text-xs text-warm-muted truncate">${p.email}</p>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+                            <span class="text-xs font-bold text-salmon-700 bg-salmon-50 px-2 py-1 rounded-lg">${p.commission}%</span>
+                            ${isAdmin ? `
+                                <button type="button" onclick="editProf('${p.id}')" class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-1 rounded-lg">Editar</button>
+                                <button type="button" onclick="toggleProfBlock('${p.id}')" class="text-[11px] font-semibold text-amber-800 bg-amber-50 px-2 py-1 rounded-lg">${p.blocked ? 'Restaurar' : 'Bloquear'}</button>
+                                <button type="button" onclick="deleteProf('${p.id}')" class="text-[11px] font-semibold text-rose-600 bg-rose-50 px-2 py-1 rounded-lg">Excluir</button>
+                            ` : ''}
+                        </div>
+                    </div>`).join('') || '<p class="text-sm text-warm-muted">Nenhuma profissional cadastrada.</p>';
+            }
 
-            // Serviços & Métodos de Cobrança
-            document.getElementById('services-grid').innerHTML = (state.services || []).map((s) => `
-                <div class="bg-white border border-salmon-100 rounded-2xl p-4 flex items-center justify-between gap-2">
-                    <div class="min-w-0"><p class="font-semibold text-sm truncate">${s.name}</p><p class="text-sm font-bold text-salmon-700">${fmtBRL(s.price)}</p></div>
-                    <div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="editService('${s.id}')" class="text-xs font-semibold text-salmon-700 bg-salmon-50 hover:bg-salmon-100 px-2.5 py-1.5 rounded-lg">Editar</button><button type="button" onclick="deleteService('${s.id}')" class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-lg">Excluir</button></div>
-                </div>`).join('') || '<p class="text-sm text-warm-muted">Nenhum serviço cadastrado.</p>';
-
+            // Serviços & Métodos de Pagamento
+            const servicesGrid = document.getElementById('services-grid');
+            if (servicesGrid) {
+                servicesGrid.innerHTML = (state.services || []).map((s) => `
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-4 flex items-center justify-between gap-2">
+                        <div class="min-w-0"><p class="font-semibold text-sm truncate">${s.name}</p><p class="text-xs font-bold text-salmon-700">${fmtBRL(s.price)}</p></div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="editService('${s.id}')" class="text-[11px] font-semibold text-salmon-700 bg-salmon-50 px-2 py-1 rounded-lg">Editar</button>
+                            <button type="button" onclick="deleteService('${s.id}')" class="text-[11px] font-semibold text-rose-600 bg-rose-50 px-2 py-1 rounded-lg">Excluir</button>
+                        </div>
+                    </div>`).join('') || '<p class="text-sm text-warm-muted">Nenhum serviço cadastrado.</p>';
+            }
             const pmGrid = document.getElementById('payment-methods-grid');
             if (pmGrid) {
                 pmGrid.innerHTML = (state.paymentMethods || []).map((pm) => `
-                    <div class="bg-white border border-indigo-100 rounded-2xl p-4 flex items-center justify-between gap-2">
-                        <div class="min-w-0"><p class="font-semibold text-sm truncate">${pm.name || pm.type}</p><p class="text-[11px] text-warm-muted truncate">${[pm.type, pm.brand, pm.machine].filter(Boolean).join(' • ')} • Taxa: ${Number(pm.fee || 0).toFixed(2).replace('.', ',')}%</p></div>
-                        ${isAdmin ? `<div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="editPaymentMethod('${pm.id}')" class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">Editar</button><button type="button" onclick="deletePaymentMethod('${pm.id}')" class="text-xs font-semibold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">Excluir</button></div>` : ''}
+                    <div class="bg-white border border-indigo-100 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                        <div class="min-w-0"><p class="font-semibold text-sm truncate">${pm.name || pm.type}</p><p class="text-[11px] text-warm-muted truncate">${[pm.brand, pm.machine].filter(Boolean).join(' • ') || pm.type} • Taxa ${Number(pm.fee || 0).toFixed(2).replace('.', ',')}%</p></div>
+                        ${isAdmin ? `<div class="flex items-center gap-1 shrink-0"><button type="button" onclick="editPaymentMethod('${pm.id}')" class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-1 rounded-lg">Editar</button><button type="button" onclick="deletePaymentMethod('${pm.id}')" class="text-[11px] font-semibold text-rose-600 bg-rose-50 px-2 py-1 rounded-lg">Excluir</button></div>` : ''}
                     </div>`).join('') || '<p class="text-sm text-warm-muted">Nenhum método cadastrado.</p>';
             }
 
-            // Item 1: Caixa — funcionárias veem apenas suas próprias movimentações e pendências
-            const staffToDisplay = isAdmin ? visibleProfs : (myProf ? [myProf] : []);
-            const activeCaixaProfId = isAdmin ? caixaProfFilter : (myProf?.id || '__none__');
-
-            const caixaFilterSel = document.getElementById('caixa-prof-filter');
-            if (caixaFilterSel) {
-                caixaFilterSel.disabled = !isAdmin;
-                caixaFilterSel.innerHTML = isAdmin
-                    ? `<option value="all">Todos (Geral)</option>` + visibleProfs.map((p) => `<option value="${p.id}" ${p.id === caixaProfFilter ? 'selected' : ''}>${p.name}</option>`).join('')
-                    : (myProf ? `<option value="${myProf.id}" selected>${myProf.name}</option>` : `<option value="__none__">Minha conta</option>`);
+            // Caixa
+            const activeCaixaProfId = isAdmin ? (caixaProfFilter || 'all') : (myProf?.id || '__none__');
+            const caixaProfSel = document.getElementById('caixa-prof-filter');
+            if (caixaProfSel && isAdmin) {
+                caixaProfSel.innerHTML = `<option value="all">Todos (Geral)</option>` + visibleProfs.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
+                caixaProfSel.value = activeCaixaProfId;
             }
-            const txList = (state.transactions || []).slice().reverse().filter((t) => {
+            const caixaTx = (state.transactions || []).filter((t) => {
                 if (activeCaixaProfId === 'all') return true;
-                if (t.profId === activeCaixaProfId || t.assistantProfId === activeCaixaProfId) return true;
-                if (t.apptId) {
-                    const appt = (state.appointments || []).find((a) => a.id === t.apptId);
-                    return appt && (appt.profId === activeCaixaProfId || appt.assistantProfId === activeCaixaProfId);
-                }
-                return false;
-            });
-            lastCaixaRecords = txList;
-
-            const caixaRev = txList.filter((t) => t.type === 'entrada').reduce((s, t) => s + Number(t.amount || 0), 0);
-            const caixaExp = txList.filter((t) => t.type === 'saida').reduce((s, t) => s + Number(t.amount || 0), 0);
-            const caixaPending = staffToDisplay.reduce((sum, p) => sum + getProfUnpaidItems(p.id).reduce((s, x) => s + x.remaining, 0), 0);
-            const caixaDiscounts = staffToDisplay.reduce((sum, p) => sum + getProfDiscounts(p.id), 0);
-            const isCaixaIndividual = activeCaixaProfId !== 'all';
-
+                return t.profId === activeCaixaProfId || t.assistantProfId === activeCaixaProfId;
+            }).slice().sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+            lastCaixaRecords = caixaTx;
+            const caixaRev = caixaTx.filter((t) => t.type === 'entrada').reduce((s, t) => s + Number(t.amount || 0), 0);
+            const caixaExp = caixaTx.filter((t) => t.type === 'saida').reduce((s, t) => s + Number(t.amount || 0), 0);
+            const caixaPending = activeCaixaProfId === 'all' ? totalPendingComm : getProfUnpaidItems(activeCaixaProfId).reduce((s, x) => s + x.remaining, 0);
+            const caixaDiscounts = activeCaixaProfId === 'all' ? 0 : getProfDiscounts(activeCaixaProfId);
             const caixaKpis = document.getElementById('caixa-kpis');
             if (caixaKpis) {
-                caixaKpis.innerHTML = isCaixaIndividual
-                    ? `
-                    <div class="bg-white border border-salmon-100 rounded-2xl p-4"><p class="text-[11px] font-semibold text-warm-muted">Atendimentos (Entradas)</p><p class="text-lg font-bold text-emerald-700 mt-1">${fmtBRL(caixaRev)}</p></div>
-                    <div class="bg-white border border-salmon-100 rounded-2xl p-4"><p class="text-[11px] font-semibold text-warm-muted">Comissões Pendentes</p><p class="text-lg font-bold text-indigo-700 mt-1">${fmtBRL(caixaPending)}</p></div>
-                    <div class="bg-white border border-salmon-100 rounded-2xl p-4"><p class="text-[11px] font-semibold text-warm-muted">Descontos / Vales</p><p class="text-lg font-bold text-rose-600 mt-1">${fmtBRL(caixaDiscounts)}</p></div>
-                    <div class="bg-white border border-salmon-100 rounded-2xl p-4"><p class="text-[11px] font-semibold text-warm-muted">Líquido a Receber</p><p class="text-lg font-bold text-warm-text mt-1">${fmtBRL(Math.max(0, caixaPending - caixaDiscounts))}</p></div>
-                    `
-                    : `
-                    <div class="bg-white border border-salmon-100 rounded-2xl p-4"><p class="text-[11px] font-semibold text-warm-muted">Entradas</p><p class="text-lg font-bold text-emerald-700 mt-1">${fmtBRL(caixaRev)}</p></div>
-                    <div class="bg-white border border-salmon-100 rounded-2xl p-4"><p class="text-[11px] font-semibold text-warm-muted">Saídas</p><p class="text-lg font-bold text-rose-600 mt-1">${fmtBRL(caixaExp)}</p></div>
-                    <div class="bg-white border border-salmon-100 rounded-2xl p-4"><p class="text-[11px] font-semibold text-warm-muted">Saldo Líquido</p><p class="text-lg font-bold text-warm-text mt-1">${fmtBRL(caixaRev - caixaExp)}</p></div>
-                    <div class="bg-white border border-salmon-100 rounded-2xl p-4"><p class="text-[11px] font-semibold text-warm-muted">Comissões Pendentes</p><p class="text-lg font-bold text-indigo-700 mt-1">${fmtBRL(caixaPending)}</p></div>
-                    `;
+                caixaKpis.innerHTML = `
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-3.5"><p class="text-[11px] text-warm-muted font-semibold">Entradas</p><p class="text-lg font-bold text-emerald-700">${fmtBRL(caixaRev)}</p></div>
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-3.5"><p class="text-[11px] text-warm-muted font-semibold">Saídas</p><p class="text-lg font-bold text-rose-600">${fmtBRL(caixaExp)}</p></div>
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-3.5"><p class="text-[11px] text-warm-muted font-semibold">Saldo</p><p class="text-lg font-bold">${fmtBRL(caixaRev - caixaExp)}</p></div>
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-3.5"><p class="text-[11px] text-warm-muted font-semibold">Comissões Pendentes</p><p class="text-lg font-bold text-indigo-700">${fmtBRL(caixaPending)}</p></div>
+                `;
             }
-            const caixaStaffTitle = document.getElementById('caixa-staff-title');
-            if (caixaStaffTitle) caixaStaffTitle.textContent = isAdmin ? 'Comissões da Equipe' : 'Minhas Comissões & Descontos';
-            const caixaStaffGrid = document.getElementById('caixa-staff-grid');
-            if (caixaStaffGrid) {
-                caixaStaffGrid.innerHTML = staffToDisplay.map((p) => {
+            const staffGrid = document.getElementById('caixa-staff-grid');
+            if (staffGrid) {
+                const listProfs = isAdmin ? visibleProfs : (myProf ? [myProf] : []);
+                staffGrid.innerHTML = listProfs.map((p) => {
                     const pending = getProfUnpaidItems(p.id).reduce((s, x) => s + x.remaining, 0);
-                    const disc = getProfDiscounts(p.id);
-                    const netDue = Math.max(0, pending - disc);
-                    return `<div class="border border-salmon-100 rounded-xl p-3 flex items-center justify-between gap-2 bg-cream/60"><div><p class="font-semibold text-sm">${p.name}</p><p class="text-xs text-warm-muted">Comissão: <strong class="text-indigo-700">${fmtBRL(pending)}</strong>${disc > 0 ? ` • Desc: <strong class="text-rose-600">-${fmtBRL(disc)}</strong>` : ''}</p>${disc > 0 ? `<p class="text-[11px] font-semibold text-emerald-700">Líquido: ${fmtBRL(netDue)}</p>` : ''}</div>${isAdmin && pending > 0.009 ? `<button type="button" onclick="openPayStaffModal('${p.id}')" class="text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 rounded-lg">Pagar</button>` : ''}</div>`;
-                }).join('') || '<p class="text-xs text-warm-muted">Nenhuma profissional para exibir.</p>';
-            }
-
-            renderCharts({
-                isIndividualView,
-                rev,
-                exp: expAll,
-                pendingComm: totalPendingComm,
-                discounts: profDiscounts,
-                dashAppts,
-                activeCaixaProfId,
-                caixaRev,
-                caixaExp,
-                caixaPending,
-                caixaDiscounts
-            });
-
-            // Tabela do Caixa (#transactions-tbody) e resumo do filtro
-            const caixaSummaryEl = document.getElementById('caixa-filter-summary');
-            if (caixaSummaryEl) {
-                caixaSummaryEl.textContent = `${txList.length} movimentação(ões) • Saldo: ${fmtBRL(caixaRev - caixaExp)}`;
+                    return `<div class="border border-salmon-100 rounded-xl p-3 bg-cream/60 flex items-center justify-between gap-2">
+                        <div class="min-w-0"><p class="font-semibold text-xs truncate">${p.name}</p><p class="text-[11px] font-bold text-indigo-700">${fmtBRL(pending)}</p></div>
+                        ${isAdmin && pending > 0.009 ? `<button type="button" onclick="openPayStaffModal('${p.id}')" class="text-[11px] font-semibold bg-indigo-600 text-white px-2.5 py-1 rounded-lg">Pagar</button>` : ''}
+                    </div>`;
+                }).join('') || '<p class="text-xs text-warm-muted">Sem comissões.</p>';
             }
             const txTbody = document.getElementById('transactions-tbody');
             if (txTbody) {
-                txTbody.innerHTML = txList.map((t) => {
-                    const isIn = t.type === 'entrada';
-                    const hasPayoutDetails = Array.isArray(t.payoutDetails) && t.payoutDetails.length > 0;
-                    const canUndo = canUndoTransaction(t);
-                    return `
+                txTbody.innerHTML = caixaTx.map((t) => `
                     <tr>
                         <td class="px-3 py-2 text-warm-muted whitespace-nowrap">${fmtTxDateTime(t)}</td>
-                        <td class="px-3 py-2">
-                            <div class="font-medium text-warm-text">${t.description || '—'}</div>
-                        </td>
-                        <td class="px-3 py-2"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md ${isIn ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${isIn ? 'Entrada' : 'Saída'}</span></td>
-                        <td class="px-3 py-2 text-right font-semibold whitespace-nowrap ${isIn ? 'text-emerald-700' : 'text-rose-600'}">${fmtBRL(t.amount)}</td>
+                        <td class="px-3 py-2 truncate">${t.description}</td>
+                        <td class="px-3 py-2"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md ${t.type === 'entrada' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${t.type === 'entrada' ? 'Entrada' : 'Saída'}</span></td>
+                        <td class="px-3 py-2 text-right font-semibold ${t.type === 'entrada' ? 'text-emerald-700' : 'text-rose-600'}">${fmtBRL(t.amount)}</td>
                         <td class="px-3 py-2 text-right whitespace-nowrap space-x-1">
-                            ${hasPayoutDetails ? `<button type="button" onclick="openStaffPayoutDetailWindow('${t.id}')" class="text-[10px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2 py-1 rounded-md">Comprovante</button>` : ''}
-                            ${canUndo ? `<button type="button" onclick="undoTransaction('${t.id}')" class="text-[10px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-md">Desfazer</button>` : (!hasPayoutDetails ? '<span class="text-[10px] text-warm-light">—</span>' : '')}
+                            ${Array.isArray(t.payoutDetails) ? `<button type="button" onclick="openStaffPayoutDetailWindow('${t.id}')" class="text-[10px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-1 rounded-md">Ver</button>` : ''}
+                            ${canUndoTransaction(t) ? `<button type="button" onclick="undoTransaction('${t.id}')" class="text-[10px] font-semibold text-rose-600 bg-rose-50 px-2 py-1 rounded-md">Desfazer</button>` : ''}
                         </td>
-                    </tr>`;
-                }).join('') || '<tr><td colspan="5" class="p-4 text-center text-warm-muted">Sem movimentações no caixa para o filtro selecionado.</td></tr>';
+                    </tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-warm-muted">Sem movimentações no caixa.</td></tr>';
             }
 
+            renderAtendeseCalendar();
             renderAtendese();
+            renderCharts({ isIndividualView, rev, exp: expAll, pendingComm: totalPendingComm, discounts: profDiscounts, dashAppts, activeCaixaProfId, caixaRev, caixaExp, caixaPending, caixaDiscounts });
             if (window.lucide) lucide.createIcons();
         }
 
@@ -2982,125 +3275,60 @@
             const summaryEl = document.getElementById('atendese-summary');
             const profSel = document.getElementById('atendese-prof-filter');
             const clientSel = document.getElementById('atendese-client-filter');
-            const presentClientSel = document.getElementById('atendese-present-client-filter');
-            if (!tbody || !summaryEl || !profSel || !clientSel || !presentClientSel) return;
-
-            const isAdmin = isCurrentUserAdmin();
-            const myProf = getCurrentUserProf();
+            if (!tbody || !summaryEl || !profSel || !clientSel) return;
             const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
-
-            const prevProf = profSel.value;
+            const prevProf = profSel.value || 'all';
             profSel.innerHTML = `<option value="all">Todas</option>` + visibleProfs.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
-            profSel.value = [...profSel.options].some((o) => o.value === prevProf) ? prevProf : 'all';
+            if ([...profSel.options].some((o) => o.value === prevProf)) profSel.value = prevProf;
 
-            const prevClient = clientSel.value;
-            const clientNames = [...new Set([
-                ...(state.clients || []).map((c) => c.name),
-                ...(state.appointments || []).filter((a) => !a.isBlocked).map((a) => a.clientName)
-            ].filter(Boolean))].sort((a, b) => a.localeCompare(b));
+            const prevClient = clientSel.value || 'all';
+            const clientNames = [...new Set([...(state.clients || []).map((c) => c.name), ...(state.appointments || []).filter((a) => !a.isBlocked).map((a) => a.clientName)].filter(Boolean))].sort((a, b) => a.localeCompare(b));
             clientSel.innerHTML = `<option value="all">Todas</option>` + clientNames.map((n) => `<option value="${n}">${n}</option>`).join('');
-            clientSel.value = [...clientSel.options].some((o) => o.value === prevClient) ? prevClient : 'all';
+            if ([...clientSel.options].some((o) => o.value === prevClient)) clientSel.value = prevClient;
 
             const period = document.getElementById('atendese-period-filter')?.value || 'month';
-            const today = new Date();
-            const fmtISO = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-            const todayISO = fmtISO(today);
-            const yesterday = new Date(today); yesterday.setDate(today.getDate() - 1);
-            const yesterdayISO = fmtISO(yesterday);
-            const customStart = document.getElementById('atendese-start-date')?.value || '';
-            const customEnd = document.getElementById('atendese-end-date')?.value || '';
-
-            renderAtendeseCalendar();
-
-            const baseRecords = (state.appointments || []).filter((a) => {
+            const todayISO = getTodayISO();
+            const records = (state.appointments || []).filter((a) => {
                 if (a.isBlocked || a.status === 'Bloqueado' || a.status === 'Cancelado') return false;
-                if (atendeseMode === 'prof' && profSel.value !== 'all' && a.profId !== profSel.value && a.assistantProfId !== profSel.value) return false;
+                if (atendeseMode === 'prof' && profSel.value !== 'all' && a.profId !== profSel.value) return false;
                 if (atendeseMode === 'client' && clientSel.value !== 'all' && a.clientName !== clientSel.value) return false;
                 const d = (a.datetime || '').slice(0, 10);
                 if (!d) return false;
-                if (period === 'day') return d === atendeseSelectedDate;
                 if (period === 'today') return d === todayISO;
-                if (period === 'yesterday') return d === yesterdayISO;
+                if (period === 'day') return d === atendeseSelectedDate;
                 if (period === 'month') return d.slice(0, 7) === todayISO.slice(0, 7);
-                if (period === '7d' || period === '15d' || period === '30d') {
-                    const days = Number(period.replace('d', ''));
-                    const start = new Date(today); start.setDate(today.getDate() - (days - 1));
-                    return d >= fmtISO(start) && d <= todayISO;
-                }
-                if (period === 'custom') {
-                    if (customStart && d < customStart) return false;
-                    if (customEnd && d > customEnd) return false;
-                    return true;
-                }
                 return true;
-            });
-
-            const prevPresent = presentClientSel.value || 'all';
-            const presentNames = [...new Set(baseRecords.map((a) => a.clientName).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-            presentClientSel.innerHTML = `<option value="all">Todas (${presentNames.length})</option>` + presentNames.map((n) => `<option value="${n}">${n}</option>`).join('');
-            presentClientSel.value = [...presentClientSel.options].some((o) => o.value === prevPresent) ? prevPresent : 'all';
-
-            const records = baseRecords
-                .filter((a) => presentClientSel.value === 'all' || a.clientName === presentClientSel.value)
-                .sort((a, b) => (b.datetime || '').localeCompare(a.datetime || ''));
+            }).sort((a, b) => (b.datetime || '').localeCompare(a.datetime || ''));
 
             lastAtendeseRecords = records;
-
-            // Funcionárias podem cobrar qualquer atendimento, mas pendências e montante total respeitam o perfil
-            const totalPaid = records.reduce((s, a) => s + Number(a.status === 'Concluído' ? (a.paidAmount || a.price || 0) : (a.paidAmount || 0)), 0);
-            const pendingPool = isAdmin
-                ? records
-                : records.filter((a) => myProf && (a.profId === myProf.id || a.assistantProfId === myProf.id));
-            const totalPending = pendingPool.filter((a) => a.status === 'Ficha' || a.status === 'Fixa').reduce((s, a) => s + Math.max(0, Number(a.price || 0) - Number(a.paidAmount || 0)), 0);
-            const totalGeneral = records.reduce((s, a) => s + Number(a.price || 0), 0);
-
+            const totalPaid = records.reduce((s, a) => s + Number(a.paidAmount || (a.status === 'Concluído' ? a.price : 0) || 0), 0);
+            const totalPending = records.filter((a) => a.status === 'Ficha' || a.status === 'Fixa').reduce((s, a) => s + Math.max(0, Number(a.price || 0) - Number(a.paidAmount || 0)), 0);
             summaryEl.innerHTML = `
                 <div class="bg-cream rounded-xl p-2"><p class="text-[10px] text-warm-muted">Registros</p><p class="font-bold text-sm">${records.length}</p></div>
-                ${isAdmin ? `<div class="bg-emerald-50 rounded-xl p-2"><p class="text-[10px] text-emerald-700">Pago</p><p class="font-bold text-sm text-emerald-800">${fmtBRL(totalPaid)}</p></div>` : ''}
-                <div class="bg-amber-50 rounded-xl p-2"><p class="text-[10px] text-amber-700">${isAdmin ? 'Em aberto (Ficha)' : 'Minhas pendências'}</p><p class="font-bold text-sm text-amber-900">${fmtBRL(totalPending)}</p></div>
-                ${isAdmin ? `<div class="bg-salmon-50 rounded-xl p-2"><p class="text-[10px] text-salmon-700">Total Geral</p><p class="font-bold text-sm text-salmon-800">${fmtBRL(totalGeneral)}</p></div>` : ''}
+                <div class="bg-emerald-50 rounded-xl p-2"><p class="text-[10px] text-emerald-700">Pago</p><p class="font-bold text-sm text-emerald-800">${fmtBRL(totalPaid)}</p></div>
+                <div class="bg-amber-50 rounded-xl p-2"><p class="text-[10px] text-amber-700">Em aberto (Ficha)</p><p class="font-bold text-sm text-amber-900">${fmtBRL(totalPending)}</p></div>
+                <div class="bg-salmon-50 rounded-xl p-2"><p class="text-[10px] text-salmon-700">Total</p><p class="font-bold text-sm text-salmon-800">${fmtBRL(totalPaid + totalPending)}</p></div>
             `;
-
-            const fmtShortBR = (iso) => iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '—';
             tbody.innerHTML = records.map((a) => {
-                const isFixa = a.status === 'Ficha' || a.status === 'Fixa';
-                const isPaid = a.status === 'Concluído';
-                const paidVal = Number(a.paidAmount || 0);
-                const remVal = Math.max(0, Number(a.price || 0) - paidVal);
-                return `
-                <tr class="${isFixa ? 'bg-amber-50/50' : ''}">
+                const isFicha = a.status === 'Ficha' || a.status === 'Fixa';
+                const remaining = Math.max(0, Number(a.price || 0) - Number(a.paidAmount || 0));
+                return `<tr class="${isFicha ? 'bg-amber-50/50' : ''}">
                     <td class="px-2.5 py-2 whitespace-nowrap font-medium">${fmtDateTimeShort(a.datetime)}</td>
-                    <td class="px-2.5 py-2">
-                        <div class="font-semibold truncate">${a.clientName}</div>
-                        <div class="text-[11px] text-warm-muted truncate">${a.serviceName}</div>
-                        ${a.assistantProfName ? `<div class="text-[10px] font-medium text-indigo-700 truncate">Auxiliar: ${a.assistantProfName} (${fmtBRL(a.assistantAmount || 0)})</div>` : ''}
-                    </td>
+                    <td class="px-2.5 py-2"><div class="font-semibold truncate">${a.clientName}</div><div class="text-[11px] text-warm-muted truncate">${a.serviceName}</div></td>
                     <td class="px-2.5 py-2 hidden sm:table-cell truncate">${a.profName}</td>
-                    <td class="px-2.5 py-2 text-[10px] text-warm-muted">
-                        <div>Cob: ${fmtShortBR(a.billedDate || (a.datetime || '').slice(0, 10))}</div>
-                        <div>Pgto: ${a.paidDate ? `${(a.paidTime || fmtTimeFromTS(a.lastChargeAt)) ? `${a.paidTime || fmtTimeFromTS(a.lastChargeAt)} - ` : ''}${fmtShortBR(a.paidDate)}` : '—'}</div>
-                    </td>
-                    <td class="px-2.5 py-2">
-                        <div class="font-semibold">${fmtBRL(a.price)}</div>
-                        ${paidVal > 0 && isFixa ? `<div class="text-[10px] text-emerald-700">Pago: ${fmtBRL(paidVal)}</div>` : ''}
-                    </td>
-                    <td class="px-2.5 py-2">
-                        <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${isPaid ? 'bg-emerald-100 text-emerald-800' : isFixa ? 'bg-amber-200 text-amber-900' : 'bg-slate-100 text-slate-700'}">${isPaid ? 'Quitado' : isFixa ? 'Ficha' : a.status}</span>
-                    </td>
+                    <td class="px-2.5 py-2 text-[10px] text-warm-muted truncate">${a.paymentMethod || '—'}</td>
+                    <td class="px-2.5 py-2 font-semibold">${fmtBRL(a.price)}</td>
+                    <td class="px-2.5 py-2"><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${a.status === 'Concluído' ? 'bg-emerald-100 text-emerald-800' : isFicha ? 'bg-amber-200 text-amber-900' : 'bg-slate-100 text-slate-700'}">${a.status === 'Concluído' ? 'Quitado' : a.status}</span></td>
                     <td class="px-2.5 py-2 text-right whitespace-nowrap space-x-1">
-                        ${(isFixa || a.status === 'Agendado')
-                            ? `<button type="button" onclick="openChargeModal('${a.id}')" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded-md">Cobrar${remVal < a.price && isFixa ? ' rest.' : ''}</button>`
-                            : (a.lastChargeTxId && canUndoTransaction((state.transactions || []).find((t) => t.id === a.lastChargeTxId)))
-                                ? `<button type="button" onclick="undoTransaction('${a.lastChargeTxId}')" class="text-[10px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-md">Desfazer</button>`
-                                : '<span class="text-[10px] text-warm-muted">Quitado</span>'}
+                        ${(isFicha && a.clientPhone) ? `<button type="button" onclick="openWhatsApp('${a.clientPhone}', 'Olá, ${a.clientName.replace(/'/g, "\\'")}! Passando para lembrar do saldo em aberto no Salão da Lu: ${fmtBRL(remaining)}.')" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 p-1 rounded-md inline-flex" title="Cobrar no WhatsApp"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>` : ''}
+                        ${(isFicha || a.status === 'Agendado') ? `<button type="button" onclick="openChargeModal('${a.id}')" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md">Cobrar</button>` : '<span class="text-[10px] text-warm-muted">Quitado</span>'}
                     </td>
                 </tr>`;
-            }).join('') || '<tr><td colspan="7" class="p-4 text-center text-warm-muted">Nenhum atendimento encontrado para os filtros selecionados.</td></tr>';
+            }).join('') || '<tr><td colspan="7" class="p-4 text-center text-warm-muted">Nenhum atendimento encontrado.</td></tr>';
         }
 
         window.renderAll = renderAll;
         window.addEventListener('DOMContentLoaded', () => {
-            populateBirthdayDaySelect();
             loadState();
             renderAll();
         });
@@ -3150,13 +3378,10 @@
         }
 
         window.signInWithGoogle = async function () {
-            const statusEl = document.getElementById('app-status-text');
-            if (statusEl) statusEl.textContent = 'Abrindo login do Google...';
             try {
                 await signInWithPopup(auth, provider);
             } catch (err) {
                 console.error(err);
-                if (statusEl) statusEl.textContent = 'Aguardando autenticação...';
                 if (err?.code === 'auth/unauthorized-domain') {
                     showLoginError(`Domínio não autorizado (${window.location.hostname}). Adicione em Firebase Authentication → Domínios autorizados.`);
                 } else if (err?.code !== 'auth/popup-closed-by-user') {
