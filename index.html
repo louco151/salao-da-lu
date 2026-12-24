@@ -6,6 +6,7 @@
     <title>Salão da Lu — BellaGestão V4</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -140,25 +141,31 @@
                         <h2 class="text-xl font-bold">Dashboard</h2>
                         <p class="text-xs text-warm-muted">Resumo rápido do Salão da Lu</p>
                     </div>
-                    <button type="button" onclick="openModal('modal-appointment')" class="bg-salmon-600 hover:bg-salmon-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition">
-                        + Novo Agendamento
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div id="dashboard-prof-filter-wrap" class="hidden flex items-center gap-1.5">
+                            <label for="dashboard-prof-filter" class="text-[11px] font-semibold text-warm-muted">Visualizar:</label>
+                            <select id="dashboard-prof-filter" onchange="renderAll()" class="border border-salmon-200 rounded-xl px-3 py-2 text-xs bg-white font-medium"></select>
+                        </div>
+                        <button type="button" onclick="openModal('modal-appointment')" class="bg-salmon-600 hover:bg-salmon-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition">
+                            + Novo Agendamento
+                        </button>
+                    </div>
                 </div>
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                     <div class="bg-white border border-salmon-100 rounded-2xl p-4">
-                        <p class="text-[11px] font-semibold text-warm-muted">Receita Total</p>
+                        <p id="kpi-revenue-label" class="text-[11px] font-semibold text-warm-muted">Receita Total</p>
                         <p id="kpi-revenue" class="text-xl font-bold text-emerald-700 mt-1">R$ 0,00</p>
                     </div>
                     <div class="bg-white border border-salmon-100 rounded-2xl p-4">
-                        <p class="text-[11px] font-semibold text-warm-muted">Despesas / Saídas</p>
+                        <p id="kpi-expenses-label" class="text-[11px] font-semibold text-warm-muted">Despesas / Saídas</p>
                         <p id="kpi-expenses" class="text-xl font-bold text-rose-600 mt-1">R$ 0,00</p>
                     </div>
                     <div class="bg-white border border-salmon-100 rounded-2xl p-4">
-                        <p class="text-[11px] font-semibold text-warm-muted">Saldo Líquido</p>
+                        <p id="kpi-balance-label" class="text-[11px] font-semibold text-warm-muted">Saldo Líquido</p>
                         <p id="kpi-balance" class="text-xl font-bold text-warm-text mt-1">R$ 0,00</p>
                     </div>
                     <div class="bg-white border border-salmon-100 rounded-2xl p-4">
-                        <p class="text-[11px] font-semibold text-warm-muted">A receber (Fichas)</p>
+                        <p id="kpi-fichas-label" class="text-[11px] font-semibold text-warm-muted">A receber (Fichas)</p>
                         <p id="kpi-fichas" class="text-xl font-bold text-amber-700 mt-1">R$ 0,00</p>
                     </div>
                 </div>
@@ -172,12 +179,22 @@
                         <p id="kpi-clients" class="text-lg font-bold text-warm-text mt-0.5">0</p>
                     </div>
                     <div class="bg-white border border-salmon-100 rounded-2xl p-3.5">
-                        <p class="text-[11px] font-semibold text-warm-muted">Comissões Pendentes</p>
+                        <p id="kpi-pending-comm-label" class="text-[11px] font-semibold text-warm-muted">Comissões Pendentes</p>
                         <p id="kpi-pending-comm" class="text-lg font-bold text-indigo-700 mt-0.5">R$ 0,00</p>
                     </div>
                     <div class="bg-white border border-salmon-100 rounded-2xl p-3.5">
                         <p class="text-[11px] font-semibold text-warm-muted">Aniversariantes do mês</p>
                         <p id="kpi-birthdays" class="text-lg font-bold text-pink-700 mt-0.5">0</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-4 space-y-2">
+                        <h3 id="dash-chart-1-title" class="text-sm font-bold">Entradas vs. Saídas</h3>
+                        <div class="h-52 relative"><canvas id="dash-chart-1"></canvas></div>
+                    </div>
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-4 space-y-2">
+                        <h3 id="dash-chart-2-title" class="text-sm font-bold">Formas de Pagamento</h3>
+                        <div class="h-52 relative"><canvas id="dash-chart-2"></canvas></div>
                     </div>
                 </div>
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
@@ -401,14 +418,14 @@
                 </div>
                 <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
 
-                <!-- MÉTODOS DE COBRANÇA / TAXAS -->
-                <div class="pt-4 border-t border-salmon-100 space-y-3">
+                <!-- MÉTODOS DE COBRANÇA / TAXAS (ADMIN ONLY) -->
+                <div id="payment-methods-admin-wrap" class="pt-4 border-t border-salmon-100 space-y-3">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div>
                             <h3 class="text-base font-bold">Métodos de Cobrança & Maquininhas</h3>
                             <p class="text-xs text-warm-muted">Apenas os métodos cadastrados aqui aparecerão na hora de cobrar a cliente</p>
                         </div>
-                        <button type="button" onclick="openModal('modal-payment-method')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition">
+                        <button type="button" onclick="openModal('modal-payment-method')" class="pm-admin-only bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition">
                             + Novo Método
                         </button>
                     </div>
@@ -436,9 +453,15 @@
                     </div>
                 </div>
                 <div id="caixa-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
-                <div class="bg-white border border-salmon-100 rounded-2xl p-4 space-y-3">
-                    <h3 class="text-sm font-bold">Comissões da Equipe</h3>
-                    <div id="caixa-staff-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+                    <div class="lg:col-span-7 bg-white border border-salmon-100 rounded-2xl p-4 space-y-3">
+                        <h3 id="caixa-staff-title" class="text-sm font-bold">Comissões da Equipe</h3>
+                        <div id="caixa-staff-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    </div>
+                    <div class="lg:col-span-5 bg-white border border-salmon-100 rounded-2xl p-4 space-y-2">
+                        <h3 id="caixa-chart-title" class="text-sm font-bold">Resumo do Caixa</h3>
+                        <div class="h-44 relative"><canvas id="caixa-chart"></canvas></div>
+                    </div>
                 </div>
                 <div class="bg-white border border-salmon-100 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-2">
@@ -466,6 +489,7 @@
             </section>
         </main>
     </div>
+
     <!-- MODAL: NOVO / EDITAR AGENDAMENTO -->
     <div id="modal-appointment" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
         <form onsubmit="saveAppointment(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-3.5 shadow-xl max-h-[90vh] overflow-y-auto">
@@ -769,9 +793,16 @@
     <!-- MODAL: DESPESA -->
     <div id="modal-expense" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
         <form onsubmit="saveExpense(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
-            <h3 class="font-bold text-lg">Lançar Despesa</h3>
-            <input id="expense-desc" required placeholder="Descrição (ex.: Compra de esmaltes)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            <h3 class="font-bold text-lg">Lançar Despesa / Vale</h3>
+            <input id="expense-desc" required placeholder="Descrição (ex.: Compra de esmaltes, vale, produto)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
             <input id="expense-amount" type="number" step="0.01" min="0" required placeholder="Valor (R$)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            <div class="space-y-1">
+                <label for="expense-prof" class="block text-xs font-semibold text-warm-muted">Vincular / Descontar de</label>
+                <select id="expense-prof" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm bg-white">
+                    <option value="">Despesa geral do salão</option>
+                </select>
+                <p class="text-[11px] text-warm-muted">Se selecionar uma profissional, o valor será exibido como desconto na visão individual dela.</p>
+            </div>
             <div class="flex justify-end gap-2">
                 <button type="button" onclick="closeModal('modal-expense')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
                 <button type="submit" class="px-4 py-2 text-sm font-semibold bg-rose-600 text-white rounded-xl">Lançar</button>
@@ -847,6 +878,16 @@
             { card: 'bg-fuchsia-50/70 border-fuchsia-200', badge: 'bg-fuchsia-100 text-fuchsia-800 border-fuchsia-200' }
         ];
 
+        function isCurrentUserAdmin() {
+            return currentSession.role === 'admin' || ADMIN_EMAILS.includes((currentSession.email || '').toLowerCase());
+        }
+
+        function getCurrentUserProf() {
+            const email = (currentSession.email || '').toLowerCase();
+            if (!email) return null;
+            return (state.professionals || []).find((p) => (p.email || '').toLowerCase() === email) || null;
+        }
+
         function getProfColor(profId) {
             const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
             const idx = visibleProfs.findIndex((p) => p.id === profId);
@@ -863,6 +904,9 @@
         let atendeseSelectedDate = getTodayISO();
         let lastAtendeseRecords = [];
         let lastCaixaRecords = [];
+        let dashChart1 = null;
+        let dashChart2 = null;
+        let caixaChart = null;
         const BR_HOLIDAYS = {
             '01-01': 'Confraternização Universal (Nacional)',
             '02-02': 'Nossa Sra. dos Navegantes (Guaíba/RS)',
@@ -1249,7 +1293,7 @@
         }
 
         function sendBirthdayWhatsApp(name, phone) {
-            openWhatsApp(phone, `Olá, ${name}! Feliz aniversário! 🎉🎂 A equipe do Salão da Lu deseja um dia maravilhoso, cheio de saúde, alegria e sucesso! 💖`);
+            openWhatsApp(phone, `Olá, ${name}! Feliz aniversário! 🎉🎂\n\nA equipe do Salão da Lu deseja um dia maravilhoso, cheio de saúde, alegria e sucesso! 💖`);
         }
 
         function renderClientSuggestions() {
@@ -1437,7 +1481,7 @@
             saveState();
             showToast('Agendamento salvo!');
             if (clientPhone) {
-                openWhatsApp(clientPhone, `Olá, ${clientName}! Seu agendamento no Salão da Lu foi confirmado para ${fmtDateTimeShort(datetime)} (${createdNames.join(', ') || 'Serviço'} • ${fmtDuration(duration)}).`);
+                openWhatsApp(clientPhone, `Olá, ${clientName}! Seu agendamento no Salão da Lu foi confirmado para ${fmtDateTimeShort(datetime)}.\n\n(${createdNames.join(', ') || 'Serviço'} • ${fmtDuration(duration)})`);
             }
         }
 
@@ -1533,6 +1577,7 @@
                 openWhatsApp(appt.clientPhone, `Olá, ${appt.clientName}. Seu horário no Salão da Lu (${fmtDateTimeShort(appt.datetime)}) foi cancelado.`);
             }
         }
+
         function toggleChargeAssistant() {
             const checked = Boolean(document.getElementById('charge-has-assistant')?.checked);
             document.getElementById('charge-assistant-wrap')?.classList.toggle('hidden', !checked);
@@ -1564,6 +1609,10 @@
 
         function savePaymentMethod(e) {
             e.preventDefault();
+            if (!isCurrentUserAdmin()) {
+                showToast('Apenas administradores podem alterar métodos de pagamento.', 'error');
+                return;
+            }
             const id = document.getElementById('pm-id')?.value || '';
             const type = document.getElementById('pm-type').value;
             const isCard = type.toLowerCase().includes('cartão');
@@ -1589,6 +1638,10 @@
         }
 
         function editPaymentMethod(id) {
+            if (!isCurrentUserAdmin()) {
+                showToast('Apenas administradores podem editar métodos de pagamento.', 'error');
+                return;
+            }
             const pm = (state.paymentMethods || []).find((x) => x.id === id);
             if (!pm) return;
             document.getElementById('pm-id').value = pm.id;
@@ -1603,6 +1656,10 @@
         }
 
         function deletePaymentMethod(id) {
+            if (!isCurrentUserAdmin()) {
+                showToast('Apenas administradores podem excluir métodos de pagamento.', 'error');
+                return;
+            }
             state.paymentMethods = (state.paymentMethods || []).filter((x) => x.id !== id);
             saveState();
             showToast('Método de cobrança excluído.');
@@ -1739,7 +1796,7 @@
                 id: txId, date: getTodayISO(), time: nowTime, createdAt: paidAt,
                 description: `${appt.serviceName} - ${appt.clientName} (${method}${remainingAfter > 0.01 ? ' • Parcial' : ''})${assistTag}`,
                 type: 'entrada', amount: Number(net.toFixed(2)), charged: Number(charged.toFixed(2)),
-                apptId: appt.id, payAmount: Number(payNow.toFixed(2)),
+                apptId: appt.id, profId: appt.profId || '', payAmount: Number(payNow.toFixed(2)),
                 assistantProfId: assistProf?.id || '', assistantProfName: assistProf?.name || '', assistantAmount: Number(assistAmount.toFixed(2))
             });
             appt.lastChargeTxId = txId;
@@ -1778,6 +1835,10 @@
         }
 
         function switchTab(tab) {
+            if (tab === 'equipe' && !isCurrentUserAdmin()) {
+                showToast('Acesso restrito ao administrador.', 'error');
+                tab = 'dashboard';
+            }
             document.querySelectorAll('.tab-section').forEach((s) => s.classList.add('hidden'));
             document.getElementById(`tab-${tab}`)?.classList.remove('hidden');
             document.querySelectorAll('.nav-btn').forEach((b) => {
@@ -1785,10 +1846,20 @@
                 b.classList.toggle('tab-active', active);
                 b.classList.toggle('text-warm-muted', !active);
             });
+            // Ao abrir a Agenda, funcionárias sempre começam vendo sua própria agenda (podendo alternar livremente depois)
+            if (tab === 'agenda' && !isCurrentUserAdmin()) {
+                const myProf = getCurrentUserProf();
+                if (myProf) agendaProfFilter = myProf.id;
+            }
             if (window.lucide) lucide.createIcons();
+            if (tab === 'agenda') renderAll();
         }
 
         function openModal(id) {
+            if (id === 'modal-payment-method' && !isCurrentUserAdmin()) {
+                showToast('Apenas administradores podem gerenciar métodos de pagamento.', 'error');
+                return;
+            }
             if (id === 'modal-appointment') {
                 if (document.getElementById('appt-edit-id')) document.getElementById('appt-edit-id').value = '';
                 if (document.getElementById('modal-appointment-title')) document.getElementById('modal-appointment-title').textContent = 'Novo Agendamento';
@@ -1832,6 +1903,20 @@
                 const t = document.getElementById('modal-pm-title');
                 if (t) t.textContent = 'Novo Método de Cobrança';
                 togglePaymentMethodCardFields();
+            } else if (id === 'modal-expense') {
+                const epSel = document.getElementById('expense-prof');
+                if (epSel) {
+                    const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
+                    const isAdmin = isCurrentUserAdmin();
+                    const myProf = getCurrentUserProf();
+                    if (isAdmin) {
+                        epSel.innerHTML = `<option value="">Despesa geral do salão</option>` + visibleProfs.map((p) => `<option value="${p.id}">Descontar de: ${p.name}</option>`).join('');
+                        epSel.disabled = false;
+                    } else if (myProf) {
+                        epSel.innerHTML = `<option value="${myProf.id}" selected>Descontar de: ${myProf.name}</option>`;
+                        epSel.disabled = true;
+                    }
+                }
             }
             const el = document.getElementById(id);
             el?.classList.remove('hidden');
@@ -2256,19 +2341,112 @@
 
         function saveExpense(e) {
             e.preventDefault();
+            const profId = document.getElementById('expense-prof')?.value || '';
+            const prof = profId ? (state.professionals || []).find((p) => p.id === profId) : null;
+            const rawDesc = document.getElementById('expense-desc').value.trim();
             state.transactions.push({
                 id: uid(),
                 date: getTodayISO(),
                 time: getNowTimeHHMM(),
                 createdAt: Date.now(),
-                description: document.getElementById('expense-desc').value.trim(),
+                description: prof ? `${rawDesc} (Desconto: ${prof.name})` : rawDesc,
                 type: 'saida',
+                expenseKind: prof ? 'desconto_prof' : 'geral',
+                profId: prof?.id || '',
+                profName: prof?.name || '',
                 amount: Number(document.getElementById('expense-amount').value) || 0
             });
             e.target.reset();
             closeModal('modal-expense');
             saveState();
-            showToast('Despesa lançada!');
+            showToast(prof ? `Desconto lançado para ${prof.name}!` : 'Despesa lançada!');
+        }
+
+        function getProfDiscounts(profId) {
+            return (state.transactions || [])
+                .filter((t) => t.type === 'saida' && t.expenseKind === 'desconto_prof' && t.profId === profId)
+                .reduce((s, t) => s + Number(t.amount || 0), 0);
+        }
+
+        function renderCharts({ isIndividualView, rev, exp, pendingComm, discounts, dashAppts, activeCaixaProfId, caixaRev, caixaExp, caixaPending, caixaDiscounts }) {
+            if (typeof Chart === 'undefined') return;
+            const c1El = document.getElementById('dash-chart-1');
+            const c2El = document.getElementById('dash-chart-2');
+            const ccEl = document.getElementById('caixa-chart');
+            const c1Title = document.getElementById('dash-chart-1-title');
+            const c2Title = document.getElementById('dash-chart-2-title');
+            const ccTitle = document.getElementById('caixa-chart-title');
+
+            if (c1El) {
+                if (dashChart1) dashChart1.destroy();
+                if (isIndividualView) {
+                    if (c1Title) c1Title.textContent = 'Atendimentos por Status';
+                    const counts = { Agendado: 0, Concluído: 0, Ficha: 0 };
+                    dashAppts.forEach((a) => {
+                        if (a.isBlocked) return;
+                        if (a.status === 'Agendado') counts.Agendado++;
+                        else if (a.status === 'Concluído') counts.Concluído++;
+                        else if (a.status === 'Ficha' || a.status === 'Fixa') counts.Ficha++;
+                    });
+                    dashChart1 = new Chart(c1El, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Agendados', 'Concluídos', 'Ficha'],
+                            datasets: [{ label: 'Atendimentos', data: [counts.Agendado, counts.Concluído, counts.Ficha], backgroundColor: ['#F28482', '#10B981', '#F59E0B'], borderRadius: 8 }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+                    });
+                } else {
+                    if (c1Title) c1Title.textContent = 'Entradas vs. Saídas';
+                    dashChart1 = new Chart(c1El, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Entradas', 'Saídas', 'Saldo'],
+                            datasets: [{ label: 'R$', data: [rev, exp, rev - exp], backgroundColor: ['#10B981', '#F43F5E', '#6366F1'], borderRadius: 8 }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+                    });
+                }
+            }
+
+            if (c2El) {
+                if (dashChart2) dashChart2.destroy();
+                if (c2Title) c2Title.textContent = 'Formas de Pagamento';
+                const pmTotals = {};
+                dashAppts.forEach((a) => {
+                    if (a.isBlocked || a.status !== 'Concluído') return;
+                    const key = a.paymentMethod || 'Outro';
+                    pmTotals[key] = (pmTotals[key] || 0) + Number(a.price || 0);
+                });
+                const labels = Object.keys(pmTotals);
+                dashChart2 = new Chart(c2El, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels.length ? labels : ['Sem recebimentos'],
+                        datasets: [{ data: labels.length ? Object.values(pmTotals) : [1], backgroundColor: labels.length ? ['#F28482', '#6366F1', '#10B981', '#F59E0B', '#0EA5E9', '#EC4899'] : ['#F3E8E5'] }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } }
+                });
+            }
+
+            if (ccEl) {
+                if (caixaChart) caixaChart.destroy();
+                const isCaixaIndividual = activeCaixaProfId !== 'all';
+                if (ccTitle) ccTitle.textContent = isCaixaIndividual ? 'Comissões vs. Descontos' : 'Entradas vs. Saídas do Caixa';
+                caixaChart = new Chart(ccEl, {
+                    type: 'bar',
+                    data: isCaixaIndividual
+                        ? {
+                            labels: ['A receber', 'Descontos', 'Líquido'],
+                            datasets: [{ data: [caixaPending, caixaDiscounts, Math.max(0, caixaPending - caixaDiscounts)], backgroundColor: ['#6366F1', '#F43F5E', '#10B981'], borderRadius: 8 }]
+                        }
+                        : {
+                            labels: ['Entradas', 'Saídas', 'Saldo'],
+                            datasets: [{ data: [caixaRev, caixaExp, caixaRev - caixaExp], backgroundColor: ['#10B981', '#F43F5E', '#3D3130'], borderRadius: 8 }]
+                        },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+                });
+            }
         }
 
         function fmtTxDateTime(t) {
@@ -2301,10 +2479,7 @@
         }
 
         function exportCaixaCSV(e) {
-            if (e) {
-                e.preventDefault();
-                e.stopPropagation();
-            }
+            if (e) { e.preventDefault(); e.stopPropagation(); }
             const rows = [['Hora/Data', 'Descricao', 'Tipo', 'Valor', 'Detalhes Concatenados']];
             lastCaixaRecords.forEach((t) => {
                 rows.push([
@@ -2463,25 +2638,77 @@
         }
 
         function renderAll() {
-            const isAdmin = currentSession.role === 'admin' || ADMIN_EMAILS.includes((currentSession.email || '').toLowerCase());
+            const isAdmin = isCurrentUserAdmin();
+            const myProf = getCurrentUserProf();
+            const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
+
+            // Item 3: Ocultar aba Equipe para funcionárias (desktop e mobile)
+            document.querySelectorAll('[data-tab="equipe"]').forEach((btn) => {
+                btn.classList.toggle('hidden', !isAdmin);
+            });
+            if (!isAdmin && !document.getElementById('tab-equipe')?.classList.contains('hidden')) {
+                switchTab('dashboard');
+                return;
+            }
+
+            // Item 4: Área de métodos de pagamento restrita ao Admin
+            const pmWrap = document.getElementById('payment-methods-admin-wrap');
+            if (pmWrap) pmWrap.classList.toggle('hidden', !isAdmin);
+            document.querySelectorAll('.pm-admin-only').forEach((el) => el.classList.toggle('hidden', !isAdmin));
+
             const dateInput = document.getElementById('agenda-date-filter');
             if (dateInput && !dateInput.value) dateInput.value = getTodayISO();
             const selectedDate = dateInput?.value || getTodayISO();
-            const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
+
+            // Item 5: Dashboard individualizado para funcionária; Admin vê geral ou escolhe profissional
+            const dashFilterWrap = document.getElementById('dashboard-prof-filter-wrap');
+            const dashFilterSel = document.getElementById('dashboard-prof-filter');
+            if (dashFilterWrap && dashFilterSel) {
+                dashFilterWrap.classList.toggle('hidden', !isAdmin);
+                if (isAdmin) {
+                    const prevDashProf = dashFilterSel.value || 'all';
+                    dashFilterSel.innerHTML = `<option value="all">Geral (Salão inteiro)</option>` + visibleProfs.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
+                    dashFilterSel.value = [...dashFilterSel.options].some((o) => o.value === prevDashProf) ? prevDashProf : 'all';
+                }
+            }
+            const activeDashProfId = isAdmin ? (dashFilterSel?.value || 'all') : (myProf?.id || '__none__');
+
+            const dashAppts = (state.appointments || []).filter((a) => {
+                if (activeDashProfId === 'all') return true;
+                return a.profId === activeDashProfId || a.assistantProfId === activeDashProfId;
+            });
+            const dashTx = (state.transactions || []).filter((t) => {
+                if (activeDashProfId === 'all') return true;
+                if (t.profId === activeDashProfId || t.assistantProfId === activeDashProfId) return true;
+                if (t.apptId) {
+                    const appt = (state.appointments || []).find((a) => a.id === t.apptId);
+                    return appt && (appt.profId === activeDashProfId || appt.assistantProfId === activeDashProfId);
+                }
+                return false;
+            });
 
             // Dashboard KPIs
-            const rev = (state.transactions || []).filter((t) => t.type === 'entrada').reduce((s, t) => s + Number(t.amount || 0), 0);
-            const exp = (state.transactions || []).filter((t) => t.type === 'saida').reduce((s, t) => s + Number(t.amount || 0), 0);
-            const fichasTotal = (state.appointments || []).filter((a) => !a.isBlocked && (a.status === 'Ficha' || a.status === 'Fixa')).reduce((s, a) => s + Math.max(0, Number(a.price || 0) - Number(a.paidAmount || 0)), 0);
-            const scheduled = (state.appointments || []).filter((a) => !a.isBlocked && a.status === 'Agendado');
-            const totalPendingComm = visibleProfs.reduce((sum, p) => sum + getProfUnpaidItems(p.id).reduce((s, x) => s + x.remaining, 0), 0);
+            const isIndividualView = activeDashProfId !== 'all';
+            const rev = dashTx.filter((t) => t.type === 'entrada').reduce((s, t) => s + Number(t.amount || 0), 0);
+            const expAll = dashTx.filter((t) => t.type === 'saida').reduce((s, t) => s + Number(t.amount || 0), 0);
+            const profDiscounts = isIndividualView ? getProfDiscounts(activeDashProfId) : 0;
+            const fichasTotal = dashAppts.filter((a) => !a.isBlocked && (a.status === 'Ficha' || a.status === 'Fixa')).reduce((s, a) => s + Math.max(0, Number(a.price || 0) - Number(a.paidAmount || 0)), 0);
+            const scheduled = dashAppts.filter((a) => !a.isBlocked && a.status === 'Agendado');
+            const totalPendingComm = (activeDashProfId === 'all' ? visibleProfs : visibleProfs.filter((p) => p.id === activeDashProfId))
+                .reduce((sum, p) => sum + getProfUnpaidItems(p.id).reduce((s, x) => s + x.remaining, 0), 0);
             const curMonth = String(new Date().getMonth() + 1).padStart(2, '0');
             const curDay = String(new Date().getDate()).padStart(2, '0');
             const bdayClients = (state.clients || []).filter((c) => parseClientBirthday(c.birthday).month === curMonth);
 
+            document.getElementById('kpi-revenue-label').textContent = isIndividualView ? 'Meus Recebimentos' : 'Receita Total';
+            document.getElementById('kpi-expenses-label').textContent = isIndividualView ? 'Descontos / Vales' : 'Despesas / Saídas';
+            document.getElementById('kpi-balance-label').textContent = isIndividualView ? 'Líquido a Receber' : 'Saldo Líquido';
+            document.getElementById('kpi-fichas-label').textContent = isIndividualView ? 'Minhas Fichas' : 'A receber (Fichas)';
+            document.getElementById('kpi-pending-comm-label').textContent = isIndividualView ? 'Comissões Pendentes' : 'Comissões Pendentes';
+
             document.getElementById('kpi-revenue').textContent = fmtBRL(rev);
-            document.getElementById('kpi-expenses').textContent = fmtBRL(exp);
-            document.getElementById('kpi-balance').textContent = fmtBRL(rev - exp);
+            document.getElementById('kpi-expenses').textContent = fmtBRL(isIndividualView ? profDiscounts : expAll);
+            document.getElementById('kpi-balance').textContent = fmtBRL(isIndividualView ? Math.max(0, totalPendingComm - profDiscounts) : (rev - expAll));
             document.getElementById('kpi-fichas').textContent = fmtBRL(fichasTotal);
             document.getElementById('kpi-appts').textContent = scheduled.length;
             document.getElementById('kpi-clients').textContent = (state.clients || []).length;
@@ -2626,7 +2853,7 @@
                 </div>`;
             }).join('') || '<p class="text-sm text-warm-muted">Nenhuma cliente cadastrada.</p>';
 
-            // Equipe
+            // Equipe (somente admin enxerga a aba)
             document.getElementById('team-grid').innerHTML = visibleProfs.map((p) => `
                 <div class="bg-white border ${p.blocked ? 'border-rose-200 bg-rose-50/30' : 'border-salmon-100'} rounded-2xl p-4 flex items-center justify-between gap-3">
                     <div class="min-w-0"><p class="font-semibold text-warm-text truncate">${p.name} ${p.blocked ? '<span class="text-[10px] font-bold text-rose-700 bg-rose-100 px-1.5 py-0.5 rounded ml-1">Acesso bloqueado</span>' : ''}</p><p class="text-xs text-warm-muted truncate">${p.email}</p></div>
@@ -2645,58 +2872,106 @@
                 pmGrid.innerHTML = (state.paymentMethods || []).map((pm) => `
                     <div class="bg-white border border-indigo-100 rounded-2xl p-4 flex items-center justify-between gap-2">
                         <div class="min-w-0"><p class="font-semibold text-sm truncate">${pm.name || pm.type}</p><p class="text-[11px] text-warm-muted truncate">${[pm.type, pm.brand, pm.machine].filter(Boolean).join(' • ')} • Taxa: ${Number(pm.fee || 0).toFixed(2).replace('.', ',')}%</p></div>
-                        <div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="editPaymentMethod('${pm.id}')" class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">Editar</button><button type="button" onclick="deletePaymentMethod('${pm.id}')" class="text-xs font-semibold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">Excluir</button></div>
+                        ${isAdmin ? `<div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="editPaymentMethod('${pm.id}')" class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">Editar</button><button type="button" onclick="deletePaymentMethod('${pm.id}')" class="text-xs font-semibold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">Excluir</button></div>` : ''}
                     </div>`).join('') || '<p class="text-sm text-warm-muted">Nenhum método cadastrado.</p>';
             }
 
-            // Caixa
-            const myProf = visibleProfs.find((p) => (p.email || '').toLowerCase() === (currentSession.email || '').toLowerCase());
+            // Item 1: Caixa — funcionárias veem apenas suas próprias movimentações e pendências
             const staffToDisplay = isAdmin ? visibleProfs : (myProf ? [myProf] : []);
-            const caixaKpis = document.getElementById('caixa-kpis');
-            if (caixaKpis) {
-                caixaKpis.innerHTML = `
-                    <div class="bg-white border border-salmon-100 rounded-2xl p-4"><p class="text-[11px] font-semibold text-warm-muted">Entradas</p><p class="text-lg font-bold text-emerald-700 mt-1">${fmtBRL(rev)}</p></div>
-                    <div class="bg-white border border-salmon-100 rounded-2xl p-4"><p class="text-[11px] font-semibold text-warm-muted">Saídas</p><p class="text-lg font-bold text-rose-600 mt-1">${fmtBRL(exp)}</p></div>
-                    <div class="bg-white border border-salmon-100 rounded-2xl p-4"><p class="text-[11px] font-semibold text-warm-muted">Saldo Líquido</p><p class="text-lg font-bold text-warm-text mt-1">${fmtBRL(rev - exp)}</p></div>
-                    <div class="bg-white border border-salmon-100 rounded-2xl p-4"><p class="text-[11px] font-semibold text-warm-muted">Comissões Pendentes</p><p class="text-lg font-bold text-indigo-700 mt-1">${fmtBRL(totalPendingComm)}</p></div>
-                `;
-            }
-            const caixaStaffGrid = document.getElementById('caixa-staff-grid');
-            if (caixaStaffGrid) {
-                caixaStaffGrid.innerHTML = staffToDisplay.map((p) => {
-                    const pending = getProfUnpaidItems(p.id).reduce((s, x) => s + x.remaining, 0);
-                    return `<div class="border border-salmon-100 rounded-xl p-3 flex items-center justify-between gap-2 bg-cream/60"><div><p class="font-semibold text-sm">${p.name}</p><p class="text-xs text-warm-muted">Pendente: <strong class="text-indigo-700">${fmtBRL(pending)}</strong></p></div>${isAdmin && pending > 0.009 ? `<button type="button" onclick="openPayStaffModal('${p.id}')" class="text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 rounded-lg">Pagar</button>` : ''}</div>`;
-                }).join('') || '<p class="text-xs text-warm-muted">Nenhuma profissional para exibir.</p>';
-            }
+            const activeCaixaProfId = isAdmin ? caixaProfFilter : (myProf?.id || '__none__');
 
             const caixaFilterSel = document.getElementById('caixa-prof-filter');
             if (caixaFilterSel) {
-                caixaFilterSel.innerHTML = `<option value="all">Todos (Geral)</option>` + visibleProfs.map((p) => `<option value="${p.id}" ${p.id === caixaProfFilter ? 'selected' : ''}>${p.name}</option>`).join('');
+                caixaFilterSel.disabled = !isAdmin;
+                caixaFilterSel.innerHTML = isAdmin
+                    ? `<option value="all">Todos (Geral)</option>` + visibleProfs.map((p) => `<option value="${p.id}" ${p.id === caixaProfFilter ? 'selected' : ''}>${p.name}</option>`).join('')
+                    : (myProf ? `<option value="${myProf.id}" selected>${myProf.name}</option>` : `<option value="__none__">Minha conta</option>`);
             }
             const txList = (state.transactions || []).slice().reverse().filter((t) => {
-                if (caixaProfFilter === 'all') return true;
-                if (t.profId === caixaProfFilter || t.assistantProfId === caixaProfFilter) return true;
+                if (activeCaixaProfId === 'all') return true;
+                if (t.profId === activeCaixaProfId || t.assistantProfId === activeCaixaProfId) return true;
                 if (t.apptId) {
                     const appt = (state.appointments || []).find((a) => a.id === t.apptId);
-                    return appt && (appt.profId === caixaProfFilter || appt.assistantProfId === caixaProfFilter);
+                    return appt && (appt.profId === activeCaixaProfId || appt.assistantProfId === activeCaixaProfId);
                 }
                 return false;
             });
             lastCaixaRecords = txList;
-            const cSum = document.getElementById('caixa-filter-summary');
-            if (cSum) {
-                const ent = txList.filter((t) => t.type === 'entrada').reduce((s, t) => s + Number(t.amount || 0), 0);
-                const sai = txList.filter((t) => t.type === 'saida').reduce((s, t) => s + Number(t.amount || 0), 0);
-                cSum.textContent = `${txList.length} registro(s) • Entradas: ${fmtBRL(ent)} • Saídas: ${fmtBRL(sai)}`;
+
+            const caixaRev = txList.filter((t) => t.type === 'entrada').reduce((s, t) => s + Number(t.amount || 0), 0);
+            const caixaExp = txList.filter((t) => t.type === 'saida').reduce((s, t) => s + Number(t.amount || 0), 0);
+            const caixaPending = staffToDisplay.reduce((sum, p) => sum + getProfUnpaidItems(p.id).reduce((s, x) => s + x.remaining, 0), 0);
+            const caixaDiscounts = staffToDisplay.reduce((sum, p) => sum + getProfDiscounts(p.id), 0);
+            const isCaixaIndividual = activeCaixaProfId !== 'all';
+
+            const caixaKpis = document.getElementById('caixa-kpis');
+            if (caixaKpis) {
+                caixaKpis.innerHTML = isCaixaIndividual
+                    ? `
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-4"><p class="text-[11px] font-semibold text-warm-muted">Atendimentos (Entradas)</p><p class="text-lg font-bold text-emerald-700 mt-1">${fmtBRL(caixaRev)}</p></div>
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-4"><p class="text-[11px] font-semibold text-warm-muted">Comissões Pendentes</p><p class="text-lg font-bold text-indigo-700 mt-1">${fmtBRL(caixaPending)}</p></div>
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-4"><p class="text-[11px] font-semibold text-warm-muted">Descontos / Vales</p><p class="text-lg font-bold text-rose-600 mt-1">${fmtBRL(caixaDiscounts)}</p></div>
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-4"><p class="text-[11px] font-semibold text-warm-muted">Líquido a Receber</p><p class="text-lg font-bold text-warm-text mt-1">${fmtBRL(Math.max(0, caixaPending - caixaDiscounts))}</p></div>
+                    `
+                    : `
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-4"><p class="text-[11px] font-semibold text-warm-muted">Entradas</p><p class="text-lg font-bold text-emerald-700 mt-1">${fmtBRL(caixaRev)}</p></div>
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-4"><p class="text-[11px] font-semibold text-warm-muted">Saídas</p><p class="text-lg font-bold text-rose-600 mt-1">${fmtBRL(caixaExp)}</p></div>
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-4"><p class="text-[11px] font-semibold text-warm-muted">Saldo Líquido</p><p class="text-lg font-bold text-warm-text mt-1">${fmtBRL(caixaRev - caixaExp)}</p></div>
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-4"><p class="text-[11px] font-semibold text-warm-muted">Comissões Pendentes</p><p class="text-lg font-bold text-indigo-700 mt-1">${fmtBRL(caixaPending)}</p></div>
+                    `;
             }
-            document.getElementById('transactions-tbody').innerHTML = txList.map((t) => `
-                <tr>
-                    <td class="px-3 py-2 text-warm-muted whitespace-nowrap">${fmtTxDateTime(t)}</td>
-                    <td class="px-3 py-2">${t.description}</td>
-                    <td class="px-3 py-2"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md ${t.type === 'entrada' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${t.type === 'entrada' ? 'Entrada' : 'Saída'}</span></td>
-                    <td class="px-3 py-2 text-right font-semibold ${t.type === 'entrada' ? 'text-emerald-700' : 'text-rose-600'}">${fmtBRL(t.amount)}</td>
-                    <td class="px-3 py-2 text-right"><div class="inline-flex flex-wrap justify-end gap-1">${Array.isArray(t.payoutDetails) ? `<button type="button" onclick="openStaffPayoutDetailWindow('${t.id}')" class="text-[10px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2 py-1 rounded-md">Ver detalhes</button>` : ''}${canUndoTransaction(t) ? `<button type="button" onclick="undoTransaction('${t.id}')" class="text-[10px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-md">Desfazer</button>` : ''}</div></td>
-                </tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-warm-muted">Sem movimentações no caixa.</td></tr>';
+            const caixaStaffTitle = document.getElementById('caixa-staff-title');
+            if (caixaStaffTitle) caixaStaffTitle.textContent = isAdmin ? 'Comissões da Equipe' : 'Minhas Comissões & Descontos';
+            const caixaStaffGrid = document.getElementById('caixa-staff-grid');
+            if (caixaStaffGrid) {
+                caixaStaffGrid.innerHTML = staffToDisplay.map((p) => {
+                    const pending = getProfUnpaidItems(p.id).reduce((s, x) => s + x.remaining, 0);
+                    const disc = getProfDiscounts(p.id);
+                    const netDue = Math.max(0, pending - disc);
+                    return `<div class="border border-salmon-100 rounded-xl p-3 flex items-center justify-between gap-2 bg-cream/60"><div><p class="font-semibold text-sm">${p.name}</p><p class="text-xs text-warm-muted">Comissão: <strong class="text-indigo-700">${fmtBRL(pending)}</strong>${disc > 0 ? ` • Desc: <strong class="text-rose-600">-${fmtBRL(disc)}</strong>` : ''}</p>${disc > 0 ? `<p class="text-[11px] font-semibold text-emerald-700">Líquido: ${fmtBRL(netDue)}</p>` : ''}</div>${isAdmin && pending > 0.009 ? `<button type="button" onclick="openPayStaffModal('${p.id}')" class="text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 rounded-lg">Pagar</button>` : ''}</div>`;
+                }).join('') || '<p class="text-xs text-warm-muted">Nenhuma profissional para exibir.</p>';
+            }
+
+            renderCharts({
+                isIndividualView,
+                rev,
+                exp: expAll,
+                pendingComm: totalPendingComm,
+                discounts: profDiscounts,
+                dashAppts,
+                activeCaixaProfId,
+                caixaRev,
+                caixaExp,
+                caixaPending,
+                caixaDiscounts
+            });
+
+            // Tabela do Caixa (#transactions-tbody) e resumo do filtro
+            const caixaSummaryEl = document.getElementById('caixa-filter-summary');
+            if (caixaSummaryEl) {
+                caixaSummaryEl.textContent = `${txList.length} movimentação(ões) • Saldo: ${fmtBRL(caixaRev - caixaExp)}`;
+            }
+            const txTbody = document.getElementById('transactions-tbody');
+            if (txTbody) {
+                txTbody.innerHTML = txList.map((t) => {
+                    const isIn = t.type === 'entrada';
+                    const hasPayoutDetails = Array.isArray(t.payoutDetails) && t.payoutDetails.length > 0;
+                    const canUndo = canUndoTransaction(t);
+                    return `
+                    <tr>
+                        <td class="px-3 py-2 text-warm-muted whitespace-nowrap">${fmtTxDateTime(t)}</td>
+                        <td class="px-3 py-2">
+                            <div class="font-medium text-warm-text">${t.description || '—'}</div>
+                        </td>
+                        <td class="px-3 py-2"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md ${isIn ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${isIn ? 'Entrada' : 'Saída'}</span></td>
+                        <td class="px-3 py-2 text-right font-semibold whitespace-nowrap ${isIn ? 'text-emerald-700' : 'text-rose-600'}">${fmtBRL(t.amount)}</td>
+                        <td class="px-3 py-2 text-right whitespace-nowrap space-x-1">
+                            ${hasPayoutDetails ? `<button type="button" onclick="openStaffPayoutDetailWindow('${t.id}')" class="text-[10px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2 py-1 rounded-md">Comprovante</button>` : ''}
+                            ${canUndo ? `<button type="button" onclick="undoTransaction('${t.id}')" class="text-[10px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-md">Desfazer</button>` : (!hasPayoutDetails ? '<span class="text-[10px] text-warm-light">—</span>' : '')}
+                        </td>
+                    </tr>`;
+                }).join('') || '<tr><td colspan="5" class="p-4 text-center text-warm-muted">Sem movimentações no caixa para o filtro selecionado.</td></tr>';
+            }
 
             renderAtendese();
             if (window.lucide) lucide.createIcons();
@@ -2710,12 +2985,13 @@
             const presentClientSel = document.getElementById('atendese-present-client-filter');
             if (!tbody || !summaryEl || !profSel || !clientSel || !presentClientSel) return;
 
-            renderAtendeseCalendar();
+            const isAdmin = isCurrentUserAdmin();
+            const myProf = getCurrentUserProf();
+            const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
 
             const prevProf = profSel.value;
-            const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
             profSel.innerHTML = `<option value="all">Todas</option>` + visibleProfs.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
-            if ([...profSel.options].some((o) => o.value === prevProf)) profSel.value = prevProf;
+            profSel.value = [...profSel.options].some((o) => o.value === prevProf) ? prevProf : 'all';
 
             const prevClient = clientSel.value;
             const clientNames = [...new Set([
@@ -2723,7 +2999,7 @@
                 ...(state.appointments || []).filter((a) => !a.isBlocked).map((a) => a.clientName)
             ].filter(Boolean))].sort((a, b) => a.localeCompare(b));
             clientSel.innerHTML = `<option value="all">Todas</option>` + clientNames.map((n) => `<option value="${n}">${n}</option>`).join('');
-            if ([...clientSel.options].some((o) => o.value === prevClient)) clientSel.value = prevClient;
+            clientSel.value = [...clientSel.options].some((o) => o.value === prevClient) ? prevClient : 'all';
 
             const period = document.getElementById('atendese-period-filter')?.value || 'month';
             const today = new Date();
@@ -2734,15 +3010,17 @@
             const customStart = document.getElementById('atendese-start-date')?.value || '';
             const customEnd = document.getElementById('atendese-end-date')?.value || '';
 
+            renderAtendeseCalendar();
+
             const baseRecords = (state.appointments || []).filter((a) => {
                 if (a.isBlocked || a.status === 'Bloqueado' || a.status === 'Cancelado') return false;
-                if (atendeseMode === 'prof' && profSel.value !== 'all' && a.profId !== profSel.value) return false;
+                if (atendeseMode === 'prof' && profSel.value !== 'all' && a.profId !== profSel.value && a.assistantProfId !== profSel.value) return false;
                 if (atendeseMode === 'client' && clientSel.value !== 'all' && a.clientName !== clientSel.value) return false;
                 const d = (a.datetime || '').slice(0, 10);
                 if (!d) return false;
+                if (period === 'day') return d === atendeseSelectedDate;
                 if (period === 'today') return d === todayISO;
                 if (period === 'yesterday') return d === yesterdayISO;
-                if (period === 'day') return d === (atendeseSelectedDate || todayISO);
                 if (period === 'month') return d.slice(0, 7) === todayISO.slice(0, 7);
                 if (period === '7d' || period === '15d' || period === '30d') {
                     const days = Number(period.replace('d', ''));
@@ -2760,11 +3038,7 @@
             const prevPresent = presentClientSel.value || 'all';
             const presentNames = [...new Set(baseRecords.map((a) => a.clientName).filter(Boolean))].sort((a, b) => a.localeCompare(b));
             presentClientSel.innerHTML = `<option value="all">Todas (${presentNames.length})</option>` + presentNames.map((n) => `<option value="${n}">${n}</option>`).join('');
-            if ([...presentClientSel.options].some((o) => o.value === prevPresent)) {
-                presentClientSel.value = prevPresent;
-            } else {
-                presentClientSel.value = 'all';
-            }
+            presentClientSel.value = [...presentClientSel.options].some((o) => o.value === prevPresent) ? prevPresent : 'all';
 
             const records = baseRecords
                 .filter((a) => presentClientSel.value === 'all' || a.clientName === presentClientSel.value)
@@ -2772,15 +3046,19 @@
 
             lastAtendeseRecords = records;
 
+            // Funcionárias podem cobrar qualquer atendimento, mas pendências e montante total respeitam o perfil
             const totalPaid = records.reduce((s, a) => s + Number(a.status === 'Concluído' ? (a.paidAmount || a.price || 0) : (a.paidAmount || 0)), 0);
-            const totalPending = records.filter((a) => a.status === 'Ficha' || a.status === 'Fixa').reduce((s, a) => s + Math.max(0, Number(a.price || 0) - Number(a.paidAmount || 0)), 0);
+            const pendingPool = isAdmin
+                ? records
+                : records.filter((a) => myProf && (a.profId === myProf.id || a.assistantProfId === myProf.id));
+            const totalPending = pendingPool.filter((a) => a.status === 'Ficha' || a.status === 'Fixa').reduce((s, a) => s + Math.max(0, Number(a.price || 0) - Number(a.paidAmount || 0)), 0);
             const totalGeneral = records.reduce((s, a) => s + Number(a.price || 0), 0);
 
             summaryEl.innerHTML = `
                 <div class="bg-cream rounded-xl p-2"><p class="text-[10px] text-warm-muted">Registros</p><p class="font-bold text-sm">${records.length}</p></div>
-                <div class="bg-emerald-50 rounded-xl p-2"><p class="text-[10px] text-emerald-700">Pago</p><p class="font-bold text-sm text-emerald-800">${fmtBRL(totalPaid)}</p></div>
-                <div class="bg-amber-50 rounded-xl p-2"><p class="text-[10px] text-amber-700">Em aberto (Ficha)</p><p class="font-bold text-sm text-amber-900">${fmtBRL(totalPending)}</p></div>
-                <div class="bg-salmon-50 rounded-xl p-2"><p class="text-[10px] text-salmon-700">Total</p><p class="font-bold text-sm text-salmon-800">${fmtBRL(totalGeneral)}</p></div>
+                ${isAdmin ? `<div class="bg-emerald-50 rounded-xl p-2"><p class="text-[10px] text-emerald-700">Pago</p><p class="font-bold text-sm text-emerald-800">${fmtBRL(totalPaid)}</p></div>` : ''}
+                <div class="bg-amber-50 rounded-xl p-2"><p class="text-[10px] text-amber-700">${isAdmin ? 'Em aberto (Ficha)' : 'Minhas pendências'}</p><p class="font-bold text-sm text-amber-900">${fmtBRL(totalPending)}</p></div>
+                ${isAdmin ? `<div class="bg-salmon-50 rounded-xl p-2"><p class="text-[10px] text-salmon-700">Total Geral</p><p class="font-bold text-sm text-salmon-800">${fmtBRL(totalGeneral)}</p></div>` : ''}
             `;
 
             const fmtShortBR = (iso) => iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '—';
