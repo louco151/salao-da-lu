@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Salão da Lu — BellaGestão V3</title>
+    <title>Salão da Lu — BellaGestão V4</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,7 +44,7 @@
                     <i data-lucide="sparkles" class="w-7 h-7"></i>
                 </div>
                 <h1 class="text-2xl font-bold text-warm-text tracking-tight">Salão da Lu</h1>
-                <p class="text-xs text-warm-muted">BellaGestão V3 • Acesse sua conta Google</p>
+                <p class="text-xs text-warm-muted">BellaGestão V4 • Acesse sua conta Google</p>
             </div>
             <div class="space-y-3">
                 <button type="button" onclick="window.signInWithGoogle && window.signInWithGoogle()" class="w-full bg-white hover:bg-salmon-50 border border-salmon-200 text-warm-text font-semibold py-3 rounded-xl text-sm flex items-center justify-center gap-2.5 transition">
@@ -70,7 +70,7 @@
             </div>
             <div>
                 <h1 class="font-bold text-base leading-tight">Salão da Lu</h1>
-                <p class="text-[11px] text-warm-muted">BellaGestão V3</p>
+                <p class="text-[11px] text-warm-muted">BellaGestão V4</p>
             </div>
         </div>
         <nav class="space-y-1 flex-1">
@@ -79,6 +79,9 @@
             </button>
             <button type="button" data-tab="agenda" onclick="switchTab('agenda')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-warm-muted hover:bg-salmon-50 transition">
                 <i data-lucide="calendar-days" class="w-4 h-4"></i> Agenda
+            </button>
+            <button type="button" data-tab="atendese" onclick="switchTab('atendese')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-warm-muted hover:bg-salmon-50 transition">
+                <i data-lucide="clipboard-list" class="w-4 h-4"></i> Atende-se
             </button>
             <button type="button" data-tab="clientes" onclick="switchTab('clientes')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-warm-muted hover:bg-salmon-50 transition">
                 <i data-lucide="users" class="w-4 h-4"></i> Clientes
@@ -121,6 +124,7 @@
         <nav class="md:hidden flex gap-1 overflow-x-auto bg-white border-b border-salmon-100 px-2 py-2 text-xs">
             <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn tab-active px-3 py-1.5 rounded-lg whitespace-nowrap">Dashboard</button>
             <button type="button" data-tab="agenda" onclick="switchTab('agenda')" class="nav-btn px-3 py-1.5 rounded-lg text-warm-muted whitespace-nowrap">Agenda</button>
+            <button type="button" data-tab="atendese" onclick="switchTab('atendese')" class="nav-btn px-3 py-1.5 rounded-lg text-warm-muted whitespace-nowrap">Atende-se</button>
             <button type="button" data-tab="clientes" onclick="switchTab('clientes')" class="nav-btn px-3 py-1.5 rounded-lg text-warm-muted whitespace-nowrap">Clientes</button>
             <button type="button" data-tab="equipe" onclick="switchTab('equipe')" class="nav-btn px-3 py-1.5 rounded-lg text-warm-muted whitespace-nowrap">Equipe</button>
             <button type="button" data-tab="servicos" onclick="switchTab('servicos')" class="nav-btn px-3 py-1.5 rounded-lg text-warm-muted whitespace-nowrap">Serviços</button>
@@ -146,21 +150,45 @@
                         <p id="kpi-revenue" class="text-xl font-bold text-emerald-700 mt-1">R$ 0,00</p>
                     </div>
                     <div class="bg-white border border-salmon-100 rounded-2xl p-4">
-                        <p class="text-[11px] font-semibold text-warm-muted">Despesas</p>
+                        <p class="text-[11px] font-semibold text-warm-muted">Despesas / Saídas</p>
                         <p id="kpi-expenses" class="text-xl font-bold text-rose-600 mt-1">R$ 0,00</p>
                     </div>
                     <div class="bg-white border border-salmon-100 rounded-2xl p-4">
-                        <p class="text-[11px] font-semibold text-warm-muted">Agendados</p>
-                        <p id="kpi-appts" class="text-xl font-bold text-salmon-700 mt-1">0</p>
+                        <p class="text-[11px] font-semibold text-warm-muted">Saldo Líquido</p>
+                        <p id="kpi-balance" class="text-xl font-bold text-warm-text mt-1">R$ 0,00</p>
                     </div>
                     <div class="bg-white border border-salmon-100 rounded-2xl p-4">
-                        <p class="text-[11px] font-semibold text-warm-muted">Clientes</p>
-                        <p id="kpi-clients" class="text-xl font-bold text-warm-text mt-1">0</p>
+                        <p class="text-[11px] font-semibold text-warm-muted">A receber (Fichas)</p>
+                        <p id="kpi-fichas" class="text-xl font-bold text-amber-700 mt-1">R$ 0,00</p>
                     </div>
                 </div>
-                <div class="bg-white border border-salmon-100 rounded-2xl p-4 space-y-2">
-                    <h3 class="text-sm font-bold">Próximos atendimentos</h3>
-                    <div id="dashboard-next-list" class="divide-y divide-salmon-50 text-xs"></div>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-3.5">
+                        <p class="text-[11px] font-semibold text-warm-muted">Agendados</p>
+                        <p id="kpi-appts" class="text-lg font-bold text-salmon-700 mt-0.5">0</p>
+                    </div>
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-3.5">
+                        <p class="text-[11px] font-semibold text-warm-muted">Clientes</p>
+                        <p id="kpi-clients" class="text-lg font-bold text-warm-text mt-0.5">0</p>
+                    </div>
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-3.5">
+                        <p class="text-[11px] font-semibold text-warm-muted">Comissões Pendentes</p>
+                        <p id="kpi-pending-comm" class="text-lg font-bold text-indigo-700 mt-0.5">R$ 0,00</p>
+                    </div>
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-3.5">
+                        <p class="text-[11px] font-semibold text-warm-muted">Aniversariantes do mês</p>
+                        <p id="kpi-birthdays" class="text-lg font-bold text-pink-700 mt-0.5">0</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-4 space-y-2">
+                        <h3 class="text-sm font-bold">Próximos atendimentos</h3>
+                        <div id="dashboard-next-list" class="divide-y divide-salmon-50 text-xs"></div>
+                    </div>
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-4 space-y-2">
+                        <h3 class="text-sm font-bold">Aniversariantes do mês</h3>
+                        <div id="dashboard-birthday-list" class="divide-y divide-salmon-50 text-xs"></div>
+                    </div>
                 </div>
             </section>
 
@@ -200,8 +228,10 @@
                     </div>
                 </div>
 
+                <!-- Botões rápidos de Profissionais (atualização automática) -->
+                <div id="agenda-prof-buttons" class="flex flex-wrap items-center gap-1.5 px-1"></div>
+
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-                    <!-- Calendário Compacto -->
                     <div class="lg:col-span-4 xl:col-span-3 bg-white border border-salmon-100 rounded-2xl p-3 space-y-2">
                         <div class="flex items-center justify-between">
                             <h3 id="calendar-month-label" class="font-bold text-xs capitalize text-warm-text"></h3>
@@ -217,9 +247,10 @@
                         <div id="calendar-holiday-legend" class="text-[10px] leading-snug text-rose-600 font-medium space-y-0.5 pt-1 border-t border-salmon-50"></div>
                     </div>
 
-                    <!-- Lista de Agendamentos -->
                     <div class="lg:col-span-8 xl:col-span-9 bg-white border border-salmon-100 rounded-2xl overflow-hidden">
-                        <table class="w-full text-xs text-left table-fixed">
+                        <div id="agenda-hourly-grid" class="hidden divide-y divide-salmon-50"></div>
+                        <div id="agenda-columns-grid" class="hidden p-3 overflow-x-auto"></div>
+                        <table id="appointments-table" class="w-full text-xs text-left table-fixed">
                             <thead class="bg-salmon-50 text-warm-muted text-[10px] uppercase">
                                 <tr>
                                     <th class="px-2.5 py-2 w-[92px]">Horário</th>
@@ -227,10 +258,103 @@
                                     <th class="px-2.5 py-2 hidden sm:table-cell w-[96px]">Prof.</th>
                                     <th class="px-2.5 py-2 w-[78px]">Valor</th>
                                     <th class="px-2.5 py-2 w-[74px]">Status</th>
-                                    <th class="px-2.5 py-2 text-right w-[124px]">Ações</th>
+                                    <th class="px-2.5 py-2 text-right w-[160px]">Ações</th>
                                 </tr>
                             </thead>
                             <tbody id="appointments-tbody" class="divide-y divide-salmon-50"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ATENDE-SE (HISTÓRICO & FICHAS) -->
+            <section id="tab-atendese" class="tab-section hidden space-y-3 fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <h2 class="text-xl font-bold leading-tight">Atende-se</h2>
+                        <p class="text-[11px] text-warm-muted">Histórico de atendimentos, pagamentos parciais e valores em aberto (Ficha)</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="exportAtendeseCSV(event)" class="text-[11px] font-semibold px-3 py-1.5 rounded-lg bg-white border border-salmon-200 text-warm-text hover:bg-salmon-50">
+                            Exportar CSV
+                        </button>
+                        <button type="button" onclick="exportAtendesePDF()" class="text-[11px] font-semibold px-3 py-1.5 rounded-lg bg-slate-700 text-white hover:bg-slate-800">
+                            Exportar PDF
+                        </button>
+                        <div class="inline-flex rounded-lg border border-salmon-200 bg-cream p-0.5 text-[11px] font-semibold">
+                            <button type="button" data-mode="prof" onclick="setAtendeseMode('prof')" class="atendese-mode-btn px-3 py-1.5 rounded-md bg-salmon-600 text-white">Por Profissional</button>
+                            <button type="button" data-mode="client" onclick="setAtendeseMode('client')" class="atendese-mode-btn px-3 py-1.5 rounded-md text-warm-muted hover:text-warm-text">Por Cliente</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-salmon-100 rounded-2xl p-3 space-y-2.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div id="atendese-filter-prof-wrap" class="flex items-center gap-1.5">
+                            <label for="atendese-prof-filter" class="text-[11px] font-semibold text-warm-muted">Profissional:</label>
+                            <select id="atendese-prof-filter" onchange="renderAtendese()" class="border border-salmon-200 rounded-lg px-2.5 py-1 text-xs bg-white"></select>
+                        </div>
+                        <div id="atendese-filter-client-wrap" class="hidden flex items-center gap-1.5">
+                            <label for="atendese-client-filter" class="text-[11px] font-semibold text-warm-muted">Cliente:</label>
+                            <select id="atendese-client-filter" onchange="renderAtendese()" class="border border-salmon-200 rounded-lg px-2.5 py-1 text-xs bg-white"></select>
+                        </div>
+                        <div id="atendese-filter-present-wrap" class="flex items-center gap-1.5">
+                            <label for="atendese-present-client-filter" class="text-[11px] font-semibold text-warm-muted">No período:</label>
+                            <select id="atendese-present-client-filter" onchange="renderAtendese()" class="border border-salmon-200 rounded-lg px-2.5 py-1 text-xs bg-white"></select>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <label for="atendese-period-filter" class="text-[11px] font-semibold text-warm-muted">Período:</label>
+                            <select id="atendese-period-filter" onchange="toggleAtendeseCustomPeriod(); renderAtendese()" class="border border-salmon-200 rounded-lg px-2.5 py-1 text-xs bg-white">
+                                <option value="today">Hoje</option>
+                                <option value="yesterday">Ontem</option>
+                                <option value="7d">Últimos 7 dias</option>
+                                <option value="15d">Últimos 15 dias</option>
+                                <option value="30d">Últimos 30 dias</option>
+                                <option value="month" selected>Mês corrente</option>
+                                <option value="all">Todo o período</option>
+                                <option value="custom">Personalizado</option>
+                                <option value="day">Dia do calendário</option>
+                            </select>
+                        </div>
+                        <div id="atendese-custom-period-wrap" class="hidden flex flex-wrap items-center gap-1.5">
+                            <input id="atendese-start-date" type="date" onchange="renderAtendese()" class="border border-salmon-200 rounded-lg px-2 py-1 text-xs">
+                            <span class="text-[11px] text-warm-muted">até</span>
+                            <input id="atendese-end-date" type="date" onchange="renderAtendese()" class="border border-salmon-200 rounded-lg px-2 py-1 text-xs">
+                        </div>
+                    </div>
+                    <div id="atendese-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 border-t border-salmon-50 text-xs"></div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+                    <!-- Calendário compacto do Atende-se -->
+                    <div class="lg:col-span-4 xl:col-span-3 bg-white border border-salmon-100 rounded-2xl p-3 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <h3 id="atendese-calendar-month-label" class="font-bold text-xs capitalize text-warm-text"></h3>
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="shiftAtendeseCalendarMonth(-1)" class="text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-cream border border-salmon-200 hover:bg-salmon-50" title="Mês anterior">←</button>
+                                <button type="button" onclick="shiftAtendeseCalendarMonth(1)" class="text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-cream border border-salmon-200 hover:bg-salmon-50" title="Próximo mês">→</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-7 gap-0.5 text-center text-[9px] font-semibold text-warm-muted uppercase">
+                            <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
+                        </div>
+                        <div id="atendese-calendar-days-grid" class="grid grid-cols-7 gap-0.5 text-center text-[11px]"></div>
+                    </div>
+
+                    <div class="lg:col-span-8 xl:col-span-9 bg-white border border-salmon-100 rounded-2xl overflow-hidden">
+                        <table class="w-full text-xs text-left table-fixed">
+                            <thead class="bg-salmon-50 text-warm-muted text-[10px] uppercase">
+                                <tr>
+                                    <th class="px-2.5 py-2 w-[88px]">Hora/Data</th>
+                                    <th class="px-2.5 py-2">Cliente / Serviço</th>
+                                    <th class="px-2.5 py-2 hidden sm:table-cell w-[96px]">Profissional</th>
+                                    <th class="px-2.5 py-2 w-[90px]">Cobrança / Pgto</th>
+                                    <th class="px-2.5 py-2 w-[86px]">Valor</th>
+                                    <th class="px-2.5 py-2 w-[76px]">Status</th>
+                                    <th class="px-2.5 py-2 text-right w-[82px]">Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="atendese-tbody" class="divide-y divide-salmon-50"></tbody>
                         </table>
                     </div>
                 </div>
@@ -241,7 +365,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
                         <h2 class="text-xl font-bold">Clientes</h2>
-                        <p class="text-xs text-warm-muted">Cadastro, aniversários e exclusão de clientes</p>
+                        <p class="text-xs text-warm-muted">Cadastro, edição, aniversários e exclusão de clientes</p>
                     </div>
                     <button type="button" onclick="openModal('modal-client')" class="bg-salmon-600 hover:bg-salmon-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition">
                         + Nova Cliente
@@ -255,7 +379,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
                         <h2 class="text-xl font-bold">Equipe & Comissões</h2>
-                        <p class="text-xs text-warm-muted">Gerencie profissionais e percentuais de comissão</p>
+                        <p class="text-xs text-warm-muted">Gerencie profissionais, permissões e percentuais de comissão</p>
                     </div>
                     <button type="button" onclick="openModal('modal-prof')" class="bg-salmon-600 hover:bg-salmon-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition">
                         + Nova Profissional
@@ -269,13 +393,27 @@
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
                         <h2 class="text-xl font-bold">Serviços & Taxas</h2>
-                        <p class="text-xs text-warm-muted">Preços padrão dos atendimentos</p>
+                        <p class="text-xs text-warm-muted">Preços padrão dos atendimentos e métodos de cobrança</p>
                     </div>
                     <button type="button" onclick="openModal('modal-service')" class="bg-salmon-600 hover:bg-salmon-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition">
                         + Novo Serviço
                     </button>
                 </div>
                 <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+                <!-- MÉTODOS DE COBRANÇA / TAXAS -->
+                <div class="pt-4 border-t border-salmon-100 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <div>
+                            <h3 class="text-base font-bold">Métodos de Cobrança & Maquininhas</h3>
+                            <p class="text-xs text-warm-muted">Apenas os métodos cadastrados aqui aparecerão na hora de cobrar a cliente</p>
+                        </div>
+                        <button type="button" onclick="openModal('modal-payment-method')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition">
+                            + Novo Método
+                        </button>
+                    </div>
+                    <div id="payment-methods-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                </div>
             </section>
 
             <!-- FINANCEIRO / CAIXA -->
@@ -283,20 +421,43 @@
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
                         <h2 class="text-xl font-bold">Caixa</h2>
-                        <p class="text-xs text-warm-muted">Entradas de atendimentos e saídas manuais</p>
+                        <p class="text-xs text-warm-muted">Entradas, saídas, saldo líquido e pagamento de comissões</p>
                     </div>
-                    <button type="button" onclick="openModal('modal-expense')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition">
-                        + Lançar Despesa
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="exportCaixaCSV(event)" class="text-[11px] font-semibold px-3 py-2 rounded-xl bg-white border border-salmon-200 text-warm-text hover:bg-salmon-50 transition">
+                            Exportar CSV
+                        </button>
+                        <button type="button" onclick="exportCaixaPDF()" class="text-[11px] font-semibold px-3 py-2 rounded-xl bg-slate-700 text-white hover:bg-slate-800 transition">
+                            Exportar PDF
+                        </button>
+                        <button type="button" onclick="openModal('modal-expense')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition">
+                            + Lançar Despesa
+                        </button>
+                    </div>
                 </div>
-                <div class="bg-white border border-salmon-100 rounded-2xl overflow-hidden">
-                    <table class="w-full text-xs text-left table-fixed">
+                <div id="caixa-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+                <div class="bg-white border border-salmon-100 rounded-2xl p-4 space-y-3">
+                    <h3 class="text-sm font-bold">Comissões da Equipe</h3>
+                    <div id="caixa-staff-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+                <div class="bg-white border border-salmon-100 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label for="caixa-prof-filter" class="text-xs font-semibold text-warm-muted">Histórico de:</label>
+                        <select id="caixa-prof-filter" onchange="setCaixaProfFilter(this.value)" class="border border-salmon-200 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                            <option value="all">Todos (Geral)</option>
+                        </select>
+                    </div>
+                    <div id="caixa-filter-summary" class="text-[11px] font-medium text-warm-muted"></div>
+                </div>
+                <div class="bg-white border border-salmon-100 rounded-2xl overflow-x-auto">
+                    <table class="w-full min-w-[600px] text-xs text-left">
                         <thead class="bg-salmon-50 text-warm-muted text-[10px] uppercase">
                             <tr>
-                                <th class="px-3 py-2.5 w-[90px]">Data</th>
+                                <th class="px-3 py-2.5 w-[108px]">Hora/Data</th>
                                 <th class="px-3 py-2.5">Descrição</th>
-                                <th class="px-3 py-2.5 w-[90px]">Tipo</th>
-                                <th class="px-3 py-2.5 text-right w-[100px]">Valor</th>
+                                <th class="px-3 py-2.5 w-[78px]">Tipo</th>
+                                <th class="px-3 py-2.5 text-right w-[96px]">Valor</th>
+                                <th class="px-3 py-2.5 text-right w-[170px]">Ações</th>
                             </tr>
                         </thead>
                         <tbody id="transactions-tbody" class="divide-y divide-salmon-50"></tbody>
@@ -305,37 +466,46 @@
             </section>
         </main>
     </div>
-
-    <!-- MODAL: NOVO AGENDAMENTO -->
+    <!-- MODAL: NOVO / EDITAR AGENDAMENTO -->
     <div id="modal-appointment" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
         <form onsubmit="saveAppointment(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-3.5 shadow-xl max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-salmon-100 pb-2">
-                <h3 class="font-bold text-lg">Novo Agendamento</h3>
+                <h3 id="modal-appointment-title" class="font-bold text-lg">Novo Agendamento</h3>
                 <button type="button" onclick="closeModal('modal-appointment')" class="p-1.5 rounded-lg text-warm-muted hover:bg-salmon-50">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <div class="space-y-1">
+            <input id="appt-edit-id" type="hidden">
+            <div class="space-y-1 relative">
                 <label for="appt-client" class="block text-xs font-semibold text-warm-muted">Cliente</label>
-                <input id="appt-client" list="clients-datalist" required oninput="checkClientRegistration()" placeholder="Digite ou selecione a cliente..." class="w-full border border-salmon-200 rounded-xl px-3.5 py-2 text-sm">
-                <datalist id="clients-datalist"></datalist>
+                <input id="appt-client" autocomplete="off" required oninput="renderClientSuggestions(); checkClientRegistration()" onfocus="renderClientSuggestions()" placeholder="Digite para buscar (ex.: Ca)..." class="w-full border border-salmon-200 rounded-xl px-3.5 py-2 text-sm">
+                <div id="appt-client-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-20 bg-white border border-salmon-200 rounded-xl shadow-lg max-h-40 overflow-y-auto divide-y divide-salmon-50 text-xs"></div>
             </div>
             <div id="appt-new-client-phone-wrap" class="hidden space-y-1 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
                 <label for="appt-client-phone" class="block text-[11px] font-semibold text-amber-800">Cliente nova! Informe o WhatsApp:</label>
                 <input id="appt-client-phone" type="tel" placeholder="(51) 99999-9999" class="w-full border border-amber-300 rounded-lg px-3 py-1.5 text-sm bg-white">
             </div>
-            <div class="space-y-1">
-                <label for="appt-service" class="block text-xs font-semibold text-warm-muted">Serviço</label>
-                <select id="appt-service" onchange="updateAppointmentPreview()" required class="w-full border border-salmon-200 rounded-xl px-3.5 py-2 text-sm bg-white"></select>
+            <div id="appt-debt-warning-wrap" class="hidden space-y-1.5 bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-xs text-rose-800">
+                <p id="appt-debt-warning-text" class="font-semibold"></p>
+                <label class="flex items-center gap-2 text-[11px] font-medium cursor-pointer">
+                    <input id="appt-debt-confirm" type="checkbox" class="rounded border-rose-300 text-rose-600">
+                    Estou ciente da pendência e desejo confirmar o novo agendamento.
+                </label>
             </div>
-            <div class="space-y-1">
-                <label for="appt-prof" class="block text-xs font-semibold text-warm-muted">Profissional</label>
-                <select id="appt-prof" required class="w-full border border-salmon-200 rounded-xl px-3.5 py-2 text-sm bg-white"></select>
+            <div id="appt-birthday-warning-wrap" class="hidden bg-pink-50 border border-pink-200 rounded-xl p-2.5 text-xs text-pink-800 font-semibold">
+                🎂 Aniversário da cliente nesta data! Após agendar, você poderá enviar parabéns pelo WhatsApp.
+            </div>
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <label class="block text-xs font-semibold text-warm-muted">Serviços e Profissionais</label>
+                    <button type="button" onclick="addApptItemRow()" class="text-[11px] font-semibold text-salmon-700 bg-salmon-50 hover:bg-salmon-100 px-2.5 py-1 rounded-lg">+ Adicionar outro</button>
+                </div>
+                <div id="appt-items-container" class="space-y-2"></div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div class="space-y-1">
                     <label for="appt-datetime" class="block text-xs font-semibold text-warm-muted">Data e hora</label>
-                    <input id="appt-datetime" type="datetime-local" required class="w-full border border-salmon-200 rounded-xl px-3 py-2 text-sm">
+                    <input id="appt-datetime" type="datetime-local" oninput="checkClientRegistration()" required class="w-full border border-salmon-200 rounded-xl px-3 py-2 text-sm">
                 </div>
                 <div class="space-y-1">
                     <label for="appt-duration" class="block text-xs font-semibold text-warm-muted">Duração</label>
@@ -365,7 +535,7 @@
             <div id="appt-preview" class="text-xs font-semibold text-salmon-700 bg-salmon-50 rounded-xl px-3 py-2"></div>
             <div class="flex justify-end gap-2 pt-1">
                 <button type="button" onclick="closeModal('modal-appointment')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
-                <button type="submit" class="px-4 py-2 text-sm font-semibold bg-salmon-600 hover:bg-salmon-700 text-white rounded-xl">Agendar & WhatsApp</button>
+                <button id="appt-submit-btn" type="submit" class="px-4 py-2 text-sm font-semibold bg-salmon-600 hover:bg-salmon-700 text-white rounded-xl">Agendar & WhatsApp</button>
             </div>
         </form>
     </div>
@@ -383,7 +553,15 @@
                 <label for="block-prof" class="block text-xs font-semibold text-warm-muted">Profissional</label>
                 <select id="block-prof" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm bg-white"></select>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
+                <input id="block-all-day" type="checkbox" onchange="toggleBlockAllDay()" class="rounded border-slate-300 text-slate-700">
+                Dia inteiro (07:00 às 22:00)
+            </label>
+            <div id="block-all-day-date-wrap" class="hidden space-y-1">
+                <label for="block-all-day-date" class="block text-xs font-semibold text-warm-muted">Data do bloqueio</label>
+                <input id="block-all-day-date" type="date" class="w-full border border-salmon-200 rounded-xl px-3 py-2 text-sm">
+            </div>
+            <div id="block-time-range-wrap" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div class="space-y-1">
                     <label for="block-datetime" class="block text-xs font-semibold text-warm-muted">Início</label>
                     <input id="block-datetime" type="datetime-local" required class="w-full border border-salmon-200 rounded-xl px-3 py-2 text-sm">
@@ -416,18 +594,34 @@
             <input id="charge-appt-id" type="hidden">
             <div id="charge-summary" class="text-xs bg-cream border border-salmon-100 rounded-xl p-3 space-y-1"></div>
             <div class="space-y-1">
-                <label for="charge-method" class="block text-xs font-semibold text-warm-muted">Forma de pagamento</label>
-                <select id="charge-method" onchange="updateChargeTotal()" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2 text-sm bg-white">
-                    <option value="Pix">Pix (0%)</option>
-                    <option value="Dinheiro">Dinheiro (0%)</option>
-                    <option value="Cartão Débito">Cartão Débito (1,99%)</option>
-                    <option value="Cartão Crédito">Cartão Crédito (4,99%)</option>
-                </select>
+                <label for="charge-amount" class="block text-xs font-semibold text-warm-muted">Valor a pagar agora (R$) — parcial ou total</label>
+                <input id="charge-amount" type="number" step="0.01" min="0.01" oninput="updateChargeTotal()" required class="w-full border border-salmon-200 rounded-xl px-3.5 py-2 text-sm">
+                <p id="charge-remaining-hint" class="text-[11px] text-amber-700 font-medium hidden"></p>
+            </div>
+            <div class="space-y-1">
+                <label for="charge-method" class="block text-xs font-semibold text-warm-muted">Forma de pagamento (cadastradas em Serviços & Taxas)</label>
+                <select id="charge-method" onchange="updateChargeTotal()" required class="w-full border border-salmon-200 rounded-xl px-3.5 py-2 text-sm bg-white"></select>
             </div>
             <label class="flex items-center gap-2 text-xs font-medium text-warm-text cursor-pointer">
                 <input id="charge-pass-fee" type="checkbox" onchange="updateChargeTotal()" class="rounded border-salmon-300 text-salmon-600">
                 Repassar taxa da maquininha para a cliente
             </label>
+            <div class="border-t border-salmon-100 pt-3 space-y-2">
+                <label class="flex items-center gap-2 text-xs font-semibold text-indigo-800 cursor-pointer">
+                    <input id="charge-has-assistant" type="checkbox" onchange="toggleChargeAssistant()" class="rounded border-indigo-300 text-indigo-600">
+                    Adicionar auxiliar neste atendimento
+                </label>
+                <div id="charge-assistant-wrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 bg-indigo-50/70 border border-indigo-100 rounded-xl p-2.5">
+                    <div class="space-y-1">
+                        <label for="charge-assistant-prof" class="block text-[11px] font-semibold text-indigo-900">Auxiliar</label>
+                        <select id="charge-assistant-prof" class="w-full border border-indigo-200 rounded-lg px-2.5 py-1.5 text-xs bg-white"></select>
+                    </div>
+                    <div class="space-y-1">
+                        <label for="charge-assistant-amount" class="block text-[11px] font-semibold text-indigo-900">Valor do auxiliar (R$)</label>
+                        <input id="charge-assistant-amount" type="number" step="0.01" min="0" value="0" class="w-full border border-indigo-200 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                    </div>
+                </div>
+            </div>
             <div id="charge-total-preview" class="text-sm font-bold text-emerald-700 bg-emerald-50 rounded-xl px-3 py-2.5 text-center"></div>
             <div class="flex justify-end gap-2">
                 <button type="button" onclick="closeModal('modal-charge')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
@@ -436,7 +630,7 @@
         </form>
     </div>
 
-    <!-- MODAL: CLIENTE -->
+    <!-- MODAL: CLIENTE (CRIAR / EDITAR) -->
     <div id="modal-client" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
         <form onsubmit="saveClient(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
             <h3 id="modal-client-title" class="font-bold text-lg">Nova Cliente</h3>
@@ -444,8 +638,27 @@
             <input id="client-name" required placeholder="Nome completo" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
             <input id="client-phone" required placeholder="WhatsApp (ex.: 51999999999)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
             <div class="space-y-1">
-                <label for="client-birthday" class="block text-xs font-semibold text-warm-muted">Data de nascimento</label>
-                <input id="client-birthday" type="date" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+                <label for="client-birth-day" class="block text-xs font-semibold text-warm-muted">Aniversário (dia e mês)</label>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <select id="client-birth-day" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm bg-white">
+                        <option value="">Dia...</option>
+                    </select>
+                    <select id="client-birth-month" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm bg-white">
+                        <option value="">Mês...</option>
+                        <option value="01">Janeiro</option>
+                        <option value="02">Fevereiro</option>
+                        <option value="03">Março</option>
+                        <option value="04">Abril</option>
+                        <option value="05">Maio</option>
+                        <option value="06">Junho</option>
+                        <option value="07">Julho</option>
+                        <option value="08">Agosto</option>
+                        <option value="09">Setembro</option>
+                        <option value="10">Outubro</option>
+                        <option value="11">Novembro</option>
+                        <option value="12">Dezembro</option>
+                    </select>
+                </div>
             </div>
             <div class="flex justify-end gap-2">
                 <button type="button" onclick="closeModal('modal-client')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
@@ -461,10 +674,11 @@
             <input id="prof-id" type="hidden">
             <input id="prof-name" required placeholder="Nome da profissional" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
             <input id="prof-email" type="email" required placeholder="E-mail Google (ex.: maria@gmail.com)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            <input id="prof-phone" type="tel" placeholder="WhatsApp (opcional)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
             <div class="grid grid-cols-2 gap-2.5">
                 <input id="prof-comm" type="number" min="0" max="100" value="50" required placeholder="Comissão %" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
-                <select id="prof-role" class="w-full border border-salmon-200 rounded-xl px-3 py-2.5 text-sm bg-white">
-                    <option value="staff">Staff (Equipe)</option>
+                <select id="prof-role" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm bg-white">
+                    <option value="staff">Equipe</option>
                     <option value="admin">Admin</option>
                 </select>
             </div>
@@ -475,10 +689,74 @@
         </form>
     </div>
 
+    <!-- MODAL: PAGAR PROFISSIONAL -->
+    <div id="modal-pay-staff" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
+        <form onsubmit="confirmStaffPayout(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-salmon-100 pb-2 shrink-0">
+                <h3 id="pay-staff-title" class="font-bold text-lg">Pagar Profissional</h3>
+                <button type="button" onclick="closeModal('modal-pay-staff')" class="p-1.5 rounded-lg text-warm-muted hover:bg-salmon-50">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <input id="pay-staff-id" type="hidden">
+            <div id="pay-staff-items" class="space-y-2 overflow-y-auto flex-1 pr-1 text-xs"></div>
+            <div id="pay-staff-total-preview" class="text-sm font-bold text-indigo-700 bg-indigo-50 rounded-xl px-3 py-2 text-center shrink-0">Total a pagar: R$ 0,00</div>
+            <div class="flex justify-end gap-2 shrink-0">
+                <button type="button" onclick="closeModal('modal-pay-staff')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
+                <button type="submit" class="px-4 py-2 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl">Confirmar Pagamento</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- MODAL: MÉTODO DE COBRANÇA -->
+    <div id="modal-payment-method" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
+        <form onsubmit="savePaymentMethod(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
+            <div class="flex items-center justify-between border-b border-salmon-100 pb-2">
+                <h3 id="modal-pm-title" class="font-bold text-lg">Novo Método de Cobrança</h3>
+                <button type="button" onclick="closeModal('modal-payment-method')" class="p-1.5 rounded-lg text-warm-muted hover:bg-salmon-50">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <input id="pm-id" type="hidden">
+            <div class="space-y-1">
+                <label for="pm-type" class="block text-xs font-semibold text-warm-muted">Tipo de cobrança</label>
+                <select id="pm-type" onchange="togglePaymentMethodCardFields()" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm bg-white">
+                    <option value="Pix">Pix</option>
+                    <option value="Dinheiro">Dinheiro</option>
+                    <option value="Cartão Débito">Cartão Débito</option>
+                    <option value="Cartão Crédito">Cartão Crédito</option>
+                </select>
+            </div>
+            <div class="space-y-1">
+                <label for="pm-name" class="block text-xs font-semibold text-warm-muted">Nome de exibição (opcional)</label>
+                <input id="pm-name" placeholder="Ex.: Pix Nubank, Crédito Visa Stone" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            </div>
+            <div id="pm-card-fields" class="hidden space-y-3 bg-indigo-50/60 border border-indigo-100 rounded-xl p-3">
+                <div class="space-y-1">
+                    <label for="pm-brand" class="block text-xs font-semibold text-indigo-900">Bandeira do cartão</label>
+                    <input id="pm-brand" placeholder="Ex.: Visa, Mastercard, Elo, Hipercard" class="w-full border border-indigo-200 rounded-xl px-3 py-2 text-sm bg-white">
+                </div>
+                <div class="space-y-1">
+                    <label for="pm-machine" class="block text-xs font-semibold text-indigo-900">Maquininha utilizada</label>
+                    <input id="pm-machine" placeholder="Ex.: Stone, Ton, Mercado Pago, PagBank" class="w-full border border-indigo-200 rounded-xl px-3 py-2 text-sm bg-white">
+                </div>
+            </div>
+            <div class="space-y-1">
+                <label for="pm-fee" class="block text-xs font-semibold text-warm-muted">Taxa (%)</label>
+                <input id="pm-fee" type="number" step="0.01" min="0" max="100" value="0" required class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('modal-payment-method')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
+                <button type="submit" class="px-4 py-2 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl">Salvar Método</button>
+            </div>
+        </form>
+    </div>
+
     <!-- MODAL: SERVIÇO -->
     <div id="modal-service" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
         <form onsubmit="saveService(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
-            <h3 class="font-bold text-lg">Novo Serviço</h3>
+            <h3 id="modal-service-title" class="font-bold text-lg">Novo Serviço</h3>
+            <input id="service-id" type="hidden">
             <input id="service-name" required placeholder="Nome do serviço" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
             <input id="service-price" type="number" step="0.01" min="0" required placeholder="Valor (R$)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
             <div class="flex justify-end gap-2">
@@ -501,20 +779,90 @@
         </form>
     </div>
 
+    <!-- MODAL: CONFIRMAR EXCLUSÃO DE CLIENTE -->
+    <div id="modal-confirm-delete-client" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-6 space-y-4 shadow-xl fade-in">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-base text-warm-text">Excluir Cliente</h3>
+                    <p class="text-xs text-warm-muted">Essa ação não pode ser desfeita.</p>
+                </div>
+            </div>
+            <p id="delete-client-msg" class="text-xs text-warm-text bg-rose-50 border border-rose-100 rounded-xl p-3"></p>
+            <input id="delete-client-id" type="hidden">
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('modal-confirm-delete-client')" class="px-4 py-2 text-xs font-semibold text-warm-muted hover:bg-salmon-50 rounded-xl">Cancelar</button>
+                <button type="button" onclick="confirmDeleteClient()" class="px-4 py-2 text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl">Sim, excluir cliente</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CONFIRMAR EXCLUSÃO DE FUNCIONÁRIA (4 ETAPAS + CHECKBOX) -->
+    <div id="modal-confirm-delete-prof" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl fade-in">
+            <div class="flex items-center justify-between gap-2 border-b border-rose-100 pb-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base text-rose-700">Excluir Profissional</h3>
+                        <p id="delete-prof-step-badge" class="text-[11px] font-semibold text-warm-muted">Confirmação 1 de 4</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('modal-confirm-delete-prof')" class="p-1.5 rounded-lg text-warm-muted hover:bg-salmon-50">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <input id="delete-prof-id" type="hidden">
+            <div id="delete-prof-step-text" class="text-xs text-warm-text bg-rose-50 border border-rose-200 rounded-xl p-3 space-y-1.5 leading-relaxed"></div>
+            <label id="delete-prof-ack-wrap" class="flex items-start gap-2 text-xs font-medium text-rose-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5 cursor-pointer">
+                <input id="delete-prof-ack" type="checkbox" onchange="updateDeleteProfBtn()" class="mt-0.5 rounded border-rose-300 text-rose-600">
+                <span>Entendo que ao deletar esta funcionária <strong>não há como desfazer</strong> e dados vinculados (acesso ao sistema, referência de comissões e histórico) podem ser afetados ou perdidos.</span>
+            </label>
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="closeModal('modal-confirm-delete-prof')" class="px-4 py-2 text-xs font-semibold text-warm-muted hover:bg-salmon-50 rounded-xl">Cancelar</button>
+                <button id="delete-prof-next-btn" type="button" onclick="advanceDeleteProfStep()" disabled class="px-4 py-2 text-xs font-semibold bg-rose-600 hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl transition">Continuar (1/4)</button>
+            </div>
+        </div>
+    </div>
+
     <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4"></div>
 
     <!-- LÓGICA PRINCIPAL -->
     <script>
-        const STORAGE_KEY = 'bella_gestao_salao_v3';
+        const STORAGE_KEY = 'bella_gestao_salao_v4';
         const HIDDEN_MAINTENANCE_EMAIL = 'loukco.2@gmail.com';
         const ADMIN_EMAILS = ['salaodaluguaiba@gmail.com', 'loukco.2@gmail.com'];
         const CARD_FEES = { 'Pix': 0, 'Dinheiro': 0, 'Cartão Débito': 0.0199, 'Cartão Crédito': 0.0499 };
+        const PROF_COLORS = [
+            { card: 'bg-rose-50/70 border-rose-200', badge: 'bg-rose-100 text-rose-800 border-rose-200' },
+            { card: 'bg-sky-50/70 border-sky-200', badge: 'bg-sky-100 text-sky-800 border-sky-200' },
+            { card: 'bg-violet-50/70 border-violet-200', badge: 'bg-violet-100 text-violet-800 border-violet-200' },
+            { card: 'bg-emerald-50/70 border-emerald-200', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+            { card: 'bg-amber-50/70 border-amber-200', badge: 'bg-amber-100 text-amber-800 border-amber-200' },
+            { card: 'bg-fuchsia-50/70 border-fuchsia-200', badge: 'bg-fuchsia-100 text-fuchsia-800 border-fuchsia-200' }
+        ];
+
+        function getProfColor(profId) {
+            const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
+            const idx = visibleProfs.findIndex((p) => p.id === profId);
+            return PROF_COLORS[(idx >= 0 ? idx : 0) % PROF_COLORS.length];
+        }
 
         let currentSession = { email: '', role: 'staff' };
         window.currentSession = currentSession;
         let agendaFilterMode = 'date';
         let agendaViewMode = 'day';
-
+        let agendaProfFilter = 'all';
+        let atendeseMode = 'prof';
+        let caixaProfFilter = 'all';
+        let atendeseSelectedDate = getTodayISO();
+        let lastAtendeseRecords = [];
+        let lastCaixaRecords = [];
         const BR_HOLIDAYS = {
             '01-01': 'Confraternização Universal (Nacional)',
             '02-02': 'Nossa Sra. dos Navegantes (Guaíba/RS)',
@@ -575,6 +923,18 @@
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
 
+        function getNowTimeHHMM() {
+            const d = new Date();
+            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function fmtTimeFromTS(ts) {
+            if (!ts) return '';
+            const d = new Date(Number(ts));
+            if (isNaN(d.getTime())) return '';
+            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
         function fmtBRL(v) {
             return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         }
@@ -596,15 +956,6 @@
             return `${r}min`;
         }
 
-        function toggleCustomDuration() {
-            const sel = document.getElementById('appt-duration')?.value;
-            const wrap = document.getElementById('appt-duration-custom-wrap');
-            const input = document.getElementById('appt-duration-custom');
-            const show = sel === 'custom';
-            wrap?.classList.toggle('hidden', !show);
-            if (input) input.required = show;
-        }
-
         function createSeedState() {
             const today = getTodayISO();
             return {
@@ -613,17 +964,21 @@
                     { id: 'c2', name: 'Mariana Costa', phone: '51998765432', birthday: '1995-12-23' }
                 ],
                 professionals: [
-                    { id: 'p1', name: 'Luciene', email: 'salaodaluguaiba@gmail.com', commission: 100, role: 'admin' }
+                    { id: 'p1', name: 'Luciene', email: 'salaodaluguaiba@gmail.com', phone: '', commission: 100, role: 'admin' }
                 ],
                 services: [
                     { id: 's1', name: 'Corte Feminino', price: 70 },
                     { id: 's2', name: 'Escova', price: 50 },
                     { id: 's3', name: 'Manicure & Pedicure', price: 65 }
                 ],
+                paymentMethods: [
+                    { id: 'pm1', type: 'Pix', name: 'Pix', brand: '', machine: '', fee: 0 },
+                    { id: 'pm2', type: 'Dinheiro', name: 'Dinheiro', brand: '', machine: '', fee: 0 }
+                ],
                 appointments: [
                     {
                         id: 'a1', clientName: 'Ana Paula Silva', clientPhone: '51991234567',
-                        serviceName: 'Escova', price: 50, profId: 'p1', profName: 'Luciene',
+                        serviceName: 'Escova', price: 50, paidAmount: 0, profId: 'p1', profName: 'Luciene',
                         commission: 100, datetime: `${today}T14:00`, duration: 60, paymentMethod: 'Pix',
                         notes: 'Cabelo médio', status: 'Agendado', isBlocked: false
                     }
@@ -652,27 +1007,81 @@
             }
         }
 
-        function showToast(msg, type = 'success') {
-            const c = document.getElementById('toast-container');
-            if (!c) return;
-            const el = document.createElement('div');
-            el.className = `pointer-events-auto text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg border fade-in ${
-                type === 'error' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-white text-warm-text border-salmon-200'
-            }`;
-            el.textContent = msg;
-            c.appendChild(el);
-            setTimeout(() => el.remove(), 3500);
+        function isClientBirthdayOn(clientName, isoDate) {
+            if (!clientName || !isoDate) return false;
+            const c = (state.clients || []).find((x) => (x.name || '').trim().toLowerCase() === clientName.trim().toLowerCase());
+            if (!c?.birthday) return false;
+            const b = c.birthday.trim();
+            const target = isoDate.slice(5, 10);
+            if (b.length >= 10) return b.slice(5, 10) === target;
+            if (b.length === 5 && b.includes('-')) return b === target;
+            return false;
         }
 
-        function switchTab(tab) {
-            document.querySelectorAll('.tab-section').forEach((s) => s.classList.add('hidden'));
-            document.getElementById(`tab-${tab}`)?.classList.remove('hidden');
-            document.querySelectorAll('.nav-btn').forEach((b) => {
-                const active = b.dataset.tab === tab;
-                b.classList.toggle('tab-active', active);
+        function parseClientBirthday(bday) {
+            if (!bday) return { day: '', month: '' };
+            const s = String(bday).trim();
+            if (s.length >= 10 && s[4] === '-' && s[7] === '-') {
+                return { month: s.slice(5, 7), day: s.slice(8, 10) };
+            }
+            if (s.length === 5 && s[2] === '-') {
+                return { month: s.slice(0, 2), day: s.slice(3, 5) };
+            }
+            return { day: '', month: '' };
+        }
+
+        function populateBirthdayDaySelect() {
+            const sel = document.getElementById('client-birth-day');
+            if (!sel || sel.options.length > 1) return;
+            for (let d = 1; d <= 31; d++) {
+                const dd = String(d).padStart(2, '0');
+                const opt = document.createElement('option');
+                opt.value = dd;
+                opt.textContent = dd;
+                sel.appendChild(opt);
+            }
+        }
+
+        function toggleCustomDuration() {
+            const sel = document.getElementById('appt-duration')?.value;
+            const wrap = document.getElementById('appt-duration-custom-wrap');
+            const input = document.getElementById('appt-duration-custom');
+            const show = sel === 'custom';
+            wrap?.classList.toggle('hidden', !show);
+            if (input) input.required = show;
+        }
+
+        function toggleBlockAllDay() {
+            const allDay = Boolean(document.getElementById('block-all-day')?.checked);
+            document.getElementById('block-all-day-date-wrap')?.classList.toggle('hidden', !allDay);
+            document.getElementById('block-time-range-wrap')?.classList.toggle('hidden', allDay);
+            const dateEl = document.getElementById('block-all-day-date');
+            const startEl = document.getElementById('block-datetime');
+            const endEl = document.getElementById('block-end-datetime');
+            if (dateEl) {
+                dateEl.required = allDay;
+                if (allDay && !dateEl.value) dateEl.value = (startEl?.value || getTodayISO()).slice(0, 10);
+            }
+            if (startEl) startEl.required = !allDay;
+            if (endEl) endEl.required = !allDay;
+        }
+
+        function setAtendeseMode(mode) {
+            atendeseMode = mode;
+            document.querySelectorAll('.atendese-mode-btn').forEach((b) => {
+                const active = b.dataset.mode === mode;
+                b.classList.toggle('bg-salmon-600', active);
+                b.classList.toggle('text-white', active);
                 b.classList.toggle('text-warm-muted', !active);
             });
-            if (window.lucide) lucide.createIcons();
+            document.getElementById('atendese-filter-prof-wrap')?.classList.toggle('hidden', mode !== 'prof');
+            document.getElementById('atendese-filter-client-wrap')?.classList.toggle('hidden', mode !== 'client');
+            renderAtendese();
+        }
+
+        function toggleAtendeseCustomPeriod() {
+            const isCustom = document.getElementById('atendese-period-filter')?.value === 'custom';
+            document.getElementById('atendese-custom-period-wrap')?.classList.toggle('hidden', !isCustom);
         }
 
         function setAgendaDate(mode) {
@@ -683,6 +1092,16 @@
             } else {
                 agendaFilterMode = 'all';
             }
+            renderAll();
+        }
+
+        function setAgendaProfFilter(profId) {
+            agendaProfFilter = profId || 'all';
+            renderAll();
+        }
+
+        function setCaixaProfFilter(profId) {
+            caixaProfFilter = profId || 'all';
             renderAll();
         }
 
@@ -728,6 +1147,12 @@
             if (el) el.value = iso;
             agendaFilterMode = 'date';
             renderAll();
+        }
+
+        function openModalAtTime(isoDate, hourStr) {
+            const dtEl = document.getElementById('appt-datetime');
+            if (dtEl) dtEl.value = `${isoDate}T${hourStr}`;
+            openModal('modal-appointment');
         }
 
         function renderCalendar(selectedDate) {
@@ -781,22 +1206,118 @@
             }
         }
 
+        function getClientPendingDebt(clientName) {
+            const target = (clientName || '').trim().toLowerCase();
+            if (!target) return 0;
+            return (state.appointments || [])
+                .filter((a) => !a.isBlocked && (a.status === 'Ficha' || a.status === 'Fixa') && (a.clientName || '').trim().toLowerCase() === target)
+                .reduce((sum, a) => sum + Math.max(0, Number(a.price || 0) - Number(a.paidAmount || 0)), 0);
+        }
+
         function checkClientRegistration() {
-            const name = (document.getElementById('appt-client')?.value || '').trim().toLowerCase();
+            const nameRaw = (document.getElementById('appt-client')?.value || '').trim();
+            const name = nameRaw.toLowerCase();
             const wrap = document.getElementById('appt-new-client-phone-wrap');
             const phoneInput = document.getElementById('appt-client-phone');
-            if (!wrap || !phoneInput) return;
-            const exists = (state.clients || []).some((c) => (c.name || '').trim().toLowerCase() === name);
-            const show = Boolean(name) && !exists;
-            wrap.classList.toggle('hidden', !show);
-            phoneInput.required = show;
+            if (wrap && phoneInput) {
+                const exists = (state.clients || []).some((c) => (c.name || '').trim().toLowerCase() === name);
+                const show = Boolean(name) && !exists;
+                wrap.classList.toggle('hidden', !show);
+                phoneInput.required = show;
+            }
+
+            const editId = document.getElementById('appt-edit-id')?.value || '';
+            const debtWrap = document.getElementById('appt-debt-warning-wrap');
+            const debtText = document.getElementById('appt-debt-warning-text');
+            const debtConfirm = document.getElementById('appt-debt-confirm');
+            const debt = !editId ? getClientPendingDebt(nameRaw) : 0;
+            if (debtWrap && debtText && debtConfirm) {
+                const hasDebt = debt > 0;
+                debtWrap.classList.toggle('hidden', !hasDebt);
+                debtConfirm.required = hasDebt;
+                if (!hasDebt) debtConfirm.checked = false;
+                if (hasDebt) {
+                    debtText.textContent = `Atenção: ${nameRaw} possui ${fmtBRL(debt)} em aberto (Ficha). Confirme para agendar mesmo assim.`;
+                }
+            }
+
+            const bdayWrap = document.getElementById('appt-birthday-warning-wrap');
+            const dtVal = (document.getElementById('appt-datetime')?.value || getTodayISO()).slice(0, 10);
+            if (bdayWrap) {
+                bdayWrap.classList.toggle('hidden', !isClientBirthdayOn(nameRaw, dtVal));
+            }
+        }
+
+        function sendBirthdayWhatsApp(name, phone) {
+            openWhatsApp(phone, `Olá, ${name}! Feliz aniversário! 🎉🎂 A equipe do Salão da Lu deseja um dia maravilhoso, cheio de saúde, alegria e sucesso! 💖`);
+        }
+
+        function renderClientSuggestions() {
+            const input = document.getElementById('appt-client');
+            const box = document.getElementById('appt-client-suggestions');
+            if (!input || !box) return;
+            const q = input.value.trim().toLowerCase();
+            const list = (state.clients || []).filter((c) => !q || (c.name || '').toLowerCase().includes(q)).slice(0, 8);
+            if (!list.length) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+            box.innerHTML = list.map((c) => `
+                <button type="button" onmousedown="selectClientSuggestion('${c.name.replace(/'/g, "\\'")}')" class="w-full text-left px-3 py-2 hover:bg-salmon-50 flex items-center justify-between gap-2">
+                    <span class="font-semibold text-warm-text truncate">${c.name}</span>
+                    <span class="text-[10px] text-warm-muted shrink-0">${c.phone || ''}</span>
+                </button>
+            `).join('');
+            box.classList.remove('hidden');
+        }
+
+        function selectClientSuggestion(name) {
+            const input = document.getElementById('appt-client');
+            const box = document.getElementById('appt-client-suggestions');
+            if (input) input.value = name;
+            box?.classList.add('hidden');
+            checkClientRegistration();
+        }
+
+        function addApptItemRow(serviceId = '', profId = '') {
+            const container = document.getElementById('appt-items-container');
+            if (!container) return;
+            const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
+            const row = document.createElement('div');
+            row.className = 'appt-item-row grid grid-cols-12 gap-1.5 items-center bg-cream/60 border border-salmon-100 rounded-xl p-2';
+            row.innerHTML = `
+                <select onchange="updateAppointmentPreview()" required class="appt-item-service col-span-6 border border-salmon-200 rounded-lg px-2 py-1.5 text-xs bg-white">
+                    ${(state.services || []).map((s) => `<option value="${s.id}" ${s.id === serviceId ? 'selected' : ''}>${s.name} (${fmtBRL(s.price)})</option>`).join('')}
+                </select>
+                <select required class="appt-item-prof col-span-5 border border-salmon-200 rounded-lg px-2 py-1.5 text-xs bg-white">
+                    ${visibleProfs.length ? visibleProfs.map((p) => `<option value="${p.id}" ${p.id === profId ? 'selected' : ''}>${p.name}</option>`).join('') : '<option value="">Sem prof.</option>'}
+                </select>
+                <button type="button" onclick="removeApptItemRow(this)" class="col-span-1 text-rose-500 hover:bg-rose-50 rounded-lg py-1 text-xs font-bold" title="Remover">×</button>
+            `;
+            container.appendChild(row);
+            updateAppointmentPreview();
+        }
+
+        function removeApptItemRow(btn) {
+            const container = document.getElementById('appt-items-container');
+            if (!container || container.querySelectorAll('.appt-item-row').length <= 1) return;
+            btn.closest('.appt-item-row')?.remove();
+            updateAppointmentPreview();
         }
 
         function updateAppointmentPreview() {
-            const sId = document.getElementById('appt-service')?.value;
-            const srv = (state.services || []).find((s) => s.id === sId);
             const el = document.getElementById('appt-preview');
-            if (el) el.textContent = srv ? `Serviço: ${srv.name} • Valor: ${fmtBRL(srv.price)}` : '';
+            if (!el) return;
+            const rows = [...document.querySelectorAll('#appt-items-container .appt-item-row')];
+            const selected = rows.map((r) => {
+                const sId = r.querySelector('.appt-item-service')?.value;
+                return (state.services || []).find((s) => s.id === sId);
+            }).filter(Boolean);
+            const total = selected.reduce((sum, s) => sum + Number(s.price || 0), 0);
+            el.textContent = selected.length
+                ? `${selected.length} serviço(s): ${selected.map((s) => s.name).join(', ')} • Total: ${fmtBRL(total)}`
+                : 'Selecione pelo menos um serviço.';
         }
 
         function openWhatsApp(phone, message) {
@@ -806,52 +1327,15 @@
             window.open(`https://wa.me/${brPhone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
         }
 
-        function openModal(id) {
-            if (id === 'modal-appointment') {
-                const dlEl = document.getElementById('clients-datalist');
-                if (dlEl) dlEl.innerHTML = (state.clients || []).map((c) => `<option value="${c.name}"></option>`).join('');
-                document.getElementById('appt-service').innerHTML = (state.services || []).map((s) => `<option value="${s.id}">${s.name} (${fmtBRL(s.price)})</option>`).join('');
-                const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
-                document.getElementById('appt-prof').innerHTML = visibleProfs.length
-                    ? visibleProfs.map((p) => `<option value="${p.id}">${p.name}</option>`).join('')
-                    : '<option value="">Sem profissional cadastrada</option>';
-                const dtEl = document.getElementById('appt-datetime');
-                if (dtEl && !dtEl.value) dtEl.value = `${getTodayISO()}T09:00`;
-                toggleCustomDuration();
-                checkClientRegistration();
-                updateAppointmentPreview();
-            } else if (id === 'modal-block') {
-                const bpEl = document.getElementById('block-prof');
-                const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
-                bpEl.innerHTML = visibleProfs.length
-                    ? visibleProfs.map((p) => `<option value="${p.id}">${p.name}</option>`).join('')
-                    : '<option value="">Sem profissional cadastrada</option>';
-                const bdtEl = document.getElementById('block-datetime');
-                const bendEl = document.getElementById('block-end-datetime');
-                if (bdtEl && !bdtEl.value) bdtEl.value = `${getTodayISO()}T12:00`;
-                if (bendEl && !bendEl.value) bendEl.value = `${getTodayISO()}T13:00`;
-            } else if (id === 'modal-prof' && !document.getElementById('prof-id')?.value) {
-                document.getElementById('modal-prof-title').textContent = 'Nova Profissional';
-            } else if (id === 'modal-client' && !document.getElementById('client-id')?.value) {
-                document.getElementById('modal-client-title').textContent = 'Nova Cliente';
-            }
-            const el = document.getElementById(id);
-            el?.classList.remove('hidden');
-            el?.classList.add('flex');
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function closeModal(id) {
-            const el = document.getElementById(id);
-            el?.classList.add('hidden');
-            el?.classList.remove('flex');
-            if (id === 'modal-prof') document.getElementById('prof-id').value = '';
-            if (id === 'modal-client') document.getElementById('client-id').value = '';
-        }
-
         function saveAppointment(e) {
             e.preventDefault();
+            const editId = document.getElementById('appt-edit-id')?.value || '';
             const clientName = document.getElementById('appt-client').value.trim();
+            const debt = getClientPendingDebt(clientName);
+            if (!editId && debt > 0 && !document.getElementById('appt-debt-confirm')?.checked) {
+                showToast(`Confirme a ciência da pendência de ${fmtBRL(debt)} antes de agendar.`, 'error');
+                return;
+            }
             let client = (state.clients || []).find((c) => c.name.toLowerCase() === clientName.toLowerCase());
             let clientPhone = client?.phone || '';
             if (!client) {
@@ -859,8 +1343,11 @@
                 client = { id: uid(), name: clientName, phone: clientPhone, birthday: '' };
                 state.clients.push(client);
             }
-            const srv = (state.services || []).find((s) => s.id === document.getElementById('appt-service').value);
-            const prof = (state.professionals || []).find((p) => p.id === document.getElementById('appt-prof').value);
+            const itemRows = [...document.querySelectorAll('#appt-items-container .appt-item-row')];
+            if (!itemRows.length) {
+                showToast('Adicione pelo menos um serviço.', 'error');
+                return;
+            }
             const datetime = document.getElementById('appt-datetime').value;
             const durSel = document.getElementById('appt-duration').value;
             const duration = durSel === 'custom'
@@ -869,48 +1356,152 @@
             const paymentMethod = document.getElementById('appt-payment').value;
             const notes = document.getElementById('appt-notes').value.trim();
 
-            state.appointments.push({
-                id: uid(),
-                clientName,
-                clientPhone,
-                serviceName: srv ? srv.name : 'Serviço',
-                price: srv ? Number(srv.price) : 0,
-                profId: prof ? prof.id : '',
-                profName: prof ? prof.name : 'Profissional',
-                commission: prof ? Number(prof.commission) : 0,
-                datetime,
-                duration,
-                paymentMethod,
-                notes,
-                status: 'Agendado',
-                isBlocked: false
+            if (editId) {
+                const existing = (state.appointments || []).find((a) => a.id === editId);
+                if (existing) {
+                    itemRows.forEach((row, idx) => {
+                        const srv = (state.services || []).find((s) => s.id === row.querySelector('.appt-item-service')?.value);
+                        const prof = (state.professionals || []).find((p) => p.id === row.querySelector('.appt-item-prof')?.value);
+                        if (idx === 0) {
+                            existing.clientName = clientName;
+                            existing.clientPhone = clientPhone || existing.clientPhone;
+                            existing.serviceName = srv ? srv.name : existing.serviceName;
+                            existing.price = srv ? Number(srv.price) : existing.price;
+                            existing.profId = prof ? prof.id : existing.profId;
+                            existing.profName = prof ? prof.name : existing.profName;
+                            existing.commission = prof ? Number(prof.commission) : existing.commission;
+                            existing.datetime = datetime;
+                            existing.duration = duration;
+                            existing.paymentMethod = paymentMethod;
+                            existing.notes = notes;
+                        } else {
+                            state.appointments.push({
+                                id: uid(),
+                                clientName,
+                                clientPhone: clientPhone || existing.clientPhone,
+                                serviceName: srv ? srv.name : 'Serviço',
+                                price: srv ? Number(srv.price) : 0,
+                                paidAmount: 0,
+                                profId: prof ? prof.id : '',
+                                profName: prof ? prof.name : 'Profissional',
+                                commission: prof ? Number(prof.commission) : 0,
+                                datetime,
+                                duration,
+                                paymentMethod,
+                                notes,
+                                status: 'Agendado',
+                                isBlocked: false
+                            });
+                        }
+                    });
+                }
+                document.getElementById('appt-edit-id').value = '';
+                e.target.reset();
+                closeModal('modal-appointment');
+                saveState();
+                showToast('Agendamento atualizado!');
+                return;
+            }
+
+            const createdNames = [];
+            itemRows.forEach((row) => {
+                const srv = (state.services || []).find((s) => s.id === row.querySelector('.appt-item-service')?.value);
+                const prof = (state.professionals || []).find((p) => p.id === row.querySelector('.appt-item-prof')?.value);
+                if (srv) createdNames.push(srv.name);
+                state.appointments.push({
+                    id: uid(),
+                    clientName,
+                    clientPhone,
+                    serviceName: srv ? srv.name : 'Serviço',
+                    price: srv ? Number(srv.price) : 0,
+                    paidAmount: 0,
+                    profId: prof ? prof.id : '',
+                    profName: prof ? prof.name : 'Profissional',
+                    commission: prof ? Number(prof.commission) : 0,
+                    datetime,
+                    duration,
+                    paymentMethod,
+                    notes,
+                    status: 'Agendado',
+                    isBlocked: false
+                });
             });
             e.target.reset();
             closeModal('modal-appointment');
+            if (datetime && datetime.includes('T')) {
+                const dateEl = document.getElementById('agenda-date-filter');
+                if (dateEl) dateEl.value = datetime.slice(0, 10);
+                agendaFilterMode = 'date';
+            }
+            agendaProfFilter = 'all';
             saveState();
             showToast('Agendamento salvo!');
             if (clientPhone) {
-                openWhatsApp(clientPhone, `Olá, ${clientName}! Seu agendamento no Salão da Lu foi confirmado para ${fmtDateTimeShort(datetime)} (${srv?.name || 'Serviço'} • ${fmtDuration(duration)}).`);
+                openWhatsApp(clientPhone, `Olá, ${clientName}! Seu agendamento no Salão da Lu foi confirmado para ${fmtDateTimeShort(datetime)} (${createdNames.join(', ') || 'Serviço'} • ${fmtDuration(duration)}).`);
             }
+        }
+
+        function editAppointment(id) {
+            const a = (state.appointments || []).find((x) => x.id === id);
+            if (!a) return;
+            document.getElementById('appt-edit-id').value = a.id;
+            document.getElementById('modal-appointment-title').textContent = 'Editar Agendamento';
+            document.getElementById('appt-submit-btn').textContent = 'Salvar Alterações';
+            document.getElementById('appt-client').value = a.clientName || '';
+            document.getElementById('appt-datetime').value = a.datetime || `${getTodayISO()}T09:00`;
+            document.getElementById('appt-payment').value = a.paymentMethod || 'Pix';
+            document.getElementById('appt-notes').value = a.notes || '';
+            const dur = Number(a.duration || 60);
+            const durSel = document.getElementById('appt-duration');
+            if ([30, 60, 90, 120].includes(dur)) {
+                durSel.value = String(dur);
+                document.getElementById('appt-duration-custom').value = '';
+            } else {
+                durSel.value = 'custom';
+                document.getElementById('appt-duration-custom').value = String(dur);
+            }
+            const container = document.getElementById('appt-items-container');
+            if (container) {
+                container.innerHTML = '';
+                const srv = (state.services || []).find((s) => s.name === a.serviceName);
+                addApptItemRow(srv?.id || '', a.profId || '');
+            }
+            toggleCustomDuration();
+            checkClientRegistration();
+            updateAppointmentPreview();
+            const el = document.getElementById('modal-appointment');
+            el?.classList.remove('hidden');
+            el?.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
         }
 
         function saveBlockedSlot(e) {
             e.preventDefault();
             const profId = document.getElementById('block-prof').value;
             const prof = (state.professionals || []).find((p) => p.id === profId);
-            const datetime = document.getElementById('block-datetime').value;
-            const endDatetime = document.getElementById('block-end-datetime').value;
-            if (endDatetime && datetime && endDatetime <= datetime) {
-                showToast('O término precisa ser após o início.', 'error');
-                return;
+            const allDay = Boolean(document.getElementById('block-all-day')?.checked);
+            let datetime = '';
+            let endDatetime = '';
+            if (allDay) {
+                const d = document.getElementById('block-all-day-date').value || getTodayISO();
+                datetime = `${d}T07:00`;
+                endDatetime = `${d}T22:00`;
+            } else {
+                datetime = document.getElementById('block-datetime').value;
+                endDatetime = document.getElementById('block-end-datetime').value;
+                if (endDatetime && datetime && endDatetime <= datetime) {
+                    showToast('O término precisa ser após o início.', 'error');
+                    return;
+                }
             }
-            const reason = (document.getElementById('block-reason')?.value || '').trim() || 'Horário bloqueado';
+            const reason = (document.getElementById('block-reason')?.value || '').trim() || (allDay ? 'Bloqueado (Dia inteiro)' : 'Horário bloqueado');
             state.appointments.push({
-                id: uid(), clientName: 'Horário bloqueado', clientPhone: '', serviceName: reason,
-                price: 0, profId, profName: prof ? prof.name : 'Profissional', commission: 0,
-                datetime, endDatetime, paymentMethod: '-', notes: '', status: 'Bloqueado', isBlocked: true
+                id: uid(), clientName: allDay ? 'Dia inteiro bloqueado' : 'Horário bloqueado', clientPhone: '', serviceName: reason,
+                price: 0, paidAmount: 0, profId, profName: prof ? prof.name : 'Profissional', commission: 0,
+                datetime, endDatetime, paymentMethod: '-', notes: '', status: 'Bloqueado', isBlocked: true, allDay
             });
             e.target.reset();
+            toggleBlockAllDay();
             closeModal('modal-block');
             saveState();
             showToast('Horário bloqueado.');
@@ -920,6 +1511,16 @@
             state.appointments = (state.appointments || []).filter((a) => a.id !== id);
             saveState();
             showToast('Horário desbloqueado.');
+        }
+
+        function markAsFicha(id) {
+            const appt = (state.appointments || []).find((a) => a.id === id);
+            if (!appt) return;
+            appt.status = 'Ficha';
+            if (!appt.billedDate) appt.billedDate = getTodayISO();
+            if (!appt.billedTime) appt.billedTime = getNowTimeHHMM();
+            saveState();
+            showToast(`Atendimento de ${appt.clientName} enviado para Ficha (Atende-se).`);
         }
 
         function cancelAppointment(id) {
@@ -932,16 +1533,120 @@
                 openWhatsApp(appt.clientPhone, `Olá, ${appt.clientName}. Seu horário no Salão da Lu (${fmtDateTimeShort(appt.datetime)}) foi cancelado.`);
             }
         }
+        function toggleChargeAssistant() {
+            const checked = Boolean(document.getElementById('charge-has-assistant')?.checked);
+            document.getElementById('charge-assistant-wrap')?.classList.toggle('hidden', !checked);
+            const sel = document.getElementById('charge-assistant-prof');
+            const amt = document.getElementById('charge-assistant-amount');
+            if (sel) sel.required = checked;
+            if (amt) amt.required = checked;
+        }
+
+        function formatPaymentMethodLabel(pm) {
+            if (!pm) return '—';
+            const feeTxt = Number(pm.fee || 0) > 0 ? `${Number(pm.fee).toFixed(2).replace('.', ',')}%` : '0%';
+            const base = pm.name || pm.type || 'Método';
+            const extra = [pm.brand, pm.machine].filter(Boolean).join(' • ');
+            return `${base}${extra ? ` (${extra})` : ''} — ${feeTxt}`;
+        }
+
+        function getSelectedChargePaymentMethod() {
+            const selId = document.getElementById('charge-method')?.value;
+            const list = state.paymentMethods || [];
+            return list.find((m) => m.id === selId) || list[0] || null;
+        }
+
+        function togglePaymentMethodCardFields() {
+            const type = document.getElementById('pm-type')?.value || '';
+            const isCard = type.toLowerCase().includes('cartão');
+            document.getElementById('pm-card-fields')?.classList.toggle('hidden', !isCard);
+        }
+
+        function savePaymentMethod(e) {
+            e.preventDefault();
+            const id = document.getElementById('pm-id')?.value || '';
+            const type = document.getElementById('pm-type').value;
+            const isCard = type.toLowerCase().includes('cartão');
+            const nameInput = (document.getElementById('pm-name').value || '').trim();
+            const brand = isCard ? (document.getElementById('pm-brand').value || '').trim() : '';
+            const machine = isCard ? (document.getElementById('pm-machine').value || '').trim() : '';
+            const fee = Math.max(0, Number(document.getElementById('pm-fee').value) || 0);
+            const name = nameInput || (isCard ? [type, brand, machine].filter(Boolean).join(' ') : type);
+
+            if (!Array.isArray(state.paymentMethods)) state.paymentMethods = [];
+            if (id) {
+                const pm = state.paymentMethods.find((x) => x.id === id);
+                if (pm) { pm.type = type; pm.name = name; pm.brand = brand; pm.machine = machine; pm.fee = fee; }
+            } else {
+                state.paymentMethods.push({ id: uid(), type, name, brand, machine, fee });
+            }
+            document.getElementById('pm-id').value = '';
+            e.target.reset();
+            togglePaymentMethodCardFields();
+            closeModal('modal-payment-method');
+            saveState();
+            showToast(id ? 'Método de cobrança atualizado!' : 'Método de cobrança cadastrado!');
+        }
+
+        function editPaymentMethod(id) {
+            const pm = (state.paymentMethods || []).find((x) => x.id === id);
+            if (!pm) return;
+            document.getElementById('pm-id').value = pm.id;
+            document.getElementById('pm-type').value = pm.type || 'Pix';
+            document.getElementById('pm-name').value = pm.name || '';
+            document.getElementById('pm-brand').value = pm.brand || '';
+            document.getElementById('pm-machine').value = pm.machine || '';
+            document.getElementById('pm-fee').value = Number(pm.fee || 0);
+            document.getElementById('modal-pm-title').textContent = 'Editar Método de Cobrança';
+            togglePaymentMethodCardFields();
+            openModal('modal-payment-method');
+        }
+
+        function deletePaymentMethod(id) {
+            state.paymentMethods = (state.paymentMethods || []).filter((x) => x.id !== id);
+            saveState();
+            showToast('Método de cobrança excluído.');
+        }
 
         function openChargeModal(id) {
             const appt = (state.appointments || []).find((a) => a.id === id);
             if (!appt) return;
+            const paid = Number(appt.paidAmount || 0);
+            const remaining = Math.max(0, Number(appt.price || 0) - paid);
             document.getElementById('charge-appt-id').value = appt.id;
-            document.getElementById('charge-method').value = appt.paymentMethod || 'Pix';
+            const pmSel = document.getElementById('charge-method');
+            const methods = state.paymentMethods || [];
+            if (pmSel) {
+                pmSel.innerHTML = methods.length
+                    ? methods.map((m) => `<option value="${m.id}">${formatPaymentMethodLabel(m)}</option>`).join('')
+                    : `<option value="">Nenhum método cadastrado (vá em Serviços & Taxas)</option>`;
+                const match = methods.find((m) => m.name === appt.paymentMethod || m.type === appt.paymentMethod);
+                if (match) pmSel.value = match.id;
+            }
             document.getElementById('charge-pass-fee').checked = false;
+            const chargeAmtEl = document.getElementById('charge-amount');
+            if (chargeAmtEl) {
+                chargeAmtEl.value = remaining.toFixed(2);
+                chargeAmtEl.max = remaining.toFixed(2);
+            }
+            const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
+            const assistSel = document.getElementById('charge-assistant-prof');
+            if (assistSel) {
+                assistSel.innerHTML = visibleProfs.length
+                    ? `<option value="">Selecione...</option>` + visibleProfs.map((p) => `<option value="${p.id}">${p.name}</option>`).join('')
+                    : `<option value="">Sem prof.</option>`;
+                assistSel.value = appt.assistantProfId || '';
+            }
+            const hasAssist = Boolean(appt.assistantProfId && Number(appt.assistantAmount || 0) > 0);
+            const hasAssistEl = document.getElementById('charge-has-assistant');
+            if (hasAssistEl) hasAssistEl.checked = hasAssist;
+            const assistAmtEl = document.getElementById('charge-assistant-amount');
+            if (assistAmtEl) assistAmtEl.value = hasAssist ? Number(appt.assistantAmount).toFixed(2) : '';
+            toggleChargeAssistant();
             document.getElementById('charge-summary').innerHTML = `
                 <div><strong>Cliente:</strong> ${appt.clientName}</div>
                 <div><strong>Serviço:</strong> ${appt.serviceName} (${fmtBRL(appt.price)})</div>
+                ${paid > 0 ? `<div class="text-emerald-700"><strong>Já pago:</strong> ${fmtBRL(paid)} • <strong>Restante:</strong> ${fmtBRL(remaining)}</div>` : ''}
                 <div><strong>Horário:</strong> ${fmtDateTimeShort(appt.datetime)}</div>
             `;
             updateChargeTotal();
@@ -951,47 +1656,198 @@
         function updateChargeTotal() {
             const appt = (state.appointments || []).find((a) => a.id === document.getElementById('charge-appt-id').value);
             if (!appt) return;
-            const method = document.getElementById('charge-method').value;
+            const paid = Number(appt.paidAmount || 0);
+            const remaining = Math.max(0, Number(appt.price || 0) - paid);
+            const chargeAmtEl = document.getElementById('charge-amount');
+            let payNow = Math.max(0, Number(chargeAmtEl?.value || 0));
+            const exceeds = payNow > remaining + 0.009;
+            if (exceeds && chargeAmtEl) {
+                payNow = remaining;
+                chargeAmtEl.value = remaining.toFixed(2);
+                showToast(`O valor não pode ser maior que o saldo devido (${fmtBRL(remaining)}).`, 'error');
+            }
+            const pm = getSelectedChargePaymentMethod();
             const passFee = document.getElementById('charge-pass-fee').checked;
-            const feeRate = CARD_FEES[method] || 0;
-            const total = passFee ? appt.price * (1 + feeRate) : appt.price;
-            document.getElementById('charge-total-preview').textContent = `Total a cobrar: ${fmtBRL(total)}${passFee && feeRate > 0 ? ' (c/ taxa)' : ''}`;
+            const feeRate = pm ? (Number(pm.fee || 0) / 100) : 0;
+            const total = passFee ? payNow * (1 + feeRate) : payNow;
+            const hint = document.getElementById('charge-remaining-hint');
+            if (hint) {
+                const leftAfter = Math.max(0, remaining - payNow);
+                hint.classList.toggle('hidden', leftAfter <= 0.009);
+                hint.textContent = `Pagamento parcial: restarão ${fmtBRL(leftAfter)} na Ficha.`;
+            }
+            document.getElementById('charge-total-preview').textContent = `Total a cobrar agora: ${fmtBRL(total)}${passFee && feeRate > 0 ? ' (c/ taxa)' : ''}`;
         }
 
         function confirmCharge(e) {
             e.preventDefault();
             const appt = (state.appointments || []).find((a) => a.id === document.getElementById('charge-appt-id').value);
             if (!appt) return;
-            const method = document.getElementById('charge-method').value;
+            const pm = getSelectedChargePaymentMethod();
+            if (!pm) {
+                showToast('Cadastre um método de cobrança na aba Serviços & Taxas primeiro.', 'error');
+                return;
+            }
+            const paid = Number(appt.paidAmount || 0);
+            const remaining = Math.max(0, Number(appt.price || 0) - paid);
+            const payNow = Math.max(0, Number(document.getElementById('charge-amount')?.value || 0));
+            if (payNow <= 0) { showToast('Informe um valor válido.', 'error'); return; }
+            if (payNow > remaining + 0.009) {
+                showToast(`Valor inválido: o saldo devido é de ${fmtBRL(remaining)}.`, 'error');
+                return;
+            }
+            const method = pm.name || pm.type;
             const passFee = document.getElementById('charge-pass-fee').checked;
-            const feeRate = CARD_FEES[method] || 0;
-            const charged = passFee ? appt.price * (1 + feeRate) : appt.price;
-            const net = passFee ? appt.price : appt.price * (1 - feeRate);
+            const feeRate = Number(pm.fee || 0) / 100;
+            const charged = passFee ? payNow * (1 + feeRate) : payNow;
+            const net = passFee ? payNow : payNow * (1 - feeRate);
 
-            appt.status = 'Concluído';
+            const hasAssistant = Boolean(document.getElementById('charge-has-assistant')?.checked);
+            const assistProfId = hasAssistant ? (document.getElementById('charge-assistant-prof')?.value || '') : '';
+            const assistAmount = hasAssistant ? Math.max(0, Number(document.getElementById('charge-assistant-amount')?.value || 0)) : 0;
+            const assistProf = assistProfId ? (state.professionals || []).find((p) => p.id === assistProfId) : null;
+            if (assistProf && assistAmount > 0) {
+                appt.assistantProfId = assistProf.id;
+                appt.assistantProfName = assistProf.name;
+                appt.assistantAmount = Number(assistAmount.toFixed(2));
+                if (typeof appt.assistantPaidAmount !== 'number') appt.assistantPaidAmount = 0;
+            } else if (!hasAssistant) {
+                appt.assistantProfId = '';
+                appt.assistantProfName = '';
+                appt.assistantAmount = 0;
+            }
+
+            const newPaidTotal = Number(appt.paidAmount || 0) + payNow;
+            appt.paidAmount = Number(newPaidTotal.toFixed(2));
             appt.paymentMethod = method;
+            const nowTime = getNowTimeHHMM();
+            if (!appt.billedDate) appt.billedDate = (appt.datetime || getTodayISO()).slice(0, 10);
+            if (!appt.billedTime) appt.billedTime = nowTime;
+            appt.paidDate = getTodayISO();
+            appt.paidTime = nowTime;
+            const remainingAfter = Math.max(0, Number(appt.price || 0) - appt.paidAmount);
+            if (remainingAfter <= 0.01) {
+                appt.status = 'Concluído';
+                appt.chargedAmount = Number(charged.toFixed(2));
+            } else {
+                appt.status = 'Ficha';
+            }
+            const txId = uid();
+            const paidAt = Date.now();
+            const assistTag = (assistProf && assistAmount > 0) ? ` • Aux: ${assistProf.name} (${fmtBRL(assistAmount)})` : '';
             state.transactions.push({
-                id: uid(), date: getTodayISO(),
-                description: `${appt.serviceName} - ${appt.clientName} (${method})`,
-                type: 'entrada', amount: Number(net.toFixed(2)), charged: Number(charged.toFixed(2))
+                id: txId, date: getTodayISO(), time: nowTime, createdAt: paidAt,
+                description: `${appt.serviceName} - ${appt.clientName} (${method}${remainingAfter > 0.01 ? ' • Parcial' : ''})${assistTag}`,
+                type: 'entrada', amount: Number(net.toFixed(2)), charged: Number(charged.toFixed(2)),
+                apptId: appt.id, payAmount: Number(payNow.toFixed(2)),
+                assistantProfId: assistProf?.id || '', assistantProfName: assistProf?.name || '', assistantAmount: Number(assistAmount.toFixed(2))
             });
+            appt.lastChargeTxId = txId;
+            appt.lastChargeAt = paidAt;
             closeModal('modal-charge');
             saveState();
-            showToast(`Recebimento de ${fmtBRL(charged)} registrado!`);
+            showToast(remainingAfter <= 0.01 ? `Quitado! Recebimento de ${fmtBRL(charged)} registrado.` : `Pagamento parcial de ${fmtBRL(charged)} registrado!`);
 
             if (appt.clientPhone) {
-                const feeAmount = passFee ? charged - appt.price : 0;
+                const feeAmount = passFee ? charged - payNow : 0;
+                const leftAfter = Math.max(0, Number(appt.price || 0) - appt.paidAmount);
                 const lines = [
-                    `Olá, ${appt.clientName}! Obrigado por escolher o Salão da Lu`,
+                    `Olá, ${appt.clientName}! Obrigado por escolher o Salão da Lu 💖`,
                     ``,
                     `*Resumo do atendimento:*`,
                     `• ${appt.serviceName}: ${fmtBRL(appt.price)}`,
                     ...(feeAmount > 0 ? [`• Taxa (${method}): ${fmtBRL(feeAmount)}`] : []),
+                    ...(leftAfter > 0.01 ? [`• Saldo em aberto (Ficha): ${fmtBRL(leftAfter)}`] : []),
                     `• Forma de pagamento: ${method}`,
-                    `*Total cobrado: ${fmtBRL(charged)}*`
+                    `*Total cobrado agora: ${fmtBRL(charged)}*`
                 ];
                 openWhatsApp(appt.clientPhone, lines.join('\n'));
             }
+        }
+
+        function showToast(msg, type = 'success') {
+            const c = document.getElementById('toast-container');
+            if (!c) return;
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg border fade-in ${
+                type === 'error' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-white text-warm-text border-salmon-200'
+            }`;
+            el.textContent = msg;
+            c.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-section').forEach((s) => s.classList.add('hidden'));
+            document.getElementById(`tab-${tab}`)?.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach((b) => {
+                const active = b.dataset.tab === tab;
+                b.classList.toggle('tab-active', active);
+                b.classList.toggle('text-warm-muted', !active);
+            });
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function openModal(id) {
+            if (id === 'modal-appointment') {
+                if (document.getElementById('appt-edit-id')) document.getElementById('appt-edit-id').value = '';
+                if (document.getElementById('modal-appointment-title')) document.getElementById('modal-appointment-title').textContent = 'Novo Agendamento';
+                if (document.getElementById('appt-submit-btn')) document.getElementById('appt-submit-btn').textContent = 'Agendar & WhatsApp';
+                const container = document.getElementById('appt-items-container');
+                if (container) {
+                    container.innerHTML = '';
+                    addApptItemRow();
+                }
+                const dtEl = document.getElementById('appt-datetime');
+                if (dtEl && !dtEl.value) dtEl.value = `${getTodayISO()}T09:00`;
+                toggleCustomDuration();
+                checkClientRegistration();
+                updateAppointmentPreview();
+            } else if (id === 'modal-block') {
+                const bpEl = document.getElementById('block-prof');
+                const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
+                if (bpEl) bpEl.innerHTML = visibleProfs.length
+                    ? visibleProfs.map((p) => `<option value="${p.id}">${p.name}</option>`).join('')
+                    : '<option value="">Sem profissional cadastrada</option>';
+                const bdtEl = document.getElementById('block-datetime');
+                const bendEl = document.getElementById('block-end-datetime');
+                const badEl = document.getElementById('block-all-day-date');
+                if (bdtEl && !bdtEl.value) bdtEl.value = `${getTodayISO()}T12:00`;
+                if (bendEl && !bendEl.value) bendEl.value = `${getTodayISO()}T13:00`;
+                if (badEl && !badEl.value) badEl.value = getTodayISO();
+                toggleBlockAllDay();
+            } else if (id === 'modal-prof' && !document.getElementById('prof-id')?.value) {
+                const t = document.getElementById('modal-prof-title');
+                if (t) t.textContent = 'Nova Profissional';
+            } else if (id === 'modal-client' && !document.getElementById('client-id')?.value) {
+                populateBirthdayDaySelect();
+                const t = document.getElementById('modal-client-title');
+                if (t) t.textContent = 'Nova Cliente';
+                if (document.getElementById('client-birth-day')) document.getElementById('client-birth-day').value = '';
+                if (document.getElementById('client-birth-month')) document.getElementById('client-birth-month').value = '';
+            } else if (id === 'modal-service' && !document.getElementById('service-id')?.value) {
+                const t = document.getElementById('modal-service-title');
+                if (t) t.textContent = 'Novo Serviço';
+            } else if (id === 'modal-payment-method' && !document.getElementById('pm-id')?.value) {
+                const t = document.getElementById('modal-pm-title');
+                if (t) t.textContent = 'Novo Método de Cobrança';
+                togglePaymentMethodCardFields();
+            }
+            const el = document.getElementById(id);
+            el?.classList.remove('hidden');
+            el?.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el?.classList.add('hidden');
+            el?.classList.remove('flex');
+            if (id === 'modal-prof' && document.getElementById('prof-id')) document.getElementById('prof-id').value = '';
+            if (id === 'modal-client' && document.getElementById('client-id')) document.getElementById('client-id').value = '';
+            if (id === 'modal-service' && document.getElementById('service-id')) document.getElementById('service-id').value = '';
+            if (id === 'modal-payment-method' && document.getElementById('pm-id')) document.getElementById('pm-id').value = '';
+            if (id === 'modal-appointment' && document.getElementById('appt-edit-id')) document.getElementById('appt-edit-id').value = '';
         }
 
         function saveClient(e) {
@@ -999,7 +1855,9 @@
             const id = document.getElementById('client-id').value;
             const name = document.getElementById('client-name').value.trim();
             const phone = document.getElementById('client-phone').value.trim();
-            const birthday = document.getElementById('client-birthday').value;
+            const bDay = document.getElementById('client-birth-day')?.value || '';
+            const bMonth = document.getElementById('client-birth-month')?.value || '';
+            const birthday = (bDay && bMonth) ? `${bMonth}-${bDay}` : '';
             if (id) {
                 const c = (state.clients || []).find((x) => x.id === id);
                 if (c) { c.name = name; c.phone = phone; c.birthday = birthday; }
@@ -1016,16 +1874,30 @@
         function editClient(id) {
             const c = (state.clients || []).find((x) => x.id === id);
             if (!c) return;
+            populateBirthdayDaySelect();
+            const { day, month } = parseClientBirthday(c.birthday);
             document.getElementById('client-id').value = c.id;
             document.getElementById('client-name').value = c.name || '';
             document.getElementById('client-phone').value = c.phone || '';
-            document.getElementById('client-birthday').value = c.birthday || '';
+            if (document.getElementById('client-birth-day')) document.getElementById('client-birth-day').value = day;
+            if (document.getElementById('client-birth-month')) document.getElementById('client-birth-month').value = month;
             document.getElementById('modal-client-title').textContent = 'Editar Cliente';
             openModal('modal-client');
         }
 
         function deleteClient(id) {
+            const c = (state.clients || []).find((x) => x.id === id);
+            if (!c) return;
+            document.getElementById('delete-client-id').value = id;
+            document.getElementById('delete-client-msg').textContent = `Tem certeza que deseja excluir a cliente "${c.name}" do cadastro?`;
+            openModal('modal-confirm-delete-client');
+        }
+
+        function confirmDeleteClient() {
+            const id = document.getElementById('delete-client-id')?.value;
+            if (!id) return;
             state.clients = (state.clients || []).filter((c) => c.id !== id);
+            closeModal('modal-confirm-delete-client');
             saveState();
             showToast('Cliente excluída.');
         }
@@ -1035,23 +1907,45 @@
             const id = document.getElementById('prof-id').value;
             const name = document.getElementById('prof-name').value.trim();
             const email = document.getElementById('prof-email').value.trim().toLowerCase();
+            const phone = (document.getElementById('prof-phone')?.value || '').trim();
             const commission = Number(document.getElementById('prof-comm').value) || 0;
             const role = (document.getElementById('prof-role')?.value || 'staff').toLowerCase();
             if (email === HIDDEN_MAINTENANCE_EMAIL) return;
             if (id) {
                 const p = (state.professionals || []).find((x) => x.id === id);
-                if (p) { p.name = name; p.email = email; p.commission = commission; p.role = role; }
+                if (p) {
+                    p.name = name; p.email = email; p.phone = phone; p.commission = commission; p.role = role;
+                    if (!p.blocked && typeof window.syncAuthorizedUser === 'function') {
+                        window.syncAuthorizedUser(email, role);
+                    }
+                }
             } else {
-                state.professionals.push({ id: uid(), name, email, commission, role });
-            }
-            if (typeof window.syncAuthorizedUser === 'function') {
-                window.syncAuthorizedUser(email, role);
+                state.professionals.push({ id: uid(), name, email, phone, commission, role, blocked: false });
+                if (typeof window.syncAuthorizedUser === 'function') {
+                    window.syncAuthorizedUser(email, role);
+                }
             }
             document.getElementById('prof-id').value = '';
             e.target.reset();
             closeModal('modal-prof');
             saveState();
-            showToast('Profissional salva e acesso sincronizado!');
+            showToast(id ? 'Profissional atualizada!' : 'Profissional cadastrada!');
+        }
+
+        function toggleProfBlock(id) {
+            const p = (state.professionals || []).find((x) => x.id === id);
+            if (!p) return;
+            const nextBlocked = !p.blocked;
+            p.blocked = nextBlocked;
+            if (p.email) {
+                if (nextBlocked && typeof window.removeAuthorizedUser === 'function') {
+                    window.removeAuthorizedUser(p.email);
+                } else if (!nextBlocked && typeof window.syncAuthorizedUser === 'function') {
+                    window.syncAuthorizedUser(p.email, p.role || 'staff');
+                }
+            }
+            saveState();
+            showToast(nextBlocked ? `Acesso de ${p.name} bloqueado.` : `Acesso de ${p.name} restaurado!`);
         }
 
         function editProf(id) {
@@ -1060,34 +1954,304 @@
             document.getElementById('prof-id').value = p.id;
             document.getElementById('prof-name').value = p.name || '';
             document.getElementById('prof-email').value = p.email || '';
+            if (document.getElementById('prof-phone')) document.getElementById('prof-phone').value = p.phone || '';
             document.getElementById('prof-comm').value = Number(p.commission) || 0;
-            const roleEl = document.getElementById('prof-role');
-            if (roleEl) roleEl.value = (p.role || 'staff').toLowerCase();
+            if (document.getElementById('prof-role')) document.getElementById('prof-role').value = p.role || 'staff';
             document.getElementById('modal-prof-title').textContent = 'Editar Profissional';
             openModal('modal-prof');
         }
 
+        let deleteProfStep = 1;
+
         function deleteProf(id) {
-            const target = (state.professionals || []).find((x) => x.id === id);
-            state.professionals = (state.professionals || []).filter((x) => x.id !== id);
-            if (target?.email && typeof window.removeAuthorizedUser === 'function') {
-                window.removeAuthorizedUser(target.email);
+            const p = (state.professionals || []).find((x) => x.id === id);
+            if (!p) return;
+            deleteProfStep = 1;
+            document.getElementById('delete-prof-id').value = id;
+            const ack = document.getElementById('delete-prof-ack');
+            if (ack) ack.checked = false;
+            renderDeleteProfStep(p);
+            openModal('modal-confirm-delete-prof');
+        }
+
+        function renderDeleteProfStep(p) {
+            const badge = document.getElementById('delete-prof-step-badge');
+            const textEl = document.getElementById('delete-prof-step-text');
+            const ackWrap = document.getElementById('delete-prof-ack-wrap');
+            const btn = document.getElementById('delete-prof-next-btn');
+            const name = p?.name || 'esta profissional';
+            const msgs = [
+                `<strong>1ª confirmação:</strong> Você está prestes a excluir a profissional <strong>${name}</strong>. Tem certeza de que deseja iniciar a exclusão?`,
+                `<strong>2ª confirmação:</strong> Ao excluir <strong>${name}</strong>, o e-mail dela perderá acesso ao sistema imediatamente (coleção <code>usuarios_autorizados</code>). Deseja continuar?`,
+                `<strong>3ª confirmação:</strong> Os agendamentos e comissões antigas continuam no histórico apenas como texto, mas você <strong>não poderá mais</strong> gerenciar pagamentos pendentes dela pela aba Caixa ou filtrar facilmente por ela. Confirma mesmo assim?`,
+                `<strong>4ª e última confirmação:</strong> Essa operação é <strong>irreversível</strong>. Marque a caixa de ciência abaixo e clique em "Excluir definitivamente" apenas se tiver certeza absoluta de remover <strong>${name}</strong>.`
+            ];
+            if (badge) badge.textContent = `Confirmação ${deleteProfStep} de 4`;
+            if (textEl) textEl.innerHTML = msgs[deleteProfStep - 1] || msgs[3];
+            if (ackWrap) ackWrap.classList.toggle('hidden', deleteProfStep !== 4);
+            if (btn) btn.textContent = deleteProfStep < 4 ? `Sim, continuar (${deleteProfStep}/4)` : 'Excluir definitivamente';
+            updateDeleteProfBtn();
+        }
+
+        function updateDeleteProfBtn() {
+            const btn = document.getElementById('delete-prof-next-btn');
+            const ack = document.getElementById('delete-prof-ack');
+            if (!btn) return;
+            btn.disabled = deleteProfStep === 4 && !ack?.checked;
+        }
+
+        function advanceDeleteProfStep() {
+            const id = document.getElementById('delete-prof-id')?.value;
+            const p = (state.professionals || []).find((x) => x.id === id);
+            if (!p) { closeModal('modal-confirm-delete-prof'); return; }
+            if (deleteProfStep === 4 && !document.getElementById('delete-prof-ack')?.checked) return;
+            if (deleteProfStep < 4) {
+                deleteProfStep += 1;
+                renderDeleteProfStep(p);
+                return;
             }
+            state.professionals = (state.professionals || []).filter((x) => x.id !== id);
+            if (p.email && typeof window.removeAuthorizedUser === 'function') {
+                window.removeAuthorizedUser(p.email);
+            }
+            closeModal('modal-confirm-delete-prof');
             saveState();
-            showToast('Profissional excluída.');
+            showToast('Profissional excluída definitivamente.');
+        }
+
+        function getProfUnpaidItems(profId) {
+            const list = [];
+            (state.appointments || []).forEach((a) => {
+                if (a.isBlocked || a.status !== 'Concluído') return;
+                if (a.profId === profId) {
+                    const due = Number(((Number(a.price || 0) * Number(a.commission || 0)) / 100).toFixed(2));
+                    const paid = Number(a.staffPaidAmount || 0);
+                    const remaining = Number(Math.max(0, due - paid).toFixed(2));
+                    if (remaining > 0.009) {
+                        list.push({ appt: a, due, paid, remaining, isAssistant: false });
+                    }
+                }
+                if (a.assistantProfId === profId && Number(a.assistantAmount || 0) > 0) {
+                    const due = Number(Number(a.assistantAmount || 0).toFixed(2));
+                    const paid = Number(a.assistantPaidAmount || 0);
+                    const remaining = Number(Math.max(0, due - paid).toFixed(2));
+                    if (remaining > 0.009) {
+                        list.push({ appt: a, due, paid, remaining, isAssistant: true });
+                    }
+                }
+            });
+            return list;
+        }
+
+        function openPayStaffModal(profId) {
+            const prof = (state.professionals || []).find((p) => p.id === profId);
+            if (!prof) return;
+            const items = getProfUnpaidItems(profId);
+            document.getElementById('pay-staff-id').value = profId;
+            document.getElementById('pay-staff-title').textContent = `Pagar ${prof.name}`;
+            const container = document.getElementById('pay-staff-items');
+            container.innerHTML = items.length ? items.map(({ appt, due, paid, remaining, isAssistant }) => `
+                <div class="border border-salmon-100 rounded-xl p-2.5 bg-cream/60 space-y-1.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-semibold truncate">${appt.clientName} • ${appt.serviceName}${isAssistant ? ' <span class="text-[9px] font-bold bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded uppercase ml-1">Auxiliar</span>' : ''}</div>
+                            <div class="text-[10px] text-warm-muted">${fmtDateTimeShort(appt.datetime)} • Cobrado: ${fmtBRL(appt.price)} • ${isAssistant ? 'Auxiliar' : 'Comissão'}: ${fmtBRL(due)}${paid > 0 ? ` • Já pago: ${fmtBRL(paid)}` : ''}</div>
+                        </div>
+                        <span class="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md shrink-0">Pendente: ${fmtBRL(remaining)}</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="text-[10px] text-warm-muted">Valor a pagar agora (R$):</label>
+                        <input type="number" step="0.01" min="0" max="${remaining.toFixed(2)}" value="${remaining.toFixed(2)}" data-appt-id="${appt.id}" data-is-assistant="${isAssistant ? '1' : '0'}" oninput="updatePayStaffTotal()" class="pay-staff-input w-28 border border-salmon-200 rounded-lg px-2 py-1 text-xs text-right bg-white">
+                    </div>
+                </div>
+            `).join('') : '<p class="text-warm-muted text-center py-4">Nenhum serviço pendente para esta profissional.</p>';
+            updatePayStaffTotal();
+            openModal('modal-pay-staff');
+        }
+
+        function updatePayStaffTotal() {
+            let total = 0;
+            document.querySelectorAll('.pay-staff-input').forEach((input) => {
+                total += Math.max(0, Number(input.value || 0));
+            });
+            const el = document.getElementById('pay-staff-total-preview');
+            if (el) el.textContent = `Total a pagar: ${fmtBRL(total)}`;
+        }
+
+        function confirmStaffPayout(e) {
+            e.preventDefault();
+            const profId = document.getElementById('pay-staff-id').value;
+            const prof = (state.professionals || []).find((p) => p.id === profId);
+            if (!prof) return;
+            let totalPaidNow = 0;
+            const paidLines = [];
+            const txId = uid();
+            const paidAt = Date.now();
+            const payoutDetails = [];
+            document.querySelectorAll('.pay-staff-input').forEach((input) => {
+                const val = Math.max(0, Number(input.value || 0));
+                if (val <= 0) return;
+                const appt = (state.appointments || []).find((a) => a.id === input.dataset.apptId);
+                if (!appt) return;
+                const isAssistant = input.dataset.isAssistant === '1';
+                if (isAssistant) {
+                    appt.assistantPaidAmount = Number((Number(appt.assistantPaidAmount || 0) + val).toFixed(2));
+                    appt.assistantPaidDate = getTodayISO();
+                } else {
+                    appt.staffPaidAmount = Number((Number(appt.staffPaidAmount || 0) + val).toFixed(2));
+                    appt.staffPaidDate = getTodayISO();
+                }
+                totalPaidNow += val;
+                payoutDetails.push({
+                    apptId: appt.id,
+                    datetime: appt.datetime,
+                    clientName: appt.clientName,
+                    serviceName: `${appt.serviceName}${isAssistant ? ' (Auxiliar)' : ''}`,
+                    isAssistant,
+                    charged: Number(appt.price || 0),
+                    paid: Number(val.toFixed(2))
+                });
+                paidLines.push(`• ${fmtDateTimeShort(appt.datetime)} - ${appt.clientName} (${appt.serviceName}${isAssistant ? ' • Auxiliar' : ''}): ${fmtBRL(val)}`);
+            });
+
+            if (totalPaidNow <= 0) {
+                showToast('Informe um valor maior que zero.', 'error');
+                return;
+            }
+
+            state.transactions.push({
+                id: txId,
+                date: getTodayISO(),
+                time: getNowTimeHHMM(),
+                createdAt: paidAt,
+                description: `Pagamento comissão - ${prof.name}`,
+                type: 'saida',
+                amount: Number(totalPaidNow.toFixed(2)),
+                profId: prof.id,
+                profName: prof.name,
+                payoutDetails
+            });
+            closeModal('modal-pay-staff');
+            saveState();
+            showToast(`Pagamento de ${fmtBRL(totalPaidNow)} registrado para ${prof.name}!`);
+            if (prof.phone) {
+                const msg = [
+                    `Olá, ${prof.name}! Seu pagamento no Salão da Lu foi realizado 💰`,
+                    ``,
+                    `*Resumo dos serviços pagos:*`,
+                    ...paidLines,
+                    ``,
+                    `*Total pago: ${fmtBRL(totalPaidNow)}*`
+                ].join('\n');
+                openWhatsApp(prof.phone, msg);
+            }
+        }
+
+        function canUndoTransaction(tx) {
+            if (!tx || !tx.createdAt) return false;
+            const elapsed = Date.now() - Number(tx.createdAt);
+            const ONE_HOUR = 60 * 60 * 1000;
+            const ONE_WEEK = 7 * 24 * 60 * 60 * 1000;
+            if (tx.type === 'entrada' && tx.apptId) return elapsed <= ONE_HOUR;
+            if (tx.type === 'saida' && Array.isArray(tx.payoutDetails)) return elapsed <= ONE_WEEK;
+            return false;
+        }
+
+        function undoTransaction(txId) {
+            const tx = (state.transactions || []).find((t) => t.id === txId);
+            if (!tx) return;
+            if (!canUndoTransaction(tx)) {
+                showToast('O prazo para desfazer este lançamento já expirou.', 'error');
+                return;
+            }
+            if (tx.type === 'entrada' && tx.apptId) {
+                const appt = (state.appointments || []).find((a) => a.id === tx.apptId);
+                if (appt) {
+                    const nextPaid = Math.max(0, Number(appt.paidAmount || 0) - Number(tx.payAmount || tx.amount || 0));
+                    appt.paidAmount = Number(nextPaid.toFixed(2));
+                    appt.status = nextPaid > 0.009 ? 'Ficha' : 'Agendado';
+                    if (nextPaid <= 0.009) appt.paidDate = '';
+                }
+            } else if (tx.type === 'saida' && Array.isArray(tx.payoutDetails)) {
+                tx.payoutDetails.forEach((d) => {
+                    const appt = (state.appointments || []).find((a) => a.id === d.apptId);
+                    if (appt) {
+                        if (d.isAssistant) {
+                            appt.assistantPaidAmount = Number(Math.max(0, Number(appt.assistantPaidAmount || 0) - Number(d.paid || 0)).toFixed(2));
+                        } else {
+                            appt.staffPaidAmount = Number(Math.max(0, Number(appt.staffPaidAmount || 0) - Number(d.paid || 0)).toFixed(2));
+                        }
+                    }
+                });
+            }
+            state.transactions = (state.transactions || []).filter((t) => t.id !== txId);
+            saveState();
+            showToast('Lançamento desfeito com sucesso.');
+        }
+
+        function openStaffPayoutDetailWindow(txId) {
+            const tx = (state.transactions || []).find((t) => t.id === txId);
+            if (!tx || !Array.isArray(tx.payoutDetails)) return;
+            const win = window.open('', '_blank', 'width=760,height=620');
+            if (!win) { showToast('Permita pop-ups para visualizar o comprovante.', 'error'); return; }
+            const rows = tx.payoutDetails.map((d) => `
+                <tr>
+                    <td>${fmtDateTimeShort(d.datetime)}</td>
+                    <td>${d.clientName}</td>
+                    <td>${d.serviceName}</td>
+                    <td>${fmtBRL(d.charged)}</td>
+                    <td><strong>${fmtBRL(d.paid)}</strong></td>
+                </tr>
+            `).join('');
+            const htmlDoc = [
+                '<!DOCTYPE html><html><head><title>Comprovante de Pagamento - Salão da Lu</title>',
+                '<style>body{font-family:Inter,Arial,sans-serif;padding:24px;color:#3D3130}h2{margin:0 0 6px}p{margin:0 0 14px;color:#7A6866;font-size:13px}table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}th,td{border:1px solid #F7D1C4;padding:8px;text-align:left}th{background:#FDE8E1;color:#A84246}.total{margin-top:16px;font-size:16px;font-weight:bold;text-align:right;color:#047857}</style>',
+                '</head><body>',
+                `<h2>Comprovante de Pagamento — ${tx.profName || 'Profissional'}</h2>`,
+                `<p>Pagamento realizado em: ${tx.time || fmtTimeFromTS(tx.createdAt) ? `${tx.time || fmtTimeFromTS(tx.createdAt)} - ` : ''}${tx.date ? `${tx.date.slice(8, 10)}/${tx.date.slice(5, 7)}/${tx.date.slice(0, 4)}` : '-'} • Salão da Lu (BellaGestão)</p>`,
+                '<table><thead><tr><th>Hora/Data</th><th>Cliente</th><th>Serviço</th><th>Valor Cobrado</th><th>Valor Pago</th></tr></thead>',
+                `<tbody>${rows}</tbody></table>`,
+                `<div class="total">Total pago: ${fmtBRL(tx.amount)}</div>`,
+                '<\/body><\/html>'
+            ].join('');
+            win.document.open();
+            win.document.write(htmlDoc);
+            win.document.close();
+            win.focus();
         }
 
         function saveService(e) {
             e.preventDefault();
-            state.services.push({
-                id: uid(),
-                name: document.getElementById('service-name').value.trim(),
-                price: Number(document.getElementById('service-price').value) || 0
-            });
+            const id = document.getElementById('service-id')?.value || '';
+            const name = document.getElementById('service-name').value.trim();
+            const price = Number(document.getElementById('service-price').value) || 0;
+            if (id) {
+                const s = (state.services || []).find((x) => x.id === id);
+                if (s) { s.name = name; s.price = price; }
+            } else {
+                state.services.push({ id: uid(), name, price });
+            }
+            if (document.getElementById('service-id')) document.getElementById('service-id').value = '';
             e.target.reset();
             closeModal('modal-service');
             saveState();
-            showToast('Serviço adicionado!');
+            showToast(id ? 'Serviço atualizado!' : 'Serviço adicionado!');
+        }
+
+        function editService(id) {
+            const s = (state.services || []).find((x) => x.id === id);
+            if (!s) return;
+            document.getElementById('service-id').value = s.id;
+            document.getElementById('service-name').value = s.name || '';
+            document.getElementById('service-price').value = Number(s.price) || 0;
+            document.getElementById('modal-service-title').textContent = 'Editar Serviço';
+            openModal('modal-service');
+        }
+
+        function deleteService(id) {
+            state.services = (state.services || []).filter((s) => s.id !== id);
+            saveState();
+            showToast('Serviço excluído.');
         }
 
         function saveExpense(e) {
@@ -1095,6 +2259,8 @@
             state.transactions.push({
                 id: uid(),
                 date: getTodayISO(),
+                time: getNowTimeHHMM(),
+                createdAt: Date.now(),
                 description: document.getElementById('expense-desc').value.trim(),
                 type: 'saida',
                 amount: Number(document.getElementById('expense-amount').value) || 0
@@ -1105,20 +2271,222 @@
             showToast('Despesa lançada!');
         }
 
+        function fmtTxDateTime(t) {
+            if (!t) return '-';
+            const datePart = t.date ? `${t.date.slice(8, 10)}/${t.date.slice(5, 7)}` : '-';
+            const timePart = t.time || fmtTimeFromTS(t.createdAt);
+            return timePart ? `${timePart} - ${datePart}` : datePart;
+        }
+
+        function getTxConcatDetails(t) {
+            if (!t) return '—';
+            if (Array.isArray(t.payoutDetails) && t.payoutDetails.length) {
+                return t.payoutDetails
+                    .map((d) => `${fmtDateTimeShort(d.datetime)} | ${d.clientName} - ${d.serviceName} (${fmtBRL(d.paid)})`)
+                    .join(' • ');
+            }
+            if (t.apptId) {
+                const appt = (state.appointments || []).find((a) => a.id === t.apptId);
+                if (appt) {
+                    const parts = [
+                        `${appt.clientName} - ${appt.serviceName}`,
+                        `Prof: ${appt.profName}`,
+                        appt.paymentMethod ? `Pgto: ${appt.paymentMethod}` : '',
+                        appt.assistantProfName ? `Aux: ${appt.assistantProfName} (${fmtBRL(appt.assistantAmount || 0)})` : ''
+                    ].filter(Boolean);
+                    return parts.join(' | ');
+                }
+            }
+            return t.description || '—';
+        }
+
+        function exportCaixaCSV(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            const rows = [['Hora/Data', 'Descricao', 'Tipo', 'Valor', 'Detalhes Concatenados']];
+            lastCaixaRecords.forEach((t) => {
+                rows.push([
+                    fmtTxDateTime(t),
+                    t.description || '',
+                    t.type === 'entrada' ? 'Entrada' : 'Saida',
+                    String(t.amount || 0).replace('.', ','),
+                    getTxConcatDetails(t)
+                ]);
+            });
+            const csv = '\uFEFF' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.setAttribute('download', `caixa-${getTodayISO()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+            showToast('CSV do Caixa exportado!');
+        }
+
+        function exportCaixaPDF() {
+            const win = window.open('', '_blank', 'width=960,height=720');
+            if (!win) { showToast('Permita pop-ups para exportar o PDF.', 'error'); return; }
+            const bodyRows = lastCaixaRecords.map((t) => `
+                <tr>
+                    <td>${fmtTxDateTime(t)}</td>
+                    <td>${t.description || ''}</td>
+                    <td>${t.type === 'entrada' ? 'Entrada' : 'Saída'}</td>
+                    <td style="text-align:right;font-weight:bold;color:${t.type === 'entrada' ? '#047857' : '#be123c'}">${fmtBRL(t.amount)}</td>
+                    <td style="font-size:11px;color:#57534e">${getTxConcatDetails(t)}</td>
+                </tr>
+            `).join('');
+            const totalEnt = lastCaixaRecords.filter((t) => t.type === 'entrada').reduce((s, t) => s + Number(t.amount || 0), 0);
+            const totalSai = lastCaixaRecords.filter((t) => t.type === 'saida').reduce((s, t) => s + Number(t.amount || 0), 0);
+            const htmlDoc = [
+                '<!DOCTYPE html><html><head><title>Caixa - Salão da Lu</title>',
+                '<style>body{font-family:Arial,sans-serif;padding:20px;color:#3D3130}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}th{background:#f7e4df}.summary{margin-top:14px;font-size:13px;font-weight:bold;text-align:right}</style>',
+                '</head><body>',
+                '<h2>Salão da Lu — Relatório do Caixa</h2>',
+                `<p>Gerado às ${getNowTimeHHMM()} - ${getTodayISO().slice(8, 10)}/${getTodayISO().slice(5, 7)}/${getTodayISO().slice(0, 4)}</p>`,
+                '<table><thead><tr><th>Hora/Data</th><th>Descrição</th><th>Tipo</th><th style="text-align:right">Valor</th><th>Detalhes</th></tr></thead>',
+                `<tbody>${bodyRows}</tbody></table>`,
+                `<div class="summary">Entradas: ${fmtBRL(totalEnt)} • Saídas: ${fmtBRL(totalSai)} • Saldo: ${fmtBRL(totalEnt - totalSai)}</div>`,
+                '<\/body><\/html>'
+            ].join('');
+            win.document.open();
+            win.document.write(htmlDoc);
+            win.document.close();
+            win.focus();
+            win.print();
+        }
+
+        function shiftAtendeseCalendarMonth(delta) {
+            const base = atendeseSelectedDate ? new Date(`${atendeseSelectedDate}T12:00:00`) : new Date();
+            base.setDate(1);
+            base.setMonth(base.getMonth() + delta);
+            atendeseSelectedDate = `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}-01`;
+            renderAtendeseCalendar();
+        }
+
+        function pickAtendeseDate(iso) {
+            atendeseSelectedDate = iso;
+            const periodSel = document.getElementById('atendese-period-filter');
+            if (periodSel) periodSel.value = 'day';
+            toggleAtendeseCustomPeriod();
+            renderAtendese();
+        }
+
+        function renderAtendeseCalendar() {
+            const grid = document.getElementById('atendese-calendar-days-grid');
+            const label = document.getElementById('atendese-calendar-month-label');
+            if (!grid || !label) return;
+            const ref = atendeseSelectedDate ? new Date(`${atendeseSelectedDate}T12:00:00`) : new Date();
+            const year = ref.getFullYear();
+            const month = ref.getMonth();
+            label.textContent = ref.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const todayISO = getTodayISO();
+            const apptDates = new Set((state.appointments || []).filter((a) => !a.isBlocked).map((a) => (a.datetime || '').slice(0, 10)));
+            const cells = [];
+            for (let i = 0; i < firstDay; i++) cells.push('<span></span>');
+            for (let d = 1; d <= daysInMonth; d++) {
+                const mm = String(month + 1).padStart(2, '0');
+                const dd = String(d).padStart(2, '0');
+                const iso = `${year}-${mm}-${dd}`;
+                const isSelected = atendeseSelectedDate === iso;
+                const isToday = todayISO === iso;
+                const hasAppt = apptDates.has(iso);
+                const cls = isSelected
+                    ? 'bg-salmon-600 text-white font-bold ring-1 ring-salmon-700'
+                    : isToday
+                        ? 'bg-salmon-100 text-salmon-800 font-bold'
+                        : 'hover:bg-salmon-50 text-warm-text';
+                cells.push(`
+                    <button type="button" onclick="pickAtendeseDate('${iso}')" class="relative h-6 rounded-md transition text-[11px] leading-none flex flex-col items-center justify-center ${cls}">
+                        <span>${d}</span>
+                        ${hasAppt ? `<span class="w-1 h-1 rounded-full mt-0.5 ${isSelected ? 'bg-white' : 'bg-salmon-500'}"></span>` : ''}
+                    </button>
+                `);
+            }
+            grid.innerHTML = cells.join('');
+        }
+
+        function exportAtendeseCSV(e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            const rows = [['Hora/Data', 'Cliente', 'Servico', 'Profissional', 'Auxiliar', 'Valor Auxiliar', 'Metodo Pagamento', 'Valor', 'Pago', 'Status', 'Hora/Data Pgto']];
+            lastAtendeseRecords.forEach((a) => {
+                const pgtoStr = a.paidDate ? `${(a.paidTime || fmtTimeFromTS(a.lastChargeAt)) ? `${a.paidTime || fmtTimeFromTS(a.lastChargeAt)} - ` : ''}${a.paidDate.slice(8, 10)}/${a.paidDate.slice(5, 7)}` : '';
+                rows.push([
+                    fmtDateTimeShort(a.datetime), a.clientName || '', a.serviceName || '', a.profName || '',
+                    a.assistantProfName || '', a.assistantAmount ? String(a.assistantAmount).replace('.', ',') : '',
+                    a.paymentMethod || '', String(a.price || 0).replace('.', ','), String(a.paidAmount || 0).replace('.', ','),
+                    a.status === 'Concluído' ? 'Quitado' : a.status, pgtoStr
+                ]);
+            });
+            const csv = '\uFEFF' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.setAttribute('download', `atendese-${getTodayISO()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+            showToast('CSV do Atende-se exportado!');
+        }
+
+        function exportAtendesePDF() {
+            const win = window.open('', '_blank', 'width=960,height=720');
+            if (!win) { showToast('Permita pop-ups para exportar o PDF.', 'error'); return; }
+            const rows = lastAtendeseRecords.map((a) => {
+                const pgtoStr = a.paidDate ? `${(a.paidTime || fmtTimeFromTS(a.lastChargeAt)) ? `${a.paidTime || fmtTimeFromTS(a.lastChargeAt)} - ` : ''}${a.paidDate.slice(8, 10)}/${a.paidDate.slice(5, 7)}` : '—';
+                return `<tr><td>${fmtDateTimeShort(a.datetime)}</td><td>${a.clientName}</td><td>${a.serviceName}</td><td>${a.profName}</td><td>${a.assistantProfName ? `${a.assistantProfName} (${fmtBRL(a.assistantAmount || 0)})` : '—'}</td><td>${a.paymentMethod || '—'}</td><td>${fmtBRL(a.price)}</td><td>${pgtoStr}</td><td>${a.status === 'Concluído' ? 'Quitado' : a.status}</td></tr>`;
+            }).join('');
+            const htmlDoc = [
+                '<!DOCTYPE html><html><head><title>Atende-se - Salão da Lu</title>',
+                '<style>body{font-family:Arial,sans-serif;padding:20px;color:#3D3130}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #ddd;padding:6px;text-align:left}th{background:#f7e4df}</style>',
+                '</head><body><h2>Salão da Lu — Relatório Atende-se</h2>',
+                '<table><thead><tr><th>Hora/Data</th><th>Cliente</th><th>Serviço</th><th>Profissional</th><th>Auxiliar</th><th>Método Pgto</th><th>Valor</th><th>Hora/Data Pgto</th><th>Status</th></tr></thead>',
+                `<tbody>${rows}</tbody></table><\/body><\/html>`
+            ].join('');
+            win.document.open();
+            win.document.write(htmlDoc);
+            win.document.close();
+            win.focus();
+            win.print();
+        }
+
         function renderAll() {
             const isAdmin = currentSession.role === 'admin' || ADMIN_EMAILS.includes((currentSession.email || '').toLowerCase());
             const dateInput = document.getElementById('agenda-date-filter');
             if (dateInput && !dateInput.value) dateInput.value = getTodayISO();
             const selectedDate = dateInput?.value || getTodayISO();
+            const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
 
-            // KPIs
+            // Dashboard KPIs
             const rev = (state.transactions || []).filter((t) => t.type === 'entrada').reduce((s, t) => s + Number(t.amount || 0), 0);
             const exp = (state.transactions || []).filter((t) => t.type === 'saida').reduce((s, t) => s + Number(t.amount || 0), 0);
-            const scheduled = (state.appointments || []).filter((a) => a.status === 'Agendado');
+            const fichasTotal = (state.appointments || []).filter((a) => !a.isBlocked && (a.status === 'Ficha' || a.status === 'Fixa')).reduce((s, a) => s + Math.max(0, Number(a.price || 0) - Number(a.paidAmount || 0)), 0);
+            const scheduled = (state.appointments || []).filter((a) => !a.isBlocked && a.status === 'Agendado');
+            const totalPendingComm = visibleProfs.reduce((sum, p) => sum + getProfUnpaidItems(p.id).reduce((s, x) => s + x.remaining, 0), 0);
+            const curMonth = String(new Date().getMonth() + 1).padStart(2, '0');
+            const curDay = String(new Date().getDate()).padStart(2, '0');
+            const bdayClients = (state.clients || []).filter((c) => parseClientBirthday(c.birthday).month === curMonth);
+
             document.getElementById('kpi-revenue').textContent = fmtBRL(rev);
             document.getElementById('kpi-expenses').textContent = fmtBRL(exp);
+            document.getElementById('kpi-balance').textContent = fmtBRL(rev - exp);
+            document.getElementById('kpi-fichas').textContent = fmtBRL(fichasTotal);
             document.getElementById('kpi-appts').textContent = scheduled.length;
             document.getElementById('kpi-clients').textContent = (state.clients || []).length;
+            document.getElementById('kpi-pending-comm').textContent = fmtBRL(totalPendingComm);
+            document.getElementById('kpi-birthdays').textContent = bdayClients.length;
 
             document.getElementById('dashboard-next-list').innerHTML = scheduled
                 .sort((a, b) => (a.datetime || '').localeCompare(b.datetime || ''))
@@ -1126,9 +2494,30 @@
                 .map((a) => `<div class="py-2 flex items-center justify-between gap-2"><div><span class="font-semibold">${a.clientName}</span> • ${a.serviceName}</div><span class="text-warm-muted whitespace-nowrap">${fmtDateTimeShort(a.datetime)}</span></div>`)
                 .join('') || '<p class="text-warm-muted py-2">Nenhum atendimento agendado.</p>';
 
-            // Calendar & Agenda
+            document.getElementById('dashboard-birthday-list').innerHTML = bdayClients.map((c) => {
+                const { day, month } = parseClientBirthday(c.birthday);
+                const isToday = day === curDay && month === curMonth;
+                return `<div class="py-2 flex items-center justify-between gap-2 ${isToday ? 'bg-pink-50 px-2 rounded-xl border border-pink-200' : ''}"><div><span class="font-semibold">${c.name}</span> ${isToday ? '<span class="text-[10px] font-bold bg-pink-600 text-white px-1.5 py-0.5 rounded-md ml-1">HOJE!</span>' : ''} <span class="text-warm-muted">(${day}/${month})</span></div>${c.phone ? `<button type="button" onclick="sendBirthdayWhatsApp('${c.name.replace(/'/g, "\\'")}', '${c.phone}')" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded-lg">🎂 Parabéns</button>` : ''}</div>`;
+            }).join('') || '<p class="text-warm-muted py-2">Nenhuma aniversariante neste mês.</p>';
+
+            // Botões de filtro de profissionais na Agenda
+            const profBtnsEl = document.getElementById('agenda-prof-buttons');
+            if (profBtnsEl) {
+                profBtnsEl.innerHTML = [
+                    `<button type="button" onclick="setAgendaProfFilter('all')" class="text-[11px] font-semibold px-3 py-1.5 rounded-xl border transition ${agendaProfFilter === 'all' ? 'bg-salmon-600 text-white border-salmon-600' : 'bg-white text-warm-text border-salmon-200 hover:bg-salmon-50'}">Todos</button>`,
+                    ...visibleProfs.map((p) => {
+                        const col = getProfColor(p.id);
+                        const active = agendaProfFilter === p.id;
+                        return `<button type="button" onclick="setAgendaProfFilter('${p.id}')" class="text-[11px] font-semibold px-3 py-1.5 rounded-xl border transition ${active ? 'ring-2 ring-salmon-500 ' + col.badge : col.badge + ' opacity-80 hover:opacity-100'}">${p.name}</button>`;
+                    })
+                ].join('');
+            }
+
+            // Calendário & Agenda
             renderCalendar(selectedDate);
             const filteredAppts = (state.appointments || []).filter((a) => {
+                if (a.status === 'Cancelado') return false;
+                if (agendaProfFilter !== 'all' && a.profId !== agendaProfFilter) return false;
                 if (agendaFilterMode === 'all') return true;
                 const d = (a.datetime || '').slice(0, 10);
                 if (!d) return false;
@@ -1143,100 +2532,297 @@
                 return d === selectedDate;
             }).sort((a, b) => (a.datetime || '').localeCompare(b.datetime || ''));
 
-            const sumVal = filteredAppts.filter((a) => !a.isBlocked && a.status !== 'Cancelado').reduce((s, a) => s + Number(a.price || 0), 0);
+            const sumVal = filteredAppts.filter((a) => !a.isBlocked).reduce((s, a) => s + Number(a.price || 0), 0);
             document.getElementById('agenda-day-summary').textContent = `${filteredAppts.length} registro(s) • ${fmtBRL(sumVal)}`;
+
+            const hourlyGrid = document.getElementById('agenda-hourly-grid');
+            const columnsGrid = document.getElementById('agenda-columns-grid');
+            const apptsTable = document.getElementById('appointments-table');
+            const showHourly = agendaFilterMode === 'date' && agendaViewMode === 'day';
+            const showColumns = agendaFilterMode === 'date' && (agendaViewMode === 'week' || agendaViewMode === 'month');
+
+            if (hourlyGrid) hourlyGrid.classList.toggle('hidden', !showHourly);
+            if (columnsGrid) columnsGrid.classList.toggle('hidden', !showColumns);
+            if (apptsTable) apptsTable.classList.toggle('hidden', showHourly || showColumns);
+
+            if (showHourly && hourlyGrid) {
+                const rows = [];
+                for (let h = 7; h <= 22; h++) {
+                    const hh = String(h).padStart(2, '0');
+                    const slotPrefix = `${selectedDate}T${hh}`;
+                    const slotItems = filteredAppts.filter((a) => {
+                        const start = a.datetime || '';
+                        if (a.isBlocked && a.allDay) return true;
+                        if (start.startsWith(slotPrefix)) return true;
+                        if (a.isBlocked && a.endDatetime) {
+                            const curDt = `${selectedDate}T${hh}:00`;
+                            return curDt >= start && curDt < a.endDatetime;
+                        }
+                        return false;
+                    });
+                    if (!slotItems.length) {
+                        rows.push(`<div class="flex items-center justify-between px-3 py-1.5 text-xs hover:bg-salmon-50/50 transition"><div class="flex items-center gap-3"><span class="font-semibold text-warm-muted w-11">${hh}:00</span><span class="text-[11px] text-warm-light">Horário livre</span></div><button type="button" onclick="openModalAtTime('${selectedDate}', '${hh}:00')" class="text-[10px] font-semibold text-salmon-700 bg-salmon-50 hover:bg-salmon-100 px-2 py-0.5 rounded-md">+ Agendar</button></div>`);
+                    } else {
+                        const cards = slotItems.map((a) => {
+                            const isBlocked = a.status === 'Bloqueado' || a.isBlocked;
+                            const isFicha = a.status === 'Ficha' || a.status === 'Fixa';
+                            const col = getProfColor(a.profId);
+                            const isBday = !isBlocked && isClientBirthdayOn(a.clientName, selectedDate);
+                            return `<div class="border rounded-xl p-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs ${isBlocked ? 'bg-slate-100 border-slate-200 text-slate-600' : col.card}">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold">${(a.datetime || '').slice(11, 16)}</span><span class="font-semibold truncate">${a.clientName}</span><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ${isBlocked ? 'bg-slate-200 border-slate-300' : col.badge}">${a.profName}</span>${isBday && a.clientPhone ? `<button type="button" onclick="sendBirthdayWhatsApp('${a.clientName.replace(/'/g, "\\'")}', '${a.clientPhone}')" title="Enviar feliz aniversário" class="text-xs">🎂</button>` : ''}</div>
+                                    <div class="text-[10px] text-warm-muted">${a.serviceName}${!isBlocked ? ` • ${fmtBRL(a.price)}` : ''}${a.duration && !isBlocked ? ` • ${fmtDuration(a.duration)}` : ''}</div>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1 shrink-0">
+                                    ${isBlocked
+                                        ? `<button type="button" onclick="removeBlockedSlot('${a.id}')" class="text-[10px] font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 px-2 py-0.5 rounded-md">Desbloquear</button>`
+                                        : `${a.clientPhone ? `<button type="button" onclick="openWhatsApp('${a.clientPhone}', 'Olá, ${a.clientName.replace(/'/g, "\\'")}! Lembrete do seu horário no Salão da Lu às ${(a.datetime || '').slice(11, 16)}.')" class="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 p-1 rounded-md inline-flex items-center justify-center" title="WhatsApp"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>` : ''}
+                                           ${a.status === 'Agendado' || isFicha ? `<button type="button" onclick="editAppointment('${a.id}')" class="text-[10px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2 py-0.5 rounded-md">Editar</button><button type="button" onclick="openChargeModal('${a.id}')" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2 py-0.5 rounded-md">Cobrar</button>` : ''}
+                                           ${a.status === 'Agendado' ? `<button type="button" onclick="markAsFicha('${a.id}')" class="text-[10px] font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 px-2 py-0.5 rounded-md">Ficha</button><button type="button" onclick="cancelAppointment('${a.id}')" class="text-[10px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2 py-0.5 rounded-md">Cancelar</button>` : ''}`}
+                                </div>
+                            </div>`;
+                        }).join('');
+                        rows.push(`<div class="px-3 py-1.5 space-y-1.5"><div class="flex items-center justify-between"><span class="text-[11px] font-bold text-warm-muted">${hh}:00</span><button type="button" onclick="openModalAtTime('${selectedDate}', '${hh}:00')" class="text-[10px] font-semibold text-salmon-700 hover:underline">+ Encaixar outra prof.</button></div><div class="grid grid-cols-1 xl:grid-cols-2 gap-1.5">${cards}</div></div>`);
+                    }
+                }
+                hourlyGrid.innerHTML = rows.join('');
+            }
+
+            if (showColumns && columnsGrid) {
+                const byDate = {};
+                filteredAppts.forEach((a) => {
+                    const d = (a.datetime || '').slice(0, 10);
+                    if (!d) return;
+                    if (!byDate[d]) byDate[d] = [];
+                    byDate[d].push(a);
+                });
+                const dates = Object.keys(byDate).sort();
+                columnsGrid.innerHTML = dates.length ? `<div class="flex gap-2.5 items-start">${dates.map((d) => `
+                    <div class="min-w-[200px] w-[200px] shrink-0 bg-cream border border-salmon-100 rounded-xl p-2 space-y-1.5">
+                        <div class="flex items-center justify-between border-b border-salmon-100 pb-1"><span class="text-xs font-bold">${d.slice(8, 10)}/${d.slice(5, 7)}</span><button type="button" onclick="openModalAtTime('${d}', '09:00')" class="text-[10px] font-bold text-salmon-700 bg-salmon-50 px-1.5 rounded">+</button></div>
+                        ${byDate[d].map((a) => `<div onclick="${a.isBlocked ? '' : `editAppointment('${a.id}')`}" class="p-1.5 rounded-lg border text-[11px] cursor-pointer ${a.isBlocked ? 'bg-slate-100 border-slate-200' : getProfColor(a.profId).card}"><div class="font-bold">${(a.datetime || '').slice(11, 16)} • ${a.clientName}</div><div class="text-[10px] text-warm-muted truncate">${a.profName} • ${a.serviceName}</div></div>`).join('')}
+                    </div>`).join('')}</div>` : '<p class="text-xs text-warm-muted text-center py-6">Sem agendamentos neste período.</p>';
+            }
 
             document.getElementById('appointments-tbody').innerHTML = filteredAppts.map((a) => {
                 const isBlocked = a.status === 'Bloqueado' || a.isBlocked;
-                const timeRange = isBlocked && a.endDatetime
-                    ? `${fmtDateTimeShort(a.datetime)}<div class="text-[10px] text-slate-500">até ${a.endDatetime.slice(11, 16)}</div>`
-                    : `${fmtDateTimeShort(a.datetime)}${a.duration ? `<div class="text-[10px] text-warm-muted">${fmtDuration(a.duration)}</div>` : ''}`;
-                return `
-                <tr class="${isBlocked ? 'bg-slate-100/90 text-slate-600' : ''}">
-                    <td class="px-2.5 py-2 whitespace-nowrap font-medium">${timeRange}</td>
-                    <td class="px-2.5 py-2">
-                        <div class="font-semibold truncate ${isBlocked ? 'text-slate-700' : 'text-warm-text'}">${a.clientName}</div>
-                        <div class="text-[11px] text-warm-muted truncate">${a.serviceName}${a.notes ? ` • ${a.notes}` : ''}</div>
-                        <div class="text-[10px] text-warm-muted sm:hidden truncate">${a.profName}</div>
-                    </td>
+                return `<tr class="${isBlocked ? 'bg-slate-100/90 text-slate-600' : ''}">
+                    <td class="px-2.5 py-2 whitespace-nowrap font-medium">${fmtDateTimeShort(a.datetime)}</td>
+                    <td class="px-2.5 py-2"><div class="font-semibold truncate">${a.clientName}</div><div class="text-[11px] text-warm-muted truncate">${a.serviceName}</div></td>
                     <td class="px-2.5 py-2 hidden sm:table-cell truncate">${a.profName}</td>
-                    <td class="px-2.5 py-2">
-                        ${isBlocked ? '<span class="text-[11px] text-slate-500">—</span>' : `<div class="font-semibold">${fmtBRL(a.price)}</div><div class="text-[10px] text-warm-muted truncate">${a.paymentMethod || 'Pix'}</div>`}
-                    </td>
-                    <td class="px-2.5 py-2">
-                        <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${a.status === 'Concluído' ? 'bg-emerald-100 text-emerald-800' : a.status === 'Cancelado' ? 'bg-rose-100 text-rose-800' : isBlocked ? 'bg-slate-200 text-slate-700' : 'bg-amber-100 text-amber-800'}">${a.status}</span>
-                    </td>
-                    <td class="px-2.5 py-2 text-right whitespace-nowrap space-x-1">
-                        ${isBlocked
-                            ? `<button type="button" onclick="removeBlockedSlot('${a.id}')" class="text-[10px] font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 px-2 py-1 rounded-md">Desbloquear</button>`
-                            : a.status === 'Agendado'
-                                ? `<button type="button" onclick="openChargeModal('${a.id}')" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded-md">Cobrar</button>
-                                   <button type="button" onclick="cancelAppointment('${a.id}')" class="text-[10px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-md">Cancelar</button>`
-                                : a.status === 'Concluído'
-                                    ? '<span class="text-[10px] text-warm-muted">Pago</span>'
-                                    : '<span class="text-[10px] text-rose-500">Cancelado</span>'}
-                    </td>
+                    <td class="px-2.5 py-2 font-semibold">${isBlocked ? '—' : fmtBRL(a.price)}</td>
+                    <td class="px-2.5 py-2"><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800">${a.status}</span></td>
+                    <td class="px-2.5 py-2 text-right whitespace-nowrap space-x-1">${isBlocked ? `<button type="button" onclick="removeBlockedSlot('${a.id}')" class="text-[10px] font-semibold bg-slate-200 px-2 py-1 rounded-md">Desbloquear</button>` : `${a.clientPhone ? `<button type="button" onclick="openWhatsApp('${a.clientPhone}', 'Olá, ${a.clientName.replace(/'/g, "\\'")}! Lembrete do seu horário no Salão da Lu às ${(a.datetime || '').slice(11, 16)}.')" class="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 p-1 rounded-md inline-flex items-center justify-center align-middle" title="WhatsApp"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>` : ''}<button type="button" onclick="editAppointment('${a.id}')" class="text-[10px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-1 rounded-md">Editar</button><button type="button" onclick="openChargeModal('${a.id}')" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md">Cobrar</button>`}</td>
                 </tr>`;
             }).join('') || '<tr><td colspan="6" class="p-4 text-center text-warm-muted">Sem agendamentos para o filtro selecionado.</td></tr>';
 
             // Clientes
-            const curMonth = String(new Date().getMonth() + 1).padStart(2, '0');
             document.getElementById('clients-grid').innerHTML = (state.clients || []).map((c) => {
-                const bdayMonth = (c.birthday || '').slice(5, 7);
-                const bdayFmt = c.birthday ? `${c.birthday.slice(8, 10)}/${c.birthday.slice(5, 7)}` : '';
-                const isBdayMonth = bdayMonth === curMonth;
-                return `
-                <div class="bg-white border border-salmon-100 rounded-2xl p-4 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <p class="font-semibold text-sm truncate">${c.name}</p>
-                        <p class="text-xs text-warm-muted truncate">${c.phone || 'Sem telefone'}</p>
-                        ${bdayFmt ? `<p class="text-[11px] mt-1 font-medium ${isBdayMonth ? 'text-salmon-700' : 'text-warm-muted'}">Aniversário: ${bdayFmt}${isBdayMonth ? ' 🎉' : ''}</p>` : ''}
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="editClient('${c.id}')" class="text-xs font-semibold text-salmon-700 bg-salmon-50 hover:bg-salmon-100 px-2.5 py-1.5 rounded-lg">Editar</button>
-                        <button type="button" onclick="deleteClient('${c.id}')" class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-lg">Excluir</button>
-                    </div>
+                const { day, month } = parseClientBirthday(c.birthday);
+                const bdayFmt = (day && month) ? `${day}/${month}` : '';
+                return `<div class="bg-white border border-salmon-100 rounded-2xl p-4 flex items-center justify-between gap-2">
+                    <div class="min-w-0"><p class="font-semibold text-sm truncate">${c.name}</p><p class="text-xs text-warm-muted truncate">${c.phone || 'Sem telefone'}</p>${bdayFmt ? `<p class="text-[11px] text-warm-muted mt-0.5">Aniversário: ${bdayFmt}</p>` : ''}</div>
+                    <div class="flex items-center gap-1.5 shrink-0">${c.phone ? `<button type="button" onclick="openWhatsApp('${c.phone}', 'Olá, ${c.name.replace(/'/g, "\\'")}!')" class="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 p-1.5 rounded-lg" title="WhatsApp"><i data-lucide="message-circle" class="w-4 h-4"></i></button>` : ''}<button type="button" onclick="editClient('${c.id}')" class="text-xs font-semibold text-salmon-700 bg-salmon-50 hover:bg-salmon-100 px-2.5 py-1.5 rounded-lg">Editar</button><button type="button" onclick="deleteClient('${c.id}')" class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-lg">Excluir</button></div>
                 </div>`;
             }).join('') || '<p class="text-sm text-warm-muted">Nenhuma cliente cadastrada.</p>';
 
             // Equipe
-            const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
             document.getElementById('team-grid').innerHTML = visibleProfs.map((p) => `
-                <div class="bg-white border border-salmon-100 rounded-2xl p-4 flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                        <p class="font-semibold text-warm-text truncate">${p.name}</p>
-                        <p class="text-xs text-warm-muted truncate">${p.email}</p>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <span class="text-xs font-bold text-salmon-700 bg-salmon-50 px-2.5 py-1 rounded-xl">${p.commission}%</span>
-                        ${isAdmin ? `
-                            <button type="button" onclick="editProf('${p.id}')" class="text-xs font-semibold text-salmon-700 bg-salmon-50 hover:bg-salmon-100 px-2.5 py-1 rounded-lg">Editar</button>
-                            <button type="button" onclick="deleteProf('${p.id}')" class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg">Excluir</button>
-                        ` : ''}
-                    </div>
+                <div class="bg-white border ${p.blocked ? 'border-rose-200 bg-rose-50/30' : 'border-salmon-100'} rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div class="min-w-0"><p class="font-semibold text-warm-text truncate">${p.name} ${p.blocked ? '<span class="text-[10px] font-bold text-rose-700 bg-rose-100 px-1.5 py-0.5 rounded ml-1">Acesso bloqueado</span>' : ''}</p><p class="text-xs text-warm-muted truncate">${p.email}</p></div>
+                    <div class="flex items-center gap-1.5 shrink-0"><span class="text-xs font-bold text-salmon-700 bg-salmon-50 px-2 py-1 rounded-xl">${p.commission}%</span>${isAdmin ? `<button type="button" onclick="toggleProfBlock('${p.id}')" title="${p.blocked ? 'Restaurar acesso' : 'Bloquear acesso'}" class="p-1.5 rounded-lg ${p.blocked ? 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100' : 'text-rose-600 bg-rose-50 hover:bg-rose-100'}"><i data-lucide="${p.blocked ? 'check-circle' : 'ban'}" class="w-4 h-4"></i></button><button type="button" onclick="editProf('${p.id}')" class="text-xs font-semibold text-salmon-700 bg-salmon-50 hover:bg-salmon-100 px-2 py-1 rounded-lg">Editar</button><button type="button" onclick="deleteProf('${p.id}')" class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-lg">Excluir</button>` : ''}</div>
                 </div>`).join('') || '<p class="text-sm text-warm-muted">Nenhuma profissional cadastrada.</p>';
 
-            // Serviços
+            // Serviços & Métodos de Cobrança
             document.getElementById('services-grid').innerHTML = (state.services || []).map((s) => `
-                <div class="bg-white border border-salmon-100 rounded-2xl p-4 flex items-center justify-between">
-                    <p class="font-semibold text-sm">${s.name}</p>
-                    <span class="text-sm font-bold text-salmon-700">${fmtBRL(s.price)}</span>
-                </div>`).join('');
+                <div class="bg-white border border-salmon-100 rounded-2xl p-4 flex items-center justify-between gap-2">
+                    <div class="min-w-0"><p class="font-semibold text-sm truncate">${s.name}</p><p class="text-sm font-bold text-salmon-700">${fmtBRL(s.price)}</p></div>
+                    <div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="editService('${s.id}')" class="text-xs font-semibold text-salmon-700 bg-salmon-50 hover:bg-salmon-100 px-2.5 py-1.5 rounded-lg">Editar</button><button type="button" onclick="deleteService('${s.id}')" class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-lg">Excluir</button></div>
+                </div>`).join('') || '<p class="text-sm text-warm-muted">Nenhum serviço cadastrado.</p>';
+
+            const pmGrid = document.getElementById('payment-methods-grid');
+            if (pmGrid) {
+                pmGrid.innerHTML = (state.paymentMethods || []).map((pm) => `
+                    <div class="bg-white border border-indigo-100 rounded-2xl p-4 flex items-center justify-between gap-2">
+                        <div class="min-w-0"><p class="font-semibold text-sm truncate">${pm.name || pm.type}</p><p class="text-[11px] text-warm-muted truncate">${[pm.type, pm.brand, pm.machine].filter(Boolean).join(' • ')} • Taxa: ${Number(pm.fee || 0).toFixed(2).replace('.', ',')}%</p></div>
+                        <div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="editPaymentMethod('${pm.id}')" class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">Editar</button><button type="button" onclick="deletePaymentMethod('${pm.id}')" class="text-xs font-semibold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">Excluir</button></div>
+                    </div>`).join('') || '<p class="text-sm text-warm-muted">Nenhum método cadastrado.</p>';
+            }
 
             // Caixa
-            document.getElementById('transactions-tbody').innerHTML = (state.transactions || []).slice().reverse().map((t) => `
+            const myProf = visibleProfs.find((p) => (p.email || '').toLowerCase() === (currentSession.email || '').toLowerCase());
+            const staffToDisplay = isAdmin ? visibleProfs : (myProf ? [myProf] : []);
+            const caixaKpis = document.getElementById('caixa-kpis');
+            if (caixaKpis) {
+                caixaKpis.innerHTML = `
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-4"><p class="text-[11px] font-semibold text-warm-muted">Entradas</p><p class="text-lg font-bold text-emerald-700 mt-1">${fmtBRL(rev)}</p></div>
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-4"><p class="text-[11px] font-semibold text-warm-muted">Saídas</p><p class="text-lg font-bold text-rose-600 mt-1">${fmtBRL(exp)}</p></div>
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-4"><p class="text-[11px] font-semibold text-warm-muted">Saldo Líquido</p><p class="text-lg font-bold text-warm-text mt-1">${fmtBRL(rev - exp)}</p></div>
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-4"><p class="text-[11px] font-semibold text-warm-muted">Comissões Pendentes</p><p class="text-lg font-bold text-indigo-700 mt-1">${fmtBRL(totalPendingComm)}</p></div>
+                `;
+            }
+            const caixaStaffGrid = document.getElementById('caixa-staff-grid');
+            if (caixaStaffGrid) {
+                caixaStaffGrid.innerHTML = staffToDisplay.map((p) => {
+                    const pending = getProfUnpaidItems(p.id).reduce((s, x) => s + x.remaining, 0);
+                    return `<div class="border border-salmon-100 rounded-xl p-3 flex items-center justify-between gap-2 bg-cream/60"><div><p class="font-semibold text-sm">${p.name}</p><p class="text-xs text-warm-muted">Pendente: <strong class="text-indigo-700">${fmtBRL(pending)}</strong></p></div>${isAdmin && pending > 0.009 ? `<button type="button" onclick="openPayStaffModal('${p.id}')" class="text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 rounded-lg">Pagar</button>` : ''}</div>`;
+                }).join('') || '<p class="text-xs text-warm-muted">Nenhuma profissional para exibir.</p>';
+            }
+
+            const caixaFilterSel = document.getElementById('caixa-prof-filter');
+            if (caixaFilterSel) {
+                caixaFilterSel.innerHTML = `<option value="all">Todos (Geral)</option>` + visibleProfs.map((p) => `<option value="${p.id}" ${p.id === caixaProfFilter ? 'selected' : ''}>${p.name}</option>`).join('');
+            }
+            const txList = (state.transactions || []).slice().reverse().filter((t) => {
+                if (caixaProfFilter === 'all') return true;
+                if (t.profId === caixaProfFilter || t.assistantProfId === caixaProfFilter) return true;
+                if (t.apptId) {
+                    const appt = (state.appointments || []).find((a) => a.id === t.apptId);
+                    return appt && (appt.profId === caixaProfFilter || appt.assistantProfId === caixaProfFilter);
+                }
+                return false;
+            });
+            lastCaixaRecords = txList;
+            const cSum = document.getElementById('caixa-filter-summary');
+            if (cSum) {
+                const ent = txList.filter((t) => t.type === 'entrada').reduce((s, t) => s + Number(t.amount || 0), 0);
+                const sai = txList.filter((t) => t.type === 'saida').reduce((s, t) => s + Number(t.amount || 0), 0);
+                cSum.textContent = `${txList.length} registro(s) • Entradas: ${fmtBRL(ent)} • Saídas: ${fmtBRL(sai)}`;
+            }
+            document.getElementById('transactions-tbody').innerHTML = txList.map((t) => `
                 <tr>
-                    <td class="px-3 py-2 text-warm-muted">${t.date ? `${t.date.slice(8, 10)}/${t.date.slice(5, 7)}` : '-'}</td>
-                    <td class="px-3 py-2 truncate">${t.description}</td>
+                    <td class="px-3 py-2 text-warm-muted whitespace-nowrap">${fmtTxDateTime(t)}</td>
+                    <td class="px-3 py-2">${t.description}</td>
                     <td class="px-3 py-2"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md ${t.type === 'entrada' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${t.type === 'entrada' ? 'Entrada' : 'Saída'}</span></td>
                     <td class="px-3 py-2 text-right font-semibold ${t.type === 'entrada' ? 'text-emerald-700' : 'text-rose-600'}">${fmtBRL(t.amount)}</td>
-                </tr>`).join('') || '<tr><td colspan="4" class="p-4 text-center text-warm-muted">Sem movimentações no caixa.</td></tr>';
+                    <td class="px-3 py-2 text-right"><div class="inline-flex flex-wrap justify-end gap-1">${Array.isArray(t.payoutDetails) ? `<button type="button" onclick="openStaffPayoutDetailWindow('${t.id}')" class="text-[10px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2 py-1 rounded-md">Ver detalhes</button>` : ''}${canUndoTransaction(t) ? `<button type="button" onclick="undoTransaction('${t.id}')" class="text-[10px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-md">Desfazer</button>` : ''}</div></td>
+                </tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-warm-muted">Sem movimentações no caixa.</td></tr>';
 
+            renderAtendese();
             if (window.lucide) lucide.createIcons();
+        }
+
+        function renderAtendese() {
+            const tbody = document.getElementById('atendese-tbody');
+            const summaryEl = document.getElementById('atendese-summary');
+            const profSel = document.getElementById('atendese-prof-filter');
+            const clientSel = document.getElementById('atendese-client-filter');
+            const presentClientSel = document.getElementById('atendese-present-client-filter');
+            if (!tbody || !summaryEl || !profSel || !clientSel || !presentClientSel) return;
+
+            renderAtendeseCalendar();
+
+            const prevProf = profSel.value;
+            const visibleProfs = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL);
+            profSel.innerHTML = `<option value="all">Todas</option>` + visibleProfs.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
+            if ([...profSel.options].some((o) => o.value === prevProf)) profSel.value = prevProf;
+
+            const prevClient = clientSel.value;
+            const clientNames = [...new Set([
+                ...(state.clients || []).map((c) => c.name),
+                ...(state.appointments || []).filter((a) => !a.isBlocked).map((a) => a.clientName)
+            ].filter(Boolean))].sort((a, b) => a.localeCompare(b));
+            clientSel.innerHTML = `<option value="all">Todas</option>` + clientNames.map((n) => `<option value="${n}">${n}</option>`).join('');
+            if ([...clientSel.options].some((o) => o.value === prevClient)) clientSel.value = prevClient;
+
+            const period = document.getElementById('atendese-period-filter')?.value || 'month';
+            const today = new Date();
+            const fmtISO = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+            const todayISO = fmtISO(today);
+            const yesterday = new Date(today); yesterday.setDate(today.getDate() - 1);
+            const yesterdayISO = fmtISO(yesterday);
+            const customStart = document.getElementById('atendese-start-date')?.value || '';
+            const customEnd = document.getElementById('atendese-end-date')?.value || '';
+
+            const baseRecords = (state.appointments || []).filter((a) => {
+                if (a.isBlocked || a.status === 'Bloqueado' || a.status === 'Cancelado') return false;
+                if (atendeseMode === 'prof' && profSel.value !== 'all' && a.profId !== profSel.value) return false;
+                if (atendeseMode === 'client' && clientSel.value !== 'all' && a.clientName !== clientSel.value) return false;
+                const d = (a.datetime || '').slice(0, 10);
+                if (!d) return false;
+                if (period === 'today') return d === todayISO;
+                if (period === 'yesterday') return d === yesterdayISO;
+                if (period === 'day') return d === (atendeseSelectedDate || todayISO);
+                if (period === 'month') return d.slice(0, 7) === todayISO.slice(0, 7);
+                if (period === '7d' || period === '15d' || period === '30d') {
+                    const days = Number(period.replace('d', ''));
+                    const start = new Date(today); start.setDate(today.getDate() - (days - 1));
+                    return d >= fmtISO(start) && d <= todayISO;
+                }
+                if (period === 'custom') {
+                    if (customStart && d < customStart) return false;
+                    if (customEnd && d > customEnd) return false;
+                    return true;
+                }
+                return true;
+            });
+
+            const prevPresent = presentClientSel.value || 'all';
+            const presentNames = [...new Set(baseRecords.map((a) => a.clientName).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+            presentClientSel.innerHTML = `<option value="all">Todas (${presentNames.length})</option>` + presentNames.map((n) => `<option value="${n}">${n}</option>`).join('');
+            if ([...presentClientSel.options].some((o) => o.value === prevPresent)) {
+                presentClientSel.value = prevPresent;
+            } else {
+                presentClientSel.value = 'all';
+            }
+
+            const records = baseRecords
+                .filter((a) => presentClientSel.value === 'all' || a.clientName === presentClientSel.value)
+                .sort((a, b) => (b.datetime || '').localeCompare(a.datetime || ''));
+
+            lastAtendeseRecords = records;
+
+            const totalPaid = records.reduce((s, a) => s + Number(a.status === 'Concluído' ? (a.paidAmount || a.price || 0) : (a.paidAmount || 0)), 0);
+            const totalPending = records.filter((a) => a.status === 'Ficha' || a.status === 'Fixa').reduce((s, a) => s + Math.max(0, Number(a.price || 0) - Number(a.paidAmount || 0)), 0);
+            const totalGeneral = records.reduce((s, a) => s + Number(a.price || 0), 0);
+
+            summaryEl.innerHTML = `
+                <div class="bg-cream rounded-xl p-2"><p class="text-[10px] text-warm-muted">Registros</p><p class="font-bold text-sm">${records.length}</p></div>
+                <div class="bg-emerald-50 rounded-xl p-2"><p class="text-[10px] text-emerald-700">Pago</p><p class="font-bold text-sm text-emerald-800">${fmtBRL(totalPaid)}</p></div>
+                <div class="bg-amber-50 rounded-xl p-2"><p class="text-[10px] text-amber-700">Em aberto (Ficha)</p><p class="font-bold text-sm text-amber-900">${fmtBRL(totalPending)}</p></div>
+                <div class="bg-salmon-50 rounded-xl p-2"><p class="text-[10px] text-salmon-700">Total</p><p class="font-bold text-sm text-salmon-800">${fmtBRL(totalGeneral)}</p></div>
+            `;
+
+            const fmtShortBR = (iso) => iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '—';
+            tbody.innerHTML = records.map((a) => {
+                const isFixa = a.status === 'Ficha' || a.status === 'Fixa';
+                const isPaid = a.status === 'Concluído';
+                const paidVal = Number(a.paidAmount || 0);
+                const remVal = Math.max(0, Number(a.price || 0) - paidVal);
+                return `
+                <tr class="${isFixa ? 'bg-amber-50/50' : ''}">
+                    <td class="px-2.5 py-2 whitespace-nowrap font-medium">${fmtDateTimeShort(a.datetime)}</td>
+                    <td class="px-2.5 py-2">
+                        <div class="font-semibold truncate">${a.clientName}</div>
+                        <div class="text-[11px] text-warm-muted truncate">${a.serviceName}</div>
+                        ${a.assistantProfName ? `<div class="text-[10px] font-medium text-indigo-700 truncate">Auxiliar: ${a.assistantProfName} (${fmtBRL(a.assistantAmount || 0)})</div>` : ''}
+                    </td>
+                    <td class="px-2.5 py-2 hidden sm:table-cell truncate">${a.profName}</td>
+                    <td class="px-2.5 py-2 text-[10px] text-warm-muted">
+                        <div>Cob: ${fmtShortBR(a.billedDate || (a.datetime || '').slice(0, 10))}</div>
+                        <div>Pgto: ${a.paidDate ? `${(a.paidTime || fmtTimeFromTS(a.lastChargeAt)) ? `${a.paidTime || fmtTimeFromTS(a.lastChargeAt)} - ` : ''}${fmtShortBR(a.paidDate)}` : '—'}</div>
+                    </td>
+                    <td class="px-2.5 py-2">
+                        <div class="font-semibold">${fmtBRL(a.price)}</div>
+                        ${paidVal > 0 && isFixa ? `<div class="text-[10px] text-emerald-700">Pago: ${fmtBRL(paidVal)}</div>` : ''}
+                    </td>
+                    <td class="px-2.5 py-2">
+                        <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${isPaid ? 'bg-emerald-100 text-emerald-800' : isFixa ? 'bg-amber-200 text-amber-900' : 'bg-slate-100 text-slate-700'}">${isPaid ? 'Quitado' : isFixa ? 'Ficha' : a.status}</span>
+                    </td>
+                    <td class="px-2.5 py-2 text-right whitespace-nowrap space-x-1">
+                        ${(isFixa || a.status === 'Agendado')
+                            ? `<button type="button" onclick="openChargeModal('${a.id}')" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded-md">Cobrar${remVal < a.price && isFixa ? ' rest.' : ''}</button>`
+                            : (a.lastChargeTxId && canUndoTransaction((state.transactions || []).find((t) => t.id === a.lastChargeTxId)))
+                                ? `<button type="button" onclick="undoTransaction('${a.lastChargeTxId}')" class="text-[10px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-md">Desfazer</button>`
+                                : '<span class="text-[10px] text-warm-muted">Quitado</span>'}
+                    </td>
+                </tr>`;
+            }).join('') || '<tr><td colspan="7" class="p-4 text-center text-warm-muted">Nenhum atendimento encontrado para os filtros selecionados.</td></tr>';
         }
 
         window.renderAll = renderAll;
         window.addEventListener('DOMContentLoaded', () => {
+            populateBirthdayDaySelect();
             loadState();
             renderAll();
         });
@@ -1286,10 +2872,13 @@
         }
 
         window.signInWithGoogle = async function () {
+            const statusEl = document.getElementById('app-status-text');
+            if (statusEl) statusEl.textContent = 'Abrindo login do Google...';
             try {
                 await signInWithPopup(auth, provider);
             } catch (err) {
                 console.error(err);
+                if (statusEl) statusEl.textContent = 'Aguardando autenticação...';
                 if (err?.code === 'auth/unauthorized-domain') {
                     showLoginError(`Domínio não autorizado (${window.location.hostname}). Adicione em Firebase Authentication → Domínios autorizados.`);
                 } else if (err?.code !== 'auth/popup-closed-by-user') {
@@ -1318,28 +2907,27 @@
             const normalized = (email || '').trim().toLowerCase();
             if (!normalized || !auth.currentUser?.email) return;
             try {
-                await setDoc(doc(db, 'usuarios_autorizados', normalized), {
-                    role: (role || 'staff').toLowerCase(),
-                    updatedAt: new Date().toISOString()
-                });
+                await setDoc(doc(db, 'usuarios_autorizados', normalized), { role });
             } catch (err) {
-                console.error('Erro ao autorizar usuário no Firestore:', err);
+                console.error('Erro ao sincronizar usuário autorizado:', err);
             }
         };
 
         window.removeAuthorizedUser = async function (email) {
             const normalized = (email || '').trim().toLowerCase();
-            if (!normalized || ADMIN_EMAILS.includes(normalized) || !auth.currentUser?.email) return;
+            if (!normalized || !auth.currentUser?.email) return;
             try {
                 await deleteDoc(doc(db, 'usuarios_autorizados', normalized));
             } catch (err) {
-                console.error('Erro ao remover autorização no Firestore:', err);
+                console.error('Erro ao remover usuário autorizado:', err);
             }
         };
 
         onAuthStateChanged(auth, async (user) => {
             if (unsubscribeState) { unsubscribeState(); unsubscribeState = null; }
+            const statusEl = document.getElementById('app-status-text');
             if (!user?.email) {
+                if (statusEl) statusEl.textContent = 'Pronto para entrar.';
                 document.getElementById('login-screen')?.classList.remove('hidden');
                 return;
             }
