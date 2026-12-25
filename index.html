@@ -202,7 +202,7 @@
                         <p id="kpi-noshows-month" class="text-[10px] text-warm-muted mt-0.5">0 faltas no mês</p>
                     </div>
                     <div class="bg-white border border-salmon-100 rounded-2xl p-3.5">
-                        <p class="text-[11px] font-semibold text-warm-muted">Clientes</p>
+                        <p class="text-[11px] font-semibold text-warm-muted">Atendimentos hoje</p>
                         <p id="kpi-clients" class="text-lg font-bold text-warm-text mt-0.5">0</p>
                     </div>
                     <div class="bg-white border border-salmon-100 rounded-2xl p-3.5">
@@ -244,7 +244,8 @@
                         <p class="text-[11px] text-warm-muted">Filtre por dia, semana ou mês, veja feriados (Guaíba/RS) e bloqueios</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="openModal('modal-block')" class="bg-slate-700 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition">
+                        <button type="button" onclick="abrirLembretes()" class="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">Lembretes</button>
+<button type="button" onclick="openModal('modal-block')" class="bg-slate-700 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition">
                             Bloquear horário
                         </button>
                         <button type="button" onclick="openModal('modal-appointment')" class="bg-salmon-600 hover:bg-salmon-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition">
@@ -565,7 +566,7 @@
             <input id="appt-edit-id" type="hidden">
             <div class="relative space-y-1">
                 <label for="appt-client" class="block text-xs font-semibold text-warm-muted">Cliente</label>
-                <input id="appt-client" autocomplete="off" required oninput="checkClientRegistration(); renderClientSuggestions()" onfocus="renderClientSuggestions()" onblur="setTimeout(() => document.getElementById('appt-client-suggestions')?.classList.add('hidden'), 150)" placeholder="Digite ou selecione a cliente..." class="w-full border border-salmon-200 rounded-xl px-3.5 py-2 text-sm">
+                <input id="appt-client" autocomplete="off" required oninput="this.dataset.clientId = ''; checkClientRegistration(); renderClientSuggestions()" onfocus="renderClientSuggestions()" onblur="setTimeout(() => document.getElementById('appt-client-suggestions')?.classList.add('hidden'), 150)" placeholder="Digite ou selecione a cliente..." class="w-full border border-salmon-200 rounded-xl px-3.5 py-2 text-sm">
                 <div id="appt-client-suggestions" class="hidden absolute z-20 left-0 right-0 bg-white border border-salmon-200 rounded-xl shadow-lg max-h-48 overflow-y-auto divide-y divide-salmon-50 text-xs"></div>
             </div>
             <div id="appt-new-client-phone-wrap" class="hidden space-y-2 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
@@ -646,7 +647,8 @@
             <div id="appt-preview" class="text-xs font-semibold text-salmon-700 bg-salmon-50 rounded-xl px-3 py-2"></div>
             <div class="flex justify-end gap-2 pt-1">
                 <button type="button" onclick="closeModal('modal-appointment')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
-                <button id="appt-submit-btn" type="submit" class="px-4 py-2 text-sm font-semibold bg-salmon-600 hover:bg-salmon-700 text-white rounded-xl">Agendar & WhatsApp</button>
+                <button data-sem-zap="1" id="appt-submit-sem" type="submit" class="px-4 py-2 text-sm font-semibold bg-salmon-600 hover:bg-salmon-700 text-white rounded-xl">Agendar</button>
+<button id="appt-submit-btn" type="submit" class="px-4 py-2 text-sm font-semibold bg-salmon-600 hover:bg-salmon-700 text-white rounded-xl">Agendar &amp; WhatsApp</button>
             </div>
         </form>
     </div>
@@ -735,7 +737,8 @@
             <div id="charge-total-preview" class="text-sm font-bold text-emerald-700 bg-emerald-50 rounded-xl px-3 py-2.5 text-center"></div>
             <div class="flex justify-end gap-2">
                 <button type="button" onclick="closeModal('modal-charge')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
-                <button type="submit" class="px-4 py-2 text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl">Confirmar Recebimento</button>
+                <button data-sem-zap="1" type="submit" class="px-4 py-2 text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl">Só confirmar</button>
+<button type="submit" class="px-4 py-2 text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl">Confirmar &amp; WhatsApp</button>
             </div>
         </form>
     </div>
@@ -764,7 +767,8 @@
         <form onsubmit="saveClient(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-3.5 shadow-xl">
             <h3 id="modal-client-title" class="font-bold text-lg">Nova Cliente</h3>
             <input id="client-id" type="hidden">
-            <input id="client-name" required placeholder="Nome completo" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            <input id="client-apelido" maxlength="30" placeholder="Apelido (só a equipe vê)" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm mb-2">
+<input id="client-name" required placeholder="Nome completo" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
             <input id="client-phone" required placeholder="WhatsApp (ex.: 51999999999)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
             <div class="grid grid-cols-2 gap-2">
                 <select id="client-birth-day" class="border border-salmon-200 rounded-xl px-3 py-2 text-sm bg-white"><option value="">Dia (opcional)</option></select>
@@ -868,6 +872,7 @@
     <div id="modal-expense" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
         <form onsubmit="saveExpense(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
             <h3 class="font-bold text-lg">Lançar Despesa / Vale</h3>
+            <input id="expense-date" type="date" title="Data (vazio = hoje)" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm">
             <input id="expense-desc" required placeholder="Descrição (ex.: Compra de esmaltes, vale, produto)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
             <input id="expense-amount" type="number" step="0.01" min="0" required placeholder="Valor (R$)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
             <div class="space-y-1">
@@ -1158,7 +1163,7 @@
             return {
                 clients: [],
                 professionals: [
-                    { id: 'p1', name: 'Luciene', email: 'salaodaluguaiba@gmail.com', commission: 100, role: 'admin', blocked: false }
+                    { id: 'p1', name: 'Eloisa', email: 'salaodaluguaiba@gmail.com', commission: 100, role: 'admin', blocked: false }
                 ],
                 services: [
                     { id: 's1', name: 'Corte Feminino', price: 70 },
@@ -1225,19 +1230,20 @@
             const address = (document.getElementById('client-address')?.value || '').trim();
 
             if (!Array.isArray(state.clients)) state.clients = [];
-            if (state.clients.some((c) => c.id !== id && (c.name || '').toLowerCase() === name.toLowerCase())) { showToast('Já existe cliente com esse nome.', 'error'); return; }
+            if (state.clients.some((c) => c.id !== id && (c.name || '').toLowerCase() === name.toLowerCase())) { showToast('Já existe cliente com esse nome. Diferencie com sobrenome ou apelido.', 'error'); return; }
             const keys = ['clients'];
             if (id) {
                 const c = state.clients.find((x) => x.id === id);
                 if (c) {
                     const antigo = (c.name || '').toLowerCase();
                     state.appointments.forEach((a) => { if (!a.isBlocked && (a.clientName || '').toLowerCase() === antigo) { a.clientName = name; a.clientPhone = validPhone; } });
+                    c.apelido = limpar((document.getElementById('client-apelido')?.value || '').trim());
                     const nasc = birthday && (c.birthday || '').endsWith(birthday) ? c.birthday : birthday;
                     Object.assign(c, { name, phone: validPhone, birthday: nasc, address });
                     keys.push('appointments');
                 }
             } else {
-                state.clients.push({ id: uid(), name, phone: validPhone, birthday, address });
+                state.clients.push({ apelido: limpar((document.getElementById('client-apelido')?.value || '').trim()), id: uid(), name, phone: validPhone, birthday, address });
             }
             if (document.getElementById('client-id')) document.getElementById('client-id').value = '';
             e.target.reset();
@@ -1258,6 +1264,7 @@
             if (document.getElementById('client-birth-month')) document.getElementById('client-birth-month').value = month;
             if (document.getElementById('client-address')) document.getElementById('client-address').value = c.address || '';
             document.getElementById('modal-client-title').textContent = 'Editar Cliente';
+            document.getElementById('client-apelido').value = c.apelido || '';
             openModal('modal-client');
         }
 
@@ -1320,6 +1327,10 @@
             if (id) {
                 const p = state.professionals.find((x) => x.id === id);
                 if (p && p.email && p.email.toLowerCase() !== email) window.removeAuthorizedUser?.(p.email);
+                if (p && p.name !== name) {
+                    state.appointments.forEach((a) => { if (a.profId === p.id) a.profName = name; if (a.assistantProfId === p.id) a.assistantProfName = name; });
+                    state.transactions.forEach((t) => { if (t.profId === p.id) t.profName = name; if (t.assistantProfId === p.id) t.assistantProfName = name; });
+                }
                 if (p) { p.name = name; p.email = email; p.phone = phone; p.commission = commission; p.role = role; }
             } else {
                 state.professionals.push({ id: uid(), name, email, phone, commission, role, blocked: false });
@@ -1327,7 +1338,7 @@
             if (document.getElementById('prof-id')) document.getElementById('prof-id').value = '';
             e.target.reset();
             closeModal('modal-prof');
-            saveState(['professionals']);
+            saveState(['professionals', 'appointments', 'transactions']);
             const bloqueada = state.professionals.some((x) => (x.email || '').toLowerCase() === email && x.blocked);
             if (!bloqueada && email && typeof window.syncAuthorizedUser === 'function') window.syncAuthorizedUser(email, role);
             showToast(id ? 'Profissional atualizada!' : 'Profissional cadastrada!');
@@ -1401,7 +1412,7 @@
             return { day: '', month: '' };
         }
 
-        function isClientBirthdayOn(clientName, isoDate) {
+        function isClientBirthdayOn(clientName, isoDate, phone) {
             const targetName = (clientName || '').trim().toLowerCase();
             if (!targetName || !isoDate) return false;
             const dateStr = String(isoDate).trim();
@@ -1412,7 +1423,7 @@
                 ? dateStr.slice(8, 10)
                 : (dateStr.length === 5 && dateStr[2] === '-' ? dateStr.slice(3, 5) : '');
             if (!targetMonth || !targetDay) return false;
-            const client = (state.clients || []).find((c) => (c.name || '').trim().toLowerCase() === targetName);
+            const client = phone ? (state.clients || []).find((c) => (c.name || '').trim().toLowerCase() === targetName && c.phone === phone) : acharCliente(clientName);
             if (!client || !client.birthday) return false;
             const { day, month } = parseClientBirthday(client.birthday);
             return day === targetDay && month === targetMonth;
@@ -1648,7 +1659,65 @@
             }
         }
 
-        function getClientPendingDebt(clientName) {
+        function comApelido(nome) {
+            const ap = (state.clients || []).find((c) => (c.name || '').toLowerCase() === (nome || '').toLowerCase())?.apelido;
+            return ap ? `${nome} (${ap})` : (nome || '');
+        }
+
+        function infoLembrete(g) {
+            const u = g.filter((x) => x.lembreteEm).sort((a, b) => b.lembreteEm - a.lembreteEm)[0];
+            if (!u) return '';
+            const d = new Date(u.lembreteEm), n = (v) => String(v).padStart(2, '0');
+            return `<p class="text-[11px] text-emerald-700">Lembrete aberto em ${n(d.getDate())}/${n(d.getMonth() + 1)} às ${n(d.getHours())}:${n(d.getMinutes())} por ${u.lembretePor || '—'}</p>`;
+        }
+
+        function abrirLembretes(dia) {
+            if (!dia) { const d = new Date(`${getTodayISO()}T12:00:00`); d.setDate(d.getDate() + 1); dia = d.toISOString().slice(0, 10); }
+            let box = document.getElementById('modal-lembretes');
+            if (!box) {
+                box = document.createElement('div');
+                box.id = 'modal-lembretes';
+                box.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4';
+                document.body.appendChild(box);
+            }
+            const meu = getCurrentUserProf()?.id;
+            const grupos = {};
+            state.appointments
+                .filter((a) => !a.isBlocked && a.status === 'Agendado' && a.clientPhone && (a.datetime || '').startsWith(dia) && (isCurrentUserAdmin() || a.profId === meu))
+                .sort((a, b) => a.datetime.localeCompare(b.datetime))
+                .forEach((a) => (grupos[a.clientPhone + a.clientName] ||= []).push(a));
+            const linhas = Object.values(grupos).map((g) => {
+                const a = g[0], enviado = g.every((x) => x.lembreteEm);
+                return `<div class="flex items-center justify-between gap-2 py-2 border-b border-slate-100">
+                    <div><p class="font-semibold">${a.datetime.slice(11, 16)} • ${comApelido(a.clientName)}</p><p class="text-xs text-slate-500">${g.map((x) => x.serviceName).join(', ')}</p>${infoLembrete(g)}</div>
+                    <button type="button" onclick="enviarLembrete('${a.id}', '${dia}')" class="text-xs font-semibold px-3 py-1.5 rounded-lg ${enviado ? 'bg-slate-100 text-slate-500' : 'bg-emerald-600 text-white'}">${enviado ? 'Reenviar ✓' : 'Enviar'}</button></div>`;
+            }).join('');
+            box.innerHTML = `<div class="bg-white rounded-2xl p-4 w-full max-w-md max-h-[80vh] overflow-y-auto text-sm">
+                <div class="flex justify-between items-center mb-2"><p class="font-bold">Lembretes por WhatsApp</p><button type="button" onclick="document.getElementById('modal-lembretes').remove()">Fechar</button></div>
+                <input type="date" value="${dia}" onchange="abrirLembretes(this.value)" class="border border-slate-200 rounded-lg px-2 py-1 mb-2">
+                ${linhas || '<p class="py-3 text-slate-500">Nenhum agendamento nesta data.</p>'}</div>`;
+        }
+
+        function enviarLembrete(id, dia) {
+            const a = state.appointments.find((x) => x.id === id);
+            if (!a) return;
+            dia = dia || a.datetime.slice(0, 10);
+            let g = state.appointments.filter((x) => !x.isBlocked && x.status === 'Agendado' && x.clientPhone === a.clientPhone && x.clientName === a.clientName && (x.datetime || '').startsWith(dia)).sort((x, y) => x.datetime.localeCompare(y.datetime));
+            if (!g.length) g = [a];
+            openWhatsApp(a.clientPhone, `Olá, ${a.clientName}! Lembrete do seu horário no Salão da Lu em ${dia.slice(8, 10)}/${dia.slice(5, 7)} às ${g[0].datetime.slice(11, 16)}.`);
+            const quem = limpar(getCurrentUserProf()?.name || currentSession?.email || 'Sistema');
+            g.forEach((x) => { x.lembreteEm = Date.now(); x.lembretePor = quem; });
+            saveState(['appointments']);
+            if (document.getElementById('modal-lembretes')) abrirLembretes(dia);
+        }
+
+        function acharCliente(nome) {
+            const iguais = (state.clients || []).filter((c) => (c.name || '').trim().toLowerCase() === (nome || '').trim().toLowerCase());
+            if (iguais.length < 2) return iguais[0] || null;
+            return iguais.find((c) => c.id === document.getElementById('appt-client')?.dataset.clientId) || null;
+        }
+
+        function getClientPendingDebt(clientName, phone = acharCliente(clientName)?.phone) {
             const target = (clientName || '').trim().toLowerCase();
             if (!target) return 0;
             return (state.appointments || [])
@@ -1706,16 +1775,20 @@
                 return;
             }
             box.innerHTML = list.map((c) => `
-                <button type="button" onmousedown="selectClientSuggestion('${c.name.replace(/'/g, "\\'")}')" class="w-full text-left px-3 py-2 hover:bg-salmon-50 flex items-center justify-between gap-2">
-                    <span class="font-semibold text-warm-text truncate">${c.name}</span>
+                <button type="button" onmousedown="selectClientSuggestion('${c.id}')" class="w-full text-left px-3 py-2 hover:bg-salmon-50 flex items-center justify-between gap-2">
+                    <span class="font-semibold text-warm-text truncate">${comApelido(c.name)}</span>
                     <span class="text-[10px] text-warm-muted shrink-0">${c.phone || ''}</span>
                 </button>
             `).join('');
             box.classList.remove('hidden');
         }
 
-        function selectClientSuggestion(name) {
+        function selectClientSuggestion(id) {
             const input = document.getElementById('appt-client');
+            const c = state.clients.find((x) => x.id === id);
+            if (!c) return;
+            const name = c.name;
+            if (input) input.dataset.clientId = id;
             const box = document.getElementById('appt-client-suggestions');
             if (input) input.value = name;
             if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
@@ -1818,6 +1891,7 @@
         }
 
         function saveAppointment(e) {
+            const enviarZap = !e?.submitter?.dataset?.semZap;
             e.preventDefault();
             const editId = document.getElementById('appt-edit-id')?.value || '';
             const clientName = limpar(document.getElementById('appt-client').value.trim());
@@ -1859,7 +1933,11 @@
             });
             if (ocupado && !confirm(`${ocupado.profName} já atende ${ocupado.clientName} nesse horário. Agendar mesmo assim?`)) return;
 
-            let client = (state.clients || []).find((c) => c.name.toLowerCase() === clientName.toLowerCase());
+            let client = acharCliente(clientName);
+            if (!client && state.clients.some((c) => (c.name || '').toLowerCase() === clientName.toLowerCase())) {
+                showToast('Há mais de uma cliente com esse nome. Escolha na lista pelo telefone.', 'error');
+                return;
+            }
             let clientPhone = client?.phone || '';
             let createdNewClient = false;
             if (!client) {
@@ -1883,6 +1961,8 @@
 
             if (editId) {
                 const existing = (state.appointments || []).find((a) => a.id === editId);
+                const antes = existing?.datetime;
+                if (existing && antes !== datetime) existing.lembreteEm = 0;
                 if (existing) {
                     itemRows.forEach((row, idx) => {
                         const srv = (state.services || []).find((s) => s.id === row.querySelector('.appt-item-service')?.value);
@@ -1926,6 +2006,9 @@
                 closeModal('modal-appointment');
                 saveState(createdNewClient ? ['appointments', 'clients'] : ['appointments']);
                 showToast('Agendamento atualizado!');
+                if (antes && antes !== datetime && clientPhone) {
+                    if (enviarZap) openWhatsApp(clientPhone, `Olá, ${clientName}! Seu horário no Salão da Lu foi remarcado de ${fmtDateTimeShort(antes)} para ${fmtDateTimeShort(datetime)}.`);
+                }
                 return;
             }
 
@@ -1963,7 +2046,7 @@
             saveState(createdNewClient ? ['appointments', 'clients'] : ['appointments']);
             showToast('Agendamento salvo!');
             if (clientPhone) {
-                openWhatsApp(clientPhone, `Olá, ${clientName}! Seu agendamento no Salão da Lu foi confirmado para ${fmtDateTimeShort(datetime)}.\n\n(${createdNames.join(', ') || 'Serviço'} • ${fmtDuration(duration)})`);
+                if (enviarZap) openWhatsApp(clientPhone, `Olá, ${clientName}! Seu agendamento no Salão da Lu foi confirmado para ${fmtDateTimeShort(datetime)}.\n\n(${createdNames.join(', ') || 'Serviço'} • ${fmtDuration(duration)})`);
             }
         }
 
@@ -1972,8 +2055,10 @@
             if (!a) return;
             document.getElementById('appt-edit-id').value = a.id;
             document.getElementById('modal-appointment-title').textContent = 'Editar Agendamento';
-            document.getElementById('appt-submit-btn').textContent = 'Salvar Alterações';
+            document.getElementById('appt-submit-btn').textContent = 'Salvar & WhatsApp';
+            document.getElementById('appt-submit-sem').textContent = 'Salvar';
             document.getElementById('appt-client').value = a.clientName || '';
+            document.getElementById('appt-client').dataset.clientId = state.clients.find((c) => c.name === a.clientName && c.phone === a.clientPhone)?.id || '';
             document.getElementById('appt-datetime').value = a.datetime || `${getTodayISO()}T09:00`;
             document.getElementById('appt-payment').value = a.paymentMethod || 'Pix';
             document.getElementById('appt-notes').value = a.notes || '';
@@ -2041,9 +2126,20 @@
             showToast('Horário desbloqueado.');
         }
 
+        const podeDesfazerFicha = (a) => a.status === 'Ficha' && !Number(a.paidAmount || 0) && Date.now() - Number(a.fichaAt || 0) <= 3600000;
+        const botaoDesfazerFicha = (a) => podeDesfazerFicha(a) ? `<button type="button" onclick="desfazerFicha('${a.id}')" class="text-[10px] font-semibold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">Desfazer ficha</button>` : '';
+        function desfazerFicha(id) {
+            const appt = state.appointments.find((a) => a.id === id);
+            if (!appt || !podeDesfazerFicha(appt)) { showToast('O prazo de 1h para desfazer a ficha terminou.', 'error'); renderAll(); return; }
+            Object.assign(appt, { status: 'Agendado', fichaAt: 0, billedDate: '', billedTime: '' });
+            saveState(['appointments']);
+            showToast('Ficha desfeita.');
+        }
+
         function markAsFicha(id) {
             const appt = (state.appointments || []).find((a) => a.id === id);
             if (!appt) return;
+            appt.fichaAt = Date.now();
             appt.status = 'Ficha';
             if (!appt.billedDate) appt.billedDate = getTodayISO();
             if (!appt.billedTime) appt.billedTime = getNowTimeHHMM();
@@ -2051,16 +2147,29 @@
             showToast(`Atendimento de ${appt.clientName} enviado para Ficha (Atende-se).`);
         }
 
-        function cancelAppointment(id) {
+        function cancelAppointment(id, avisar) {
+            if (avisar === undefined) {
+                const box = document.createElement('div');
+                box.id = 'modal-cancelar';
+                box.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4';
+                box.innerHTML = `<div class="bg-white rounded-2xl p-4 w-full max-w-xs text-sm space-y-2"><p class="font-bold">Cancelar este agendamento?</p>
+                    <button type="button" class="w-full py-2 rounded-xl bg-rose-600 text-white font-semibold">Cancelar &amp; WhatsApp</button>
+                    <button type="button" class="w-full py-2 rounded-xl border border-rose-300 text-rose-700 font-semibold">Só cancelar</button>
+                    <button type="button" class="w-full py-2 text-slate-500">Voltar</button></div>`;
+                box.querySelectorAll('button').forEach((b, i) => { b.onclick = () => { box.remove(); if (i < 2) cancelAppointment(id, i === 0); }; });
+                document.body.appendChild(box);
+                return;
+            }
             const appt = (state.appointments || []).find((a) => a.id === id);
             if (!appt) return;
+            if (Number(appt.paidAmount || 0) > 0) { showToast('Há pagamento registrado: estorne no Caixa antes.', 'error'); return; }
             const myProf = getCurrentUserProf();
             appt.status = 'Cancelado';
             appt.canceledAt = `${getTodayISO()}T${getNowTimeHHMM()}`;
             appt.canceledBy = myProf?.name || currentSession.email || 'Sistema';
             saveState(['appointments']);
             showToast('Agendamento cancelado.');
-            if (appt.clientPhone) {
+            if (avisar && appt.clientPhone) {
                 openWhatsApp(appt.clientPhone, `Olá, ${appt.clientName}. Seu horário no Salão da Lu (${fmtDateTimeShort(appt.datetime)}) foi cancelado.`);
             }
         }
@@ -2068,6 +2177,7 @@
         function markNoShow(id) {
             const appt = (state.appointments || []).find((a) => a.id === id);
             if (!appt) return;
+            if (Number(appt.paidAmount || 0) > 0) { showToast('Há pagamento registrado: estorne no Caixa antes.', 'error'); return; }
             const myProf = getCurrentUserProf();
             appt.status = 'Não compareceu';
             appt.noShowAt = `${getTodayISO()}T${getNowTimeHHMM()}`;
@@ -2275,6 +2385,7 @@
         }
 
         function confirmCharge(e) {
+            const enviarZap = !e?.submitter?.dataset?.semZap;
             e.preventDefault();
             const appt = (state.appointments || []).find((a) => a.id === document.getElementById('charge-appt-id').value);
             if (!appt) return;
@@ -2338,7 +2449,7 @@
             state.transactions.push({
                 id: txId, date: getTodayISO(), time: nowTime, createdAt: paidAt,
                 description: `${appt.serviceName} - ${appt.clientName} (${method}${remainingAfter > 0.01 ? ' • Parcial' : ''})${assistTag}`,
-                type: 'entrada', amount: Number(net.toFixed(2)), charged: Number(charged.toFixed(2)),
+                type: 'entrada', paymentMethod: method, amount: Number(net.toFixed(2)), charged: Number(charged.toFixed(2)),
                 apptId: appt.id, profId: appt.profId || '', payAmount: Number(payNow.toFixed(2)),
                 assistantProfId: assistProf?.id || '', assistantProfName: assistProf?.name || '', assistantAmount: Number(assistAmount.toFixed(2))
             });
@@ -2361,7 +2472,7 @@
                     `• Forma de pagamento: ${method}`,
                     `*Total cobrado agora: ${fmtBRL(charged)}*`
                 ];
-                openWhatsApp(appt.clientPhone, lines.join('\n'));
+                if (enviarZap) openWhatsApp(appt.clientPhone, lines.join('\n'));
             }
         }
 
@@ -2393,6 +2504,7 @@
                 showToast('Acesso restrito ao administrador.', 'error');
                 tab = 'dashboard';
             }
+            sessionStorage.setItem('salao_aba', tab);
             document.getElementById('mobile-more-menu')?.classList.add('hidden');
             document.querySelectorAll('.tab-section').forEach((s) => s.classList.add('hidden'));
             document.getElementById(`tab-${tab}`)?.classList.remove('hidden');
@@ -2455,6 +2567,7 @@
                 if (document.getElementById('appt-client-address')) document.getElementById('appt-client-address').value = '';
                 if (document.getElementById('modal-appointment-title')) document.getElementById('modal-appointment-title').textContent = 'Novo Agendamento';
                 if (document.getElementById('appt-submit-btn')) document.getElementById('appt-submit-btn').textContent = 'Agendar & WhatsApp';
+            if (document.getElementById('appt-submit-sem')) document.getElementById('appt-submit-sem').textContent = 'Agendar';
                 const container = document.getElementById('appt-items-container');
                 const preferredProfId = (agendaProfFilter && agendaProfFilter !== 'all')
                     ? agendaProfFilter
@@ -2530,13 +2643,15 @@
             document.getElementById('charge-assistant-wrap')?.classList.toggle('hidden', !checked);
         }
 
-        function openModalAtTime(isoDate, hourStr) {
+        function openModalAtTime(isoDate, hourStr, profId) {
             const dtEl = document.getElementById('appt-datetime');
             if (dtEl) {
                 dtEl.value = `${isoDate}T${hourStr}`;
                 dtEl.dataset.fromSlot = '1';
             }
             openModal('modal-appointment');
+            const sel = document.querySelector('#appt-items-container .appt-item-prof');
+            if (profId && sel) { sel.value = profId; updateAppointmentPreview(); }
         }
 
         function closeModal(id) {
@@ -2544,6 +2659,7 @@
             el?.classList.add('hidden');
             el?.classList.remove('flex');
             const form = el?.querySelector('form');
+            if (id === 'modal-appointment') delete document.getElementById('appt-client').dataset.clientId;
             if (id === 'modal-prof') {
                 if (document.getElementById('prof-id')) document.getElementById('prof-id').value = '';
                 form?.reset();
@@ -2581,6 +2697,7 @@
             const ONE_WEEK = 7 * 24 * 60 * 60 * 1000;
             if (tx.type === 'entrada' && tx.apptId) return elapsed <= ONE_HOUR;
             if (tx.type === 'saida' && Array.isArray(tx.payoutDetails)) return elapsed <= ONE_WEEK;
+            if (tx.type === 'saida') return isCurrentUserAdmin();
             return false;
         }
 
@@ -2589,6 +2706,10 @@
             if (!tx) return;
             if (!canUndoTransaction(tx)) {
                 showToast('O prazo para desfazer este lançamento já expirou.', 'error');
+                return;
+            }
+            if (tx.expenseKind === 'desconto_prof' && getProfDiscounts(tx.profId) < Number(tx.amount) - 0.009) {
+                showToast('Este vale já foi descontado: desfaça primeiro o pagamento da comissão.', 'error');
                 return;
             }
             if (tx.type === 'entrada' && tx.apptId) {
@@ -2692,7 +2813,7 @@
             const rawDesc = document.getElementById('expense-desc').value.trim();
             state.transactions.push({
                 id: uid(),
-                date: getTodayISO(),
+                date: document.getElementById('expense-date').value || getTodayISO(),
                 time: getNowTimeHHMM(),
                 createdAt: Date.now(),
                 description: prof ? `${rawDesc} (Desconto: ${prof.name})` : rawDesc,
@@ -2903,15 +3024,12 @@
 
             if (c2El) {
                 if (dashChart2) dashChart2.destroy();
-                if (c2Title) c2Title.textContent = 'Formas de Pagamento';
+                if (c2Title) c2Title.textContent = 'Formas de Pagamento (mês)';
                 const pmTotals = {};
-                dashAppts.forEach((a) => {
-                    if (a.isBlocked) return;
-                    const paidVal = Number(a.paidAmount || 0);
-                    const val = paidVal > 0 ? paidVal : (a.status === 'Concluído' ? Number(a.price || 0) : 0);
-                    if (val <= 0) return;
-                    const key = a.paymentMethod || 'Outro';
-                    pmTotals[key] = (pmTotals[key] || 0) + val;
+                const porId = new Map(dashAppts.map((a) => [a.id, a]));
+                (state.transactions || []).filter((t) => t.type === 'entrada' && porId.has(t.apptId) && (t.date || '').startsWith(getTodayISO().slice(0, 7))).forEach((t) => {
+                    const key = t.paymentMethod || porId.get(t.apptId).paymentMethod || 'Outro';
+                    pmTotals[key] = (pmTotals[key] || 0) + Number(t.charged || t.amount || 0);
                 });
                 const labels = Object.keys(pmTotals);
                 dashChart2 = new Chart(c2El, {
@@ -2949,7 +3067,7 @@
                     if (!ctx) return;
                     const pendingVal = Math.max(0, Number(caixaPending || 0));
                     const discountVal = Math.max(0, Number(caixaDiscounts || 0));
-                    const paidOutVal = Math.max(0, Number(caixaExp || 0) - discountVal);
+                    const paidOutVal = (lastCaixaRecords || []).filter((t) => Array.isArray(t.payoutDetails)).reduce((v, t) => v + Number(t.amount || 0), 0);
                     const netPending = Math.max(0, pendingVal - discountVal);
                     const revVal = Math.max(0, Number(caixaRev || 0));
                     const expVal = Math.max(0, Number(caixaExp || 0));
@@ -2964,10 +3082,10 @@
                         data: isCaixaIndividual
                             ? (useIndividualPaidFallback
                                 ? {
-                                    labels: ['Pago no período', 'Descontos', 'Total Saídas'],
+                                    labels: ['Comissão paga', 'Vales e outras saídas', 'Total Saídas'],
                                     datasets: [{
                                         label: 'R$',
-                                        data: [paidOutVal, discountVal, expVal],
+                                        data: [paidOutVal, Math.max(0, expVal - paidOutVal), expVal],
                                         backgroundColor: ['#10B981', '#F43F5E', '#6366F1'],
                                         borderRadius: 8
                                     }]
@@ -3049,9 +3167,7 @@
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
-            link.setAttribute('download', `caixa-${getTodayISO()}.csv`);
+                                    link.setAttribute('download', `caixa-${getTodayISO()}.csv`);
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -3160,9 +3276,7 @@
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
-            link.setAttribute('download', `atendese-${getTodayISO()}.csv`);
+                                    link.setAttribute('download', `atendese-${getTodayISO()}.csv`);
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -3175,7 +3289,7 @@
             if (!win) { showToast('Permita pop-ups para exportar o PDF.', 'error'); return; }
             const rows = lastAtendeseRecords.map((a) => {
                 const pgtoStr = a.paidDate ? `${(a.paidTime || fmtTimeFromTS(a.lastChargeAt)) ? `${a.paidTime || fmtTimeFromTS(a.lastChargeAt)} - ` : ''}${a.paidDate.slice(8, 10)}/${a.paidDate.slice(5, 7)}` : '—';
-                return `<tr><td>${fmtDateTimeShort(a.datetime)}</td><td>${a.clientName}</td><td>${a.serviceName}</td><td>${a.profName}</td><td>${a.assistantProfName ? `${a.assistantProfName} (${fmtBRL(a.assistantAmount || 0)})` : '—'}</td><td>${a.paymentMethod || '—'}</td><td>${fmtBRL(a.price)}</td><td>${pgtoStr}</td><td>${a.status === 'Concluído' ? 'Quitado' : a.status}</td></tr>`;
+                return `<tr><td>${fmtDateTimeShort(a.datetime)}</td><td>${comApelido(a.clientName)}</td><td>${a.serviceName}</td><td>${a.profName}</td><td>${a.assistantProfName ? `${a.assistantProfName} (${fmtBRL(a.assistantAmount || 0)})` : '—'}</td><td>${a.paymentMethod || '—'}</td><td>${fmtBRL(a.price)}</td><td>${pgtoStr}</td><td>${a.status === 'Concluído' ? 'Quitado' : a.status}</td></tr>`;
             }).join('');
             const htmlDoc = [
                 '<!DOCTYPE html><html><head><title>Atende-se - Salão da Lu</title>',
@@ -3293,7 +3407,7 @@
                 if (kpiFichas) kpiFichas.textContent = fmtBRL(dashFichas);
                 if (kpiAppts) kpiAppts.textContent = String(dashScheduledCount);
                 if (kpiNoShows) kpiNoShows.textContent = `${dashNoShowsMonth} ${dashNoShowsMonth === 1 ? 'falta' : 'faltas'} no mês`;
-                if (kpiClients) kpiClients.textContent = String((state.clients || []).length);
+                if (kpiClients) kpiClients.textContent = String(dashAppts.filter((a) => (a.datetime || '').startsWith(todayISO) && !['Cancelado', 'Não compareceu'].includes(a.status)).length);
                 if (kpiPending) kpiPending.textContent = fmtBRL(dashPendingComm);
                 if (kpiBdays) kpiBdays.textContent = String(monthBirthdays.length);
 
@@ -3304,6 +3418,51 @@
                 if (expLabel) expLabel.textContent = isIndividualView ? 'Descontos / Vales (Acum.)' : 'Despesas / Saídas (Acum.)';
                 if (balLabel) balLabel.textContent = isIndividualView ? 'Líquido a Receber (incl. Aux.)' : 'Saldo Líquido (Acum.)';
                 if (kpiRevSub) kpiRevSub.textContent = isIndividualView ? `Mês corrente (bruto): ${fmtBRL(revMonth)}` : `Mês corrente: ${fmtBRL(revMonth)}`;
+                const txt = (el, v) => { const n = document.getElementById(el); if (n) n.textContent = v; };
+                const ant = new Date(`${monthPrefix}-15T12:00:00`); ant.setMonth(ant.getMonth() - 1);
+                const mesAnt = ant.toISOString().slice(0, 7);
+                const soma = (tipo, mes) => (state.transactions || []).filter((t) => t.type === tipo && matchesDashProf(t) && (t.date || '').startsWith(mes)).reduce((v, t) => v + Number(t.amount || 0), 0);
+                if (!isIndividualView) {
+                    txt('kpi-revenue-label', 'Receita do mês (líquida de taxas)');
+                    txt('kpi-revenue', fmtBRL(revMonth));
+                    txt('kpi-revenue-sub', `Mês anterior: ${fmtBRL(soma('entrada', mesAnt))} • Acumulado: ${fmtBRL(rev)}`);
+                    txt('kpi-expenses-label', 'Saídas do mês');
+                    txt('kpi-expenses', fmtBRL(expMonth));
+                    txt('kpi-expenses-sub', `Mês anterior: ${fmtBRL(soma('saida', mesAnt))} • Acumulado: ${fmtBRL(expAll)}`);
+                    txt('kpi-balance-label', 'Saldo do mês');
+                    txt('kpi-balance', fmtBRL(revMonth - expMonth));
+                    txt('kpi-balance-sub', `Acumulado: ${fmtBRL(rev - expAll)} • Após comissões: ${fmtBRL(rev - expAll - dashPendingComm)}`);
+                } else {
+                    const doMes = (state.transactions || []).filter((t) => t.type === 'entrada' && (t.date || '').startsWith(monthPrefix));
+                    const proprios = doMes.filter((t) => t.profId === activeDashProfId).reduce((v, t) => v + Number(t.amount || 0), 0);
+                    const auxiliar = doMes.filter((t) => t.assistantProfId === activeDashProfId).reduce((v, t) => v + Number(t.assistantAmount || 0), 0);
+                    txt('kpi-revenue-label', 'Serviços próprios no mês');
+                    txt('kpi-revenue', fmtBRL(proprios));
+                    txt('kpi-revenue-sub', `Ganho como auxiliar no mês: ${fmtBRL(auxiliar)}`);
+                    txt('kpi-expenses-label', 'Vales em aberto');
+                    txt('kpi-expenses-sub', 'A descontar no próximo pagamento');
+                    txt('kpi-balance-sub', 'Comissão em aberto menos vales');
+                }
+                const agendados = dashAppts.filter((a) => a.status === 'Agendado');
+                const semBaixa = agendados.filter((a) => (a.datetime || '').slice(0, 10) < todayISO).length;
+                txt('kpi-appts', String(agendados.length - semBaixa));
+                const doMesAg = dashAppts.filter((a) => (a.datetime || '').startsWith(monthPrefix));
+                const feitos = doMesAg.filter((a) => ['Concluído', 'Ficha', 'Fixa'].includes(a.status));
+                const faltas = doMesAg.filter((a) => a.status === 'Não compareceu').length;
+                const pagos = new Set((state.transactions || []).filter((t) => t.type === 'entrada' && matchesDashProf(t) && (t.date || '').startsWith(monthPrefix)).map((t) => t.apptId)).size;
+                const top = Object.entries(feitos.reduce((o, a) => { o[a.serviceName] = (o[a.serviceName] || 0) + 1; return o; }, {})).sort((a, b) => b[1] - a[1]).slice(0, 3);
+                let extra = document.getElementById('dash-insights');
+                if (!extra) {
+                    extra = document.createElement('div');
+                    extra.id = 'dash-insights';
+                    extra.className = 'my-3 p-4 bg-white rounded-2xl border border-slate-200 text-sm text-slate-700 space-y-1';
+                    document.getElementById('kpi-appts')?.closest('.grid')?.after(extra);
+                }
+                extra.textContent = '';
+                [`Ticket médio no mês: ${fmtBRL(pagos ? revMonth / pagos : 0)}`,
+                 `Taxa de faltas no mês: ${feitos.length + faltas ? Math.round((faltas * 100) / (feitos.length + faltas)) : 0}%`,
+                 `Mais vendidos no mês: ${top.map(([n, q]) => `${n} (${q})`).join(', ') || 'sem dados'}`,
+                 `Agendamentos passados sem baixa: ${semBaixa}`].forEach((t) => { const l = document.createElement('p'); l.textContent = t; extra.appendChild(l); });
                 const nextListEl = document.getElementById('dashboard-next-list');
                 if (nextListEl) {
                     const upcoming = dashAppts
@@ -3314,7 +3473,7 @@
                         ? upcoming.map((a) => `
                             <div class="py-2 flex items-center justify-between gap-2">
                                 <div class="min-w-0">
-                                    <p class="font-semibold truncate">${a.clientName}</p>
+                                    <p class="font-semibold truncate">${comApelido(a.clientName)}</p>
                                     <p class="text-[11px] text-warm-muted truncate">${a.serviceName} • ${a.profName}</p>
                                 </div>
                                 <div class="text-right shrink-0">
@@ -3333,9 +3492,9 @@
                             const { day, month } = parseClientBirthday(c.birthday);
                             const isTodayBday = day === curDay && month === curMonth;
                             return `
-                                <div class="py-2 flex items-center justify-between gap-2">
+                                <div class="py-2 flex items-center justify-between gap-2 ${isTodayBday ? 'bg-amber-100 border-2 border-amber-400 rounded-xl px-3 my-1' : ''}">
                                     <div class="min-w-0">
-                                        <p class="font-semibold truncate">${c.name} ${isTodayBday ? '🎂' : ''}</p>
+                                        <p class="font-semibold truncate">${comApelido(c.name)} ${isTodayBday ? '🎂' : ''}</p>
                                         <p class="text-[11px] text-warm-muted">${day}/${month}${isTodayBday ? ' • Hoje!' : ''}</p>
                                     </div>
                                     ${c.phone ? `<button type="button" onclick="sendBirthdayWhatsApp('${(c.name || '').replace(/'/g, "\\'")}', '${c.phone}')" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg shrink-0">Parabéns</button>` : ''}
@@ -3427,7 +3586,7 @@
                             if (!slotItems.length) {
                                 slotsHtml.push(`<div class="flex items-center justify-between px-2 py-1 rounded-lg bg-white/70 border border-salmon-50 text-[10px]">
                                     <span class="font-semibold text-warm-muted">${hh}:00</span>
-                                    <button type="button" onclick="openModalAtTime('${selectedDate}', '${hh}:00')" class="text-salmon-700 hover:underline font-semibold">+ Livre</button>
+                                    <button type="button" onclick="openModalAtTime('${selectedDate}', '${hh}:00', '${p.id}')" class="text-salmon-700 hover:underline font-semibold">+ Livre</button>
                                 </div>`);
                             } else {
                                 slotItems.forEach((a) => {
@@ -3437,13 +3596,13 @@
                                     const isContinuation = startHour !== h;
                                     const rangeText = fmtTimeRange(a.datetime, a.duration, isBlocked ? a.endDatetime : '');
                                     slotsHtml.push(`<div class="p-1.5 rounded-lg border text-[11px] space-y-1 ${isBlocked ? 'bg-slate-100 border-slate-300 text-slate-600' : col.card} ${isContinuation ? 'opacity-80 border-dashed' : ''}">
-                                        <div class="font-bold leading-tight">${isContinuation ? '↳ ' : ''}${rangeText} • ${a.clientName}</div>
+                                        <div class="font-bold leading-tight">${isContinuation ? '↳ ' : ''}${rangeText} • ${comApelido(a.clientName)}</div>
                                         <div class="text-[10px] text-warm-muted truncate">${a.serviceName}${!isBlocked ? ` • ${fmtBRL(a.price)}` : ''}${a.duration && !isBlocked ? ` • ${fmtDuration(a.duration)}` : ''}</div>
                                         ${!isContinuation ? `<div class="flex flex-wrap gap-1 pt-0.5">
                                             ${isBlocked
                                                 ? `<button type="button" onclick="removeBlockedSlot('${a.id}')" class="text-[9px] font-semibold bg-slate-200 hover:bg-slate-300 text-slate-700 px-1.5 py-0.5 rounded">Desbloquear</button>`
-                                                : `${a.status === 'Agendado' || isFicha ? `<button type="button" onclick="editAppointment('${a.id}')" class="text-[9px] font-semibold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">Editar</button><button type="button" onclick="openChargeModal('${a.id}')" class="text-[9px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">Cobrar</button>` : ''}
-                                                   ${a.status === 'Agendado' ? `<button type="button" onclick="markAsFicha('${a.id}')" class="text-[9px] font-semibold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">Ficha</button>` : ''}`}
+                                                : `${!isBlocked && a.status === 'Agendado' && a.clientPhone ? `<button type="button" onclick="enviarLembrete('${a.id}')" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded" title="Enviar lembrete">Lembrete</button>` : ''}${a.status === 'Agendado' || isFicha ? `<button type="button" onclick="editAppointment('${a.id}')" class="text-[9px] font-semibold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">Editar</button><button type="button" onclick="openChargeModal('${a.id}')" class="text-[9px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">Cobrar</button>` : ''}
+                                                   ${botaoDesfazerFicha(a)}${a.status === 'Agendado' ? `<button type="button" onclick="markAsFicha('${a.id}')" class="text-[9px] font-semibold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">Ficha</button>` : ''}`}
                                         </div>` : ''}
                                     </div>`);
                                 });
@@ -3497,7 +3656,7 @@
                             const rangeText = fmtTimeRange(a.datetime, a.duration, isBlocked ? a.endDatetime : '');
                             return `<div class="border rounded-xl p-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs ${isBlocked ? 'bg-slate-100 border-slate-300 text-slate-600' : col.card} ${isContinuation ? 'opacity-85 border-dashed' : ''}">
                                 <div class="min-w-0">
-                                    <div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold">${isContinuation ? '↳ ' : ''}${rangeText}</span><span class="font-semibold truncate">${a.clientName}</span><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ${isBlocked ? 'bg-slate-200 border-slate-300' : col.badge}">${a.profName}</span>${isBday && a.clientPhone && !isContinuation ? `<button type="button" onclick="sendBirthdayWhatsApp('${a.clientName.replace(/'/g, "\\'")}', '${a.clientPhone}')" title="Enviar feliz aniversário" class="text-xs">🎂</button>` : ''}</div>
+                                    <div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold">${isContinuation ? '↳ ' : ''}${rangeText}</span><span class="font-semibold truncate">${comApelido(a.clientName)}</span><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ${isBlocked ? 'bg-slate-200 border-slate-300' : col.badge}">${a.profName}</span>${isBday && a.clientPhone && !isContinuation ? `<button type="button" onclick="sendBirthdayWhatsApp('${a.clientName.replace(/'/g, "\\'")}', '${a.clientPhone}')" title="Enviar feliz aniversário" class="text-xs">🎂</button>` : ''}</div>
                                     <div class="text-[10px] text-warm-muted">${a.serviceName}${!isBlocked ? ` • ${fmtBRL(a.price)}` : ''}${a.duration && !isBlocked ? ` • ${fmtDuration(a.duration)}` : ''}${isContinuation ? ' • continuação' : ''}</div>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-1 shrink-0">
@@ -3505,8 +3664,8 @@
                                         ? `<button type="button" onclick="removeBlockedSlot('${a.id}')" class="text-[10px] font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 px-2 py-0.5 rounded-md">Desbloquear</button>`
                                         : isContinuation
                                             ? `<span class="text-[10px] font-medium text-warm-muted px-1.5">Em atendimento</span>`
-                                            : `${a.clientPhone ? `<button type="button" onclick="openWhatsApp('${a.clientPhone}', 'Olá, ${a.clientName.replace(/'/g, "\\'")}! Lembrete do seu horário no Salão da Lu às ${(a.datetime || '').slice(11, 16)}.')" class="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 p-1 rounded-md inline-flex items-center justify-center" title="WhatsApp"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>` : ''}
-                                       ${a.status === 'Agendado' ? `<button type="button" onclick="markAsFicha('${a.id}')" class="text-[10px] font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 px-2 py-0.5 rounded-md">Ficha</button><button type="button" onclick="markNoShow('${a.id}')" class="text-[10px] font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded-md">Faltou</button><button type="button" onclick="cancelAppointment('${a.id}')" class="text-[10px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2 py-0.5 rounded-md">Cancelar</button>` : ''}
+                                            : `${a.clientPhone ? `<button type="button" onclick="enviarLembrete('${a.id}')" class="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 p-1 rounded-md inline-flex items-center justify-center" title="WhatsApp"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>` : ''}
+                                       ${botaoDesfazerFicha(a)}${a.status === 'Agendado' ? `<button type="button" onclick="markAsFicha('${a.id}')" class="text-[10px] font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 px-2 py-0.5 rounded-md">Ficha</button><button type="button" onclick="markNoShow('${a.id}')" class="text-[10px] font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded-md">Faltou</button><button type="button" onclick="cancelAppointment('${a.id}')" class="text-[10px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2 py-0.5 rounded-md">Cancelar</button>` : ''}
                                        ${isNoShow && canUndoNoShow(a) ? `<button type="button" onclick="undoNoShow('${a.id}')" class="text-[10px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2 py-0.5 rounded-md">Desfazer</button>` : ''}`}
                                 </div>
                             </div>`;
@@ -3559,7 +3718,7 @@
                                 <div class="space-y-0.5 flex-1">
                                     ${visibleItems.map((a) => `
                                         <div onclick="event.stopPropagation(); ${a.isBlocked ? '' : `editAppointment('${a.id}')`}" class="px-1.5 py-0.5 rounded border text-[10px] truncate ${a.isBlocked ? 'bg-slate-100 border-slate-200 text-slate-600' : getProfColor(a.profId).card}" title="${(a.datetime || '').slice(11, 16)} ${a.clientName} - ${a.serviceName} (${a.profName})">
-                                            <span class="font-bold">${(a.datetime || '').slice(11, 16)}</span> ${a.clientName}
+                                            <span class="font-bold">${(a.datetime || '').slice(11, 16)}</span> ${comApelido(a.clientName)}
                                         </div>
                                     `).join('')}
                                     ${extraCount > 0 ? `<div class="text-[9px] font-semibold text-warm-muted pl-1">+${extraCount} mais</div>` : ''}
@@ -3623,7 +3782,7 @@
                             : '';
                     return `<tr class="${isBlocked ? 'bg-slate-100/90 text-slate-600' : isFicha ? 'bg-amber-50/50' : isCanceled ? 'bg-rose-50/40' : isNoShow ? 'bg-slate-50/80 text-slate-600' : ''}">
                         <td class="px-2.5 py-2 whitespace-nowrap font-medium">${fmtDateTimeShort(a.datetime)}</td>
-                        <td class="px-2.5 py-2"><div class="font-semibold truncate">${a.clientName}</div><div class="text-[10px] text-warm-muted truncate">${a.serviceName}</div>${canceledInfo}</td>
+                        <td class="px-2.5 py-2"><div class="font-semibold truncate">${comApelido(a.clientName)}</div><div class="text-[10px] text-warm-muted truncate">${a.serviceName}</div>${canceledInfo}${infoLembrete([a])}</td>
                         <td class="px-2.5 py-2 hidden sm:table-cell truncate">${a.profName}</td>
                         <td class="px-2.5 py-2 font-semibold">${isBlocked ? '—' : fmtBRL(a.price)}</td>
                         <td class="px-2.5 py-2"><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${a.status === 'Concluído' ? 'bg-emerald-100 text-emerald-800' : isCanceled ? 'bg-rose-100 text-rose-800' : isNoShow ? 'bg-slate-200 text-slate-700' : isFicha ? 'bg-amber-200 text-amber-900' : isBlocked ? 'bg-slate-200 text-slate-700' : 'bg-amber-100 text-amber-800'}">${a.status}</span></td>
@@ -3631,10 +3790,10 @@
                             ${isBlocked
                                 ? `<button type="button" onclick="removeBlockedSlot('${a.id}')" class="text-[10px] font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 px-2 py-1 rounded-md">Desbloquear</button>`
                                 : (a.status === 'Agendado' || isFicha)
-                                    ? `${a.clientPhone ? `<button type="button" onclick="openWhatsApp('${a.clientPhone}', 'Olá, ${a.clientName.replace(/'/g, "\\'")}! Lembrete do seu horário no Salão da Lu às ${(a.datetime || '').slice(11, 16)}.')" class="text-emerald-700 bg-emerald-50 hover:bg-emerald-100 p-1 rounded-md inline-flex items-center justify-center" title="WhatsApp"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>` : ''}
+                                    ? `${a.clientPhone ? `<button type="button" onclick="enviarLembrete('${a.id}')" class="text-emerald-700 bg-emerald-50 hover:bg-emerald-100 p-1 rounded-md inline-flex items-center justify-center" title="WhatsApp"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>` : ''}
                                        <button type="button" onclick="editAppointment('${a.id}')" class="text-[10px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2 py-1 rounded-md">Editar</button>
                                        <button type="button" onclick="openChargeModal('${a.id}')" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded-md">Cobrar</button>
-                                       ${a.status === 'Agendado' ? `<button type="button" onclick="markAsFicha('${a.id}')" class="text-[10px] font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 px-2 py-1 rounded-md">Ficha</button><button type="button" onclick="markNoShow('${a.id}')" class="text-[10px] font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded-md">Faltou</button><button type="button" onclick="cancelAppointment('${a.id}')" class="text-[10px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-md">Cancelar</button>` : ''}`
+                                       ${botaoDesfazerFicha(a)}${a.status === 'Agendado' ? `<button type="button" onclick="markAsFicha('${a.id}')" class="text-[10px] font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 px-2 py-1 rounded-md">Ficha</button><button type="button" onclick="markNoShow('${a.id}')" class="text-[10px] font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded-md">Faltou</button><button type="button" onclick="cancelAppointment('${a.id}')" class="text-[10px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-md">Cancelar</button>` : ''}`
                                     : a.status === 'Concluído'
                                         ? '<span class="text-[10px] text-warm-muted">Pago</span>'
                                         : isNoShow
@@ -3710,7 +3869,7 @@
                                 const bdayFmt = day && month ? `${day}/${month}` : '';
                                 return `<div class="bg-white border border-salmon-100 rounded-2xl p-4 flex items-center justify-between gap-2">
                                     <div class="min-w-0">
-                                        <p class="font-semibold text-sm truncate">${c.name}</p>
+                                        <p class="font-semibold text-sm truncate">${comApelido(c.name)}</p>
                                         <p class="text-xs text-warm-muted truncate">${c.phone ? formatPhoneDisplay(c.phone) : 'Sem telefone'}</p>
                                         ${bdayFmt ? `<p class="text-[11px] mt-0.5 text-salmon-700 font-medium">Aniversário: ${bdayFmt}${month === curMonth && day === curDay ? (c.phone ? ` <button type="button" onclick="sendBirthdayWhatsApp('${c.name.replace(/'/g, "\\'")}', '${c.phone}')" title="Enviar feliz aniversário" class="text-base align-middle hover:scale-125 transition">🎂</button>` : ' 🎂') : ''}</p>` : ''}
                                     </div>
@@ -3811,7 +3970,7 @@
                     <div class="bg-white border border-salmon-100 rounded-2xl p-3.5"><p class="text-[11px] text-warm-muted font-semibold">Entradas</p><p class="text-lg font-bold text-emerald-700">${fmtBRL(caixaRev)}</p></div>
                     <div class="bg-white border border-salmon-100 rounded-2xl p-3.5"><p class="text-[11px] text-warm-muted font-semibold">Saídas</p><p class="text-lg font-bold text-rose-600">${fmtBRL(caixaExp)}</p></div>
                     <div class="bg-white border border-salmon-100 rounded-2xl p-3.5"><p class="text-[11px] text-warm-muted font-semibold">Saldo</p><p class="text-lg font-bold">${fmtBRL(caixaRev - caixaExp)}</p></div>
-                    <div class="bg-white border border-salmon-100 rounded-2xl p-3.5"><p class="text-[11px] text-warm-muted font-semibold">Comissões Pendentes</p><p class="text-lg font-bold text-indigo-700">${fmtBRL(caixaPending)}</p></div>
+                    <div class="bg-white border border-salmon-100 rounded-2xl p-3.5"><p class="text-[11px] text-warm-muted font-semibold">Comissões em aberto (total)</p><p class="text-lg font-bold text-indigo-700">${fmtBRL(caixaPending)}</p></div>
                 `;
             }
             const staffGrid = document.getElementById('caixa-staff-grid');
@@ -3930,7 +4089,7 @@
                 const canUndoCharge = Boolean(lastChargeTx && canUndoTransaction(lastChargeTx));
                 return `<tr class="${isFicha ? 'bg-amber-50/50' : isNoShow ? 'bg-slate-50/80 text-slate-600' : ''}">
                     <td class="px-2.5 py-2 whitespace-nowrap font-medium text-center">${fmtDateTimeShort(a.datetime)}</td>
-                    <td class="px-2.5 py-2 text-left"><div class="font-semibold truncate">${a.clientName}</div><div class="text-[11px] text-warm-muted truncate">${a.serviceName}</div></td>
+                    <td class="px-2.5 py-2 text-left"><div class="font-semibold truncate">${comApelido(a.clientName)}</div><div class="text-[11px] text-warm-muted truncate">${a.serviceName}</div></td>
                     <td class="px-2.5 py-2 hidden sm:table-cell truncate text-left">${a.profName}</td>
                     <td class="px-2.5 py-2 text-[10px] text-warm-muted truncate text-left">${a.paymentMethod || '—'}</td>
                     <td class="px-2.5 py-2 font-semibold text-center">${fmtBRL(a.price)}</td>
@@ -3938,7 +4097,7 @@
                     <td class="px-2.5 py-2 text-center whitespace-nowrap">
                         <div class="inline-flex items-center justify-center gap-1">
                             ${(isFicha && a.clientPhone) ? `<button type="button" onclick="openWhatsApp('${a.clientPhone}', 'Olá, ${a.clientName.replace(/'/g, "\\'")}! Passando para lembrar do saldo em aberto no Salão da Lu: ${fmtBRL(remaining)}.')" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 p-1 rounded-md inline-flex items-center justify-center shrink-0" title="Cobrar no WhatsApp"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>` : ''}
-                            ${(isFicha || a.status === 'Agendado') ? `<button type="button" onclick="openChargeModal('${a.id}')" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded-md shrink-0">Cobrar</button>${a.status === 'Agendado' ? `<button type="button" onclick="markNoShow('${a.id}')" class="text-[10px] font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded-md shrink-0">Faltou</button>` : ''}` : isNoShow ? `<span class="text-[10px] text-slate-600">Sem cobrança</span>${canUndoNoShow(a) ? `<button type="button" onclick="undoNoShow('${a.id}')" class="text-[10px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2 py-1 rounded-md shrink-0">Desfazer</button>` : ''}` : '<span class="text-[10px] text-warm-muted">Quitado</span>'}
+                            ${botaoDesfazerFicha(a)}${(isFicha || a.status === 'Agendado') ? `<button type="button" onclick="openChargeModal('${a.id}')" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded-md shrink-0">Cobrar</button>${a.status === 'Agendado' ? `<button type="button" onclick="markNoShow('${a.id}')" class="text-[10px] font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded-md shrink-0">Faltou</button>` : ''}` : isNoShow ? `<span class="text-[10px] text-slate-600">Sem cobrança</span>${canUndoNoShow(a) ? `<button type="button" onclick="undoNoShow('${a.id}')" class="text-[10px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2 py-1 rounded-md shrink-0">Desfazer</button>` : ''}` : '<span class="text-[10px] text-warm-muted">Quitado</span>'}
                             ${canUndoCharge ? `<button type="button" onclick="undoTransaction('${lastChargeTx.id}')" class="text-[10px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-md shrink-0">Desfazer</button>` : ''}
                         </div>
                     </td>
@@ -4151,7 +4310,7 @@
                     if (carregadas.size < STATE_KEYS.length) return;
                     document.getElementById('login-screen')?.classList.add('hidden');
                     setCloudSyncStatus(snap.metadata.fromCache ? 'offline' : 'synced');
-                    if (primeira) window.syncStateToCloud(state, ['professionals', 'services', 'paymentMethods']);
+                    if (primeira) { window.syncStateToCloud(state, ['professionals', 'services', 'paymentMethods']); switchTab(sessionStorage.getItem('salao_aba') || 'dashboard'); }
                     renderAll();
                 }, falha));
             });
