@@ -91,6 +91,9 @@
             <button type="button" data-tab="servicos" onclick="switchTab('servicos')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-warm-muted hover:bg-salmon-50 transition">
                 <i data-lucide="tag" class="w-4 h-4"></i> Serviços
             </button>
+<button type="button" data-tab="estoque" onclick="switchTab('estoque')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-warm-muted hover:bg-salmon-50 transition">
+                <i data-lucide="package" class="w-4 h-4"></i> Estoque
+            </button>
             <button type="button" data-tab="financeiro" onclick="switchTab('financeiro')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-warm-muted hover:bg-salmon-50 transition">
                 <i data-lucide="wallet" class="w-4 h-4"></i> Caixa
             </button>
@@ -146,6 +149,9 @@
                         </button>
                         <button type="button" data-tab="servicos" onclick="switchTab('servicos')" class="nav-btn w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-warm-muted hover:bg-salmon-50 transition">
                             <i data-lucide="tag" class="w-3.5 h-3.5"></i> Serviços
+                        </button>
+<button type="button" data-tab="estoque" onclick="switchTab('estoque')" class="nav-btn w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-warm-muted hover:bg-salmon-50 transition">
+                            <i data-lucide="package" class="w-3.5 h-3.5"></i> Estoque
                         </button>
                         <button type="button" data-tab="financeiro" onclick="switchTab('financeiro')" class="nav-btn w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-warm-muted hover:bg-salmon-50 transition">
                             <i data-lucide="wallet" class="w-3.5 h-3.5"></i> Caixa
@@ -431,6 +437,7 @@
                 </div>
                 <div class="relative">
                     <i data-lucide="search" class="w-4 h-4 text-warm-light absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <button type="button" onclick="abrirSemRetorno()" class="text-xs font-semibold text-amber-800 bg-amber-100 rounded-xl px-3 py-2 mb-2">Clientes sem retorno</button>
                     <input id="clients-search-input" type="text" oninput="renderAll()" placeholder="Buscar cliente por nome ou telefone..." class="w-full bg-white border border-salmon-200 rounded-2xl pl-10 pr-20 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-salmon-300 transition">
                     <button id="clients-search-clear" type="button" onclick="clearClientsSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-warm-muted hover:text-salmon-700 bg-salmon-50 hover:bg-salmon-100 px-2.5 py-1 rounded-lg transition">Limpar</button>
                 </div>
@@ -445,7 +452,8 @@
                         <h2 class="text-xl font-bold">Equipe & Comissões</h2>
                         <p class="text-xs text-warm-muted">Gerencie profissionais, permissões e percentuais de comissão</p>
                     </div>
-                    <button type="button" onclick="openModal('modal-prof')" class="bg-salmon-600 hover:bg-salmon-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition">
+                    <button type="button" onclick="baixarBackup()" class="text-xs font-semibold border border-slate-300 rounded-xl px-3 py-2">Baixar backup</button>
+<button type="button" onclick="openModal('modal-prof')" class="bg-salmon-600 hover:bg-salmon-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition">
                         + Nova Profissional
                     </button>
                 </div>
@@ -453,6 +461,7 @@
             </section>
 
             <!-- SERVIÇOS -->
+            <section id="tab-estoque" class="tab-section hidden space-y-4"></section>
             <section id="tab-servicos" class="tab-section hidden space-y-4 fade-in">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
@@ -491,7 +500,8 @@
                         <button type="button" onclick="exportCaixaCSV(event)" class="text-[11px] font-semibold px-3 py-2 rounded-xl bg-white border border-salmon-200 text-warm-text hover:bg-salmon-50 transition">
                             Exportar CSV
                         </button>
-                        <button type="button" onclick="exportCaixaPDF()" class="text-[11px] font-semibold px-3 py-2 rounded-xl bg-slate-700 text-white hover:bg-slate-800 transition">
+                        <button type="button" onclick="abrirVendaAvulsa()" class="text-xs font-semibold text-white bg-emerald-600 rounded-xl px-3 py-2">Venda avulsa</button>
+<button type="button" onclick="exportCaixaPDF()" class="text-[11px] font-semibold px-3 py-2 rounded-xl bg-slate-700 text-white hover:bg-slate-800 transition">
                             Exportar PDF
                         </button>
                         <button type="button" onclick="openModal('modal-expense')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition">
@@ -591,6 +601,10 @@
                             <option value="10">Out</option><option value="11">Nov</option><option value="12">Dez</option>
                         </select>
                     </div>
+                </div>
+                <div>
+                    <label for="appt-client-apelido" class="block text-[10px] font-semibold text-amber-800">Apelido (opcional, só a equipe vê)</label>
+                    <input id="appt-client-apelido" type="text" maxlength="30" class="w-full border border-amber-300 rounded-lg px-3 py-1.5 text-xs bg-white mt-0.5">
                 </div>
                 <div>
                     <label for="appt-client-address" class="block text-[10px] font-semibold text-amber-800">Endereço (opcional)</label>
@@ -735,7 +749,14 @@
                 </div>
             </div>
             <div id="charge-total-preview" class="text-sm font-bold text-emerald-700 bg-emerald-50 rounded-xl px-3 py-2.5 text-center"></div>
-            <div class="flex justify-end gap-2">
+            <div class="border-t border-slate-200 pt-2 space-y-1 text-sm">
+                    <p class="font-semibold">Venda de produtos</p>
+                    <div class="flex gap-2"><select id="venda-produto" class="flex-1 border border-slate-200 rounded-lg px-2 py-1"></select>
+                    <input id="venda-qtd" type="number" min="1" value="1" class="w-16 border border-slate-200 rounded-lg px-2 py-1">
+                    <button type="button" onclick="addVenda()" class="px-3 rounded-lg bg-slate-100 font-semibold">Adicionar</button></div>
+                    <div id="venda-lista"></div>
+                </div>
+                <div class="flex justify-end gap-2">
                 <button type="button" onclick="closeModal('modal-charge')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
                 <button data-sem-zap="1" type="submit" class="px-4 py-2 text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl">Só confirmar</button>
 <button type="submit" class="px-4 py-2 text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl">Confirmar &amp; WhatsApp</button>
@@ -1177,6 +1198,7 @@
                     { id: 'pm4', type: 'Cartão Crédito', name: 'Cartão Crédito', brand: '', machine: '', fee: 4.99 }
                 ],
                 appointments: [],
+                stock: [],
                 transactions: []
             };
         }
@@ -1269,6 +1291,7 @@
         }
 
         function deleteClient(id) {
+            if (!isCurrentUserAdmin()) { showToast('Apenas administradores podem excluir.', 'error'); return; }
             const c = (state.clients || []).find((x) => x.id === id);
             if (!c) return;
             document.getElementById('delete-client-id').value = c.id;
@@ -1278,6 +1301,7 @@
         }
 
         function confirmDeleteClient() {
+            if (!isCurrentUserAdmin()) { showToast('Apenas administradores podem excluir.', 'error'); return; }
             const id = document.getElementById('delete-client-id')?.value || '';
             if (!id) return;
             state.clients = (state.clients || []).filter((c) => c.id !== id);
@@ -1711,6 +1735,79 @@
             if (document.getElementById('modal-lembretes')) abrirLembretes(dia);
         }
 
+        function janela(titulo, corpo) {
+            document.getElementById('modal-extra')?.remove();
+            const box = document.createElement('div');
+            box.id = 'modal-extra';
+            box.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4';
+            box.innerHTML = `<div class="bg-white rounded-2xl p-4 w-full max-w-md max-h-[80vh] overflow-y-auto text-sm">
+                <div class="flex justify-between items-center mb-2"><p class="font-bold">${titulo}</p><button type="button" onclick="document.getElementById('modal-extra').remove()">Fechar</button></div>${corpo}</div>`;
+            document.body.appendChild(box);
+        }
+        const dataBR = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+        const atendimentosDe = (c) => state.appointments
+            .filter((a) => !a.isBlocked && (a.clientName || '').toLowerCase() === c.name.toLowerCase())
+            .sort((a, b) => b.datetime.localeCompare(a.datetime));
+        const foiAtendida = (a) => ['Concluído', 'Ficha', 'Fixa'].includes(a.status);
+
+        function abrirHistorico(id) {
+            const c = state.clients.find((x) => x.id === id);
+            if (!c) return;
+            const todos = atendimentosDe(c);
+            const visitas = todos.filter(foiAtendida);
+            const linhas = todos.map((a) => `<div class="py-2 border-b border-slate-100"><p class="font-semibold">${dataBR(a.datetime)} • ${a.serviceName}</p>
+                <p class="text-xs text-slate-500">${a.profName || '—'} • ${fmtBRL(a.price)} • ${a.status}</p></div>`).join('');
+            janela(comApelido(c.name), `<p class="mb-2">${visitas.length} atendimento(s) • Total pago: ${fmtBRL(todos.reduce((v, a) => v + Number(a.paidAmount || 0), 0))}</p>
+                <label class="text-xs font-semibold">Coloração, alergias e observações</label>
+                <textarea id="ficha-notas" rows="3" class="w-full border border-slate-200 rounded-lg p-2">${c.notas || ''}</textarea>
+                <button type="button" onclick="salvarNotas('${c.id}')" class="text-xs font-semibold bg-slate-800 text-white rounded-lg px-3 py-1.5 mb-2">Salvar anotações</button>
+                ${linhas || '<p class="text-slate-500">Sem atendimentos.</p>'}`);
+        }
+
+        function salvarNotas(id) {
+            const c = state.clients.find((x) => x.id === id);
+            if (!c) return;
+            c.notas = limpar(document.getElementById('ficha-notas').value.trim());
+            saveState(['clients']);
+            showToast('Anotações salvas.');
+        }
+
+        function abrirSemRetorno() {
+            const hoje = getTodayISO();
+            const lista = state.clients.map((c) => {
+                const todos = atendimentosDe(c);
+                const ultimo = todos.find(foiAtendida);
+                const marcado = todos.some((a) => a.status === 'Agendado' && a.datetime.slice(0, 10) >= hoje);
+                const dias = ultimo ? Math.floor((new Date(`${hoje}T12:00`) - new Date(`${ultimo.datetime.slice(0, 10)}T12:00`)) / 86400000) : 0;
+                return { c, ultimo, dias, marcado };
+            }).filter((x) => x.dias > 60 && !x.marcado).sort((a, b) => a.dias - b.dias);
+            const linhas = lista.map(({ c, ultimo, dias }) => `<div class="flex justify-between items-center gap-2 py-2 border-b border-slate-100">
+                <div><p class="font-semibold">${comApelido(c.name)}</p><p class="text-xs text-slate-500">${dias} dias • ${ultimo.serviceName}</p>
+                ${c.contatoEm ? `<p class="text-[11px] text-emerald-700">Contato aberto em ${dataBR(c.contatoEm)} por ${c.contatoPor}</p>` : ''}</div>
+                ${c.phone ? `<button type="button" onclick="chamarCliente('${c.id}')" class="text-xs font-semibold bg-emerald-600 text-white rounded-lg px-3 py-1.5">WhatsApp</button>` : ''}</div>`).join('');
+            janela('Sem retorno há mais de 60 dias', linhas || '<p class="text-slate-500">Nenhuma cliente nesta situação.</p>');
+        }
+
+        function chamarCliente(id) {
+            const c = state.clients.find((x) => x.id === id);
+            if (!c) return;
+            openWhatsApp(c.phone, `Olá, ${c.name}! Sentimos sua falta no Salão da Lu. Quer agendar um horário?`);
+            c.contatoEm = getTodayISO();
+            c.contatoPor = limpar(getCurrentUserProf()?.name || currentSession?.email || 'Sistema');
+            saveState(['clients']);
+            abrirSemRetorno();
+        }
+
+        function baixarBackup() {
+            if (!isCurrentUserAdmin()) return;
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(new Blob([JSON.stringify({ geradoEm: new Date().toISOString(), ...state }, null, 2)], { type: 'application/json' }));
+            link.download = `backup-salao-da-lu-${getTodayISO()}.json`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        }
+
         function acharCliente(nome) {
             const iguais = (state.clients || []).filter((c) => (c.name || '').trim().toLowerCase() === (nome || '').trim().toLowerCase());
             if (iguais.length < 2) return iguais[0] || null;
@@ -1952,7 +2049,8 @@
                 const bMonth = document.getElementById('appt-client-birth-month')?.value || '';
                 const birthday = (bDay && bMonth) ? `${bMonth}-${bDay}` : '';
                 const address = (document.getElementById('appt-client-address')?.value || '').trim();
-                client = { id: uid(), name: clientName, phone: clientPhone, birthday, address };
+                const apelido = limpar((document.getElementById('appt-client-apelido')?.value || '').trim());
+                client = { id: uid(), name: clientName, phone: clientPhone, birthday, address, apelido };
                 state.clients.push(client);
                 createdNewClient = true;
             }
@@ -1961,6 +2059,16 @@
 
             if (editId) {
                 const existing = (state.appointments || []).find((a) => a.id === editId);
+                if (existing && Number(existing.paidAmount || 0) > 0) {
+                    const linha = itemRows[0];
+                    const srvId = linha?.querySelector('.appt-item-service')?.value;
+                    const srvNome = state.services.find((x) => x.id === srvId)?.name || existing.serviceName;
+                    if (Number(linha?.querySelector('.appt-item-price')?.value) !== Number(existing.price) || linha?.querySelector('.appt-item-prof')?.value !== existing.profId || srvNome !== existing.serviceName) {
+                        showToast('Há pagamento registrado: estorne antes de mudar valor, serviço ou profissional.', 'error');
+                        return;
+                    }
+                }
+                const profAntes = existing?.profId;
                 const antes = existing?.datetime;
                 if (existing && antes !== datetime) existing.lembreteEm = 0;
                 if (existing) {
@@ -1975,7 +2083,7 @@
                             existing.price = customPrice;
                             existing.profId = prof ? prof.id : existing.profId;
                             existing.profName = prof ? prof.name : existing.profName;
-                            existing.commission = prof ? Number(prof.commission) : existing.commission;
+                            if (prof && (prof.id !== profAntes || existing.commission === undefined)) existing.commission = Number(prof.commission);
                             existing.datetime = datetime;
                             existing.duration = duration;
                             existing.paymentMethod = paymentMethod;
@@ -2126,7 +2234,7 @@
             showToast('Horário desbloqueado.');
         }
 
-        const podeDesfazerFicha = (a) => a.status === 'Ficha' && !Number(a.paidAmount || 0) && Date.now() - Number(a.fichaAt || 0) <= 3600000;
+        const podeDesfazerFicha = (a) => a.status === 'Ficha' && !Number(a.paidAmount || 0) && (isCurrentUserAdmin() || Date.now() - Number(a.fichaAt || 0) <= 3600000);
         const botaoDesfazerFicha = (a) => podeDesfazerFicha(a) ? `<button type="button" onclick="desfazerFicha('${a.id}')" class="text-[10px] font-semibold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">Desfazer ficha</button>` : '';
         function desfazerFicha(id) {
             const appt = state.appointments.find((a) => a.id === id);
@@ -2189,6 +2297,7 @@
 
         function canUndoNoShow(appt) {
             if (!appt || appt.status !== 'Não compareceu') return false;
+            if (isCurrentUserAdmin()) return true;
             const EIGHT_HOURS = 8 * 60 * 60 * 1000;
             let ts = Number(appt.noShowAtTS || 0);
             if (!ts && appt.noShowAt && appt.noShowAt.includes('T')) {
@@ -2293,6 +2402,9 @@
         }
 
         function openChargeModal(id) {
+            venda = [];
+            pref = 'venda';
+            renderVenda();
             const appt = (state.appointments || []).find((a) => a.id === id);
             if (!appt) return;
             const paid = Number(appt.paidAmount || 0);
@@ -2384,6 +2496,121 @@
             document.getElementById('charge-total-preview').textContent = `Total a cobrar agora: ${fmtBRL(total)}${passFee && feeRate > 0 ? ' (c/ taxa)' : ''}`;
         }
 
+        let venda = [];
+        let pref = 'venda';
+        const totalVenda = () => venda.reduce((v, i) => v + i.qtd * i.price, 0);
+        function renderVenda() {
+            const sel = document.getElementById(`${pref}-produto`);
+            sel.innerHTML = '<option value="">Selecione o produto</option>' + (state.stock || []).filter((x) => x.kind === 'venda' && x.qty > 0)
+                .map((x) => `<option value="${x.id}">${x.name} ${x.brand || ''} • ${fmtBRL(x.price)} (${x.qty})</option>`).join('');
+            document.getElementById(`${pref}-lista`).innerHTML = venda.map((i, n) => `<p class="flex justify-between"><span>${i.qtd}x ${i.name}: ${fmtBRL(i.qtd * i.price)}</span><button type="button" onclick="tirarVenda(${n})">Remover</button></p>`).join('')
+                + (venda.length ? `<p class="font-bold">Produtos: ${fmtBRL(totalVenda())} ${pref === 'venda' ? '(somado ao valor do serviço)' : ''}</p>` : '');
+        }
+        function addVenda() {
+            const x = (state.stock || []).find((p) => p.id === document.getElementById(`${pref}-produto`).value);
+            const qtd = Math.floor(Number(document.getElementById(`${pref}-qtd`).value));
+            if (!x || !(qtd > 0)) return;
+            const ja = venda.filter((i) => i.id === x.id).reduce((v, i) => v + i.qtd, 0);
+            if (ja + qtd > x.qty) return showToast('Quantidade maior que o estoque.', 'error');
+            venda.push({ id: x.id, name: x.name, price: Number(x.price || 0), qtd });
+            renderVenda();
+        }
+        function tirarVenda(n) { venda.splice(n, 1); renderVenda(); }
+
+        let estoqueVista = 'uso';
+        function verEstoque(v) { estoqueVista = v; renderEstoque(); }
+        function ocultarComissoes() {
+            const esconder = !isCurrentUserAdmin();
+            ['kpi-pending-comm', 'kpi-balance', 'dash-chart-1', 'caixa-staff-grid', 'caixa-chart'].forEach((id) => {
+                const el = document.getElementById(id);
+                const cartao = id === 'caixa-staff-grid' ? el?.parentElement : id.includes('chart') ? el?.parentElement?.parentElement : el?.parentElement;
+                cartao?.classList.toggle('hidden', esconder);
+            });
+        }
+
+        function renderEstoque() {
+            const el = document.getElementById('tab-estoque');
+            if (!el) return;
+            const admin = isCurrentUserAdmin();
+            const item = (x) => `<div class="flex justify-between items-center gap-2 py-2 border-b border-slate-100">
+                <div><p class="font-semibold">${x.name} ${x.brand ? `• ${x.brand}` : ''}</p>
+                <p class="text-xs text-slate-500">${x.supplier || 'Sem fornecedor'} • Custo ${fmtBRL(x.cost)}${x.kind === 'venda' ? ` • Venda ${fmtBRL(x.price)}` : ''}</p>
+                <p class="text-xs ${x.qty <= x.min ? 'text-rose-600 font-bold' : 'text-slate-600'}">Quantidade: ${x.qty}${x.qty <= x.min ? ' (repor)' : ''}</p></div>
+                ${admin ? `<div class="flex gap-2 text-xs font-semibold"><button type="button" onclick="baixaProduto('${x.id}')">Baixar 1</button><button type="button" onclick="formProduto('${x.id}')">Editar</button></div>` : ''}</div>`;
+            const bloco = (titulo, lista) => `<div class="bg-white rounded-2xl border border-slate-200 p-4"><p class="font-bold mb-1">${titulo}</p>${lista.map(item).join('') || '<p class="text-sm text-slate-500">Nenhum produto.</p>'}</div>`;
+            const de = (kind, setor) => (state.stock || []).filter((x) => x.kind === kind && (!setor || x.setor === setor)).sort((a, b) => a.name.localeCompare(b.name));
+            const aba = (v, t) => `<button type="button" onclick="verEstoque('${v}')" class="px-3 py-2 rounded-xl text-sm font-semibold ${estoqueVista === v ? 'bg-slate-800 text-white' : 'bg-white border border-slate-200'}">${t}</button>`;
+            el.innerHTML = `<div class="flex flex-wrap gap-2">${aba('uso', 'Uso no salão')}${aba('venda', 'Venda')}${admin ? '<button type="button" onclick="formProduto()" class="ml-auto px-3 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white">Novo produto</button>' : ''}</div>`
+                + (estoqueVista === 'uso' ? bloco('Cabeleireiros', de('uso', 'Cabelo')) + bloco('Manicures', de('uso', 'Manicure')) : bloco('Produtos à venda', de('venda')));
+        }
+        const CAMPOS = [['name', 'Nome', 'text'], ['brand', 'Marca', 'text'], ['supplier', 'Fornecedor', 'text'], ['cost', 'Custo (R$)', 'number'], ['price', 'Preço de venda (R$)', 'number'], ['qty', 'Quantidade', 'number'], ['min', 'Estoque mínimo', 'number']];
+        function formProduto(id) {
+            if (!isCurrentUserAdmin()) return;
+            const x = (state.stock || []).find((p) => p.id === id) || { kind: estoqueVista, setor: 'Cabelo' };
+            const op = (v, t, atual) => `<option value="${v}" ${v === atual ? 'selected' : ''}>${t}</option>`;
+            janela(id ? 'Editar produto' : 'Novo produto', `<form onsubmit="salvarProduto(event, '${id || ''}')" class="space-y-2">
+                <select id="pr-kind" class="w-full border rounded-lg p-2">${op('uso', 'Uso no salão', x.kind)}${op('venda', 'Venda', x.kind)}</select>
+                <select id="pr-setor" class="w-full border rounded-lg p-2">${op('Cabelo', 'Cabeleireiros (uso)', x.setor)}${op('Manicure', 'Manicures (uso)', x.setor)}</select>
+                ${CAMPOS.map(([k, t, tipo]) => `<label class="block text-xs">${t}<input id="pr-${k}" type="${tipo}" min="0" step="${k === 'qty' || k === 'min' ? 1 : 0.01}" value="${x[k] ?? ''}" ${k === 'name' ? 'required' : ''} class="w-full border rounded-lg p-2 text-sm"></label>`).join('')}
+                <button type="submit" class="w-full py-2 rounded-xl bg-emerald-600 text-white font-semibold">Salvar</button>
+                ${id ? `<button type="button" onclick="excluirProduto('${id}')" class="w-full py-2 text-rose-700">Excluir produto</button>` : ''}</form>`);
+        }
+        function salvarProduto(e, id) {
+            e.preventDefault();
+            if (!isCurrentUserAdmin()) return;
+            const data = { kind: document.getElementById('pr-kind').value, setor: document.getElementById('pr-setor').value };
+            CAMPOS.forEach(([k, , tipo]) => { const v = document.getElementById(`pr-${k}`).value.trim(); data[k] = tipo === 'number' ? Math.max(0, Number(v || 0)) : limpar(v); });
+            const x = state.stock.find((p) => p.id === id);
+            if (x) Object.assign(x, data); else state.stock.push({ id: uid(), ...data });
+            estoqueVista = data.kind;
+            document.getElementById('modal-extra').remove();
+            saveState(['stock']);
+        }
+        function baixaProduto(id) {
+            const x = state.stock.find((p) => p.id === id);
+            if (!isCurrentUserAdmin() || !x || x.qty <= 0) return;
+            x.qty -= 1;
+            saveState(['stock']);
+        }
+        function excluirProduto(id) {
+            if (!isCurrentUserAdmin() || !confirm('Excluir este produto?')) return;
+            state.stock = state.stock.filter((p) => p.id !== id);
+            document.getElementById('modal-extra').remove();
+            saveState(['stock']);
+        }
+
+        function abrirVendaAvulsa() {
+            venda = [];
+            pref = 'av';
+            janela('Venda avulsa', `<div class="space-y-2">
+                <input id="av-cliente" maxlength="60" placeholder="Nome de quem comprou (opcional)" class="w-full border rounded-lg p-2">
+                <div class="flex gap-2"><select id="av-produto" class="flex-1 border rounded-lg p-2"></select>
+                <input id="av-qtd" type="number" min="1" value="1" class="w-16 border rounded-lg p-2">
+                <button type="button" onclick="addVenda()" class="px-3 rounded-lg bg-slate-100 font-semibold">Adicionar</button></div>
+                <div id="av-lista"></div>
+                <select id="av-pm" class="w-full border rounded-lg p-2">${state.paymentMethods.map((m) => `<option value="${m.id}">${m.name || m.type} (taxa ${Number(m.fee || 0)}%)</option>`).join('')}</select>
+                <label class="flex gap-2"><input id="av-taxa" type="checkbox"> Repassar a taxa a quem compra</label>
+                <button type="button" onclick="confirmarVendaAvulsa()" class="w-full py-2 rounded-xl bg-emerald-600 text-white font-semibold">Confirmar venda</button></div>`);
+            renderVenda();
+        }
+        function confirmarVendaAvulsa() {
+            const pm = state.paymentMethods.find((m) => m.id === document.getElementById('av-pm').value);
+            if (!venda.length || !pm) return showToast('Adicione um produto e a forma de pagamento.', 'error');
+            if (venda.some((i) => (state.stock.find((p) => p.id === i.id)?.qty || 0) < venda.filter((v) => v.id === i.id).reduce((t, v) => t + v.qtd, 0))) return showToast('Estoque insuficiente.', 'error');
+            const method = pm.name || pm.type, taxa = Number(pm.fee || 0) / 100;
+            const repassa = document.getElementById('av-taxa').checked, total = totalVenda();
+            const nome = limpar(document.getElementById('av-cliente').value.trim());
+            const cobrado = Number((repassa ? total * (1 + taxa) : total).toFixed(2));
+            venda.forEach((i) => { state.stock.find((p) => p.id === i.id).qty -= i.qtd; });
+            state.transactions.push({ id: uid(), date: getTodayISO(), time: getNowTimeHHMM(), createdAt: Date.now(), type: 'entrada', paymentMethod: method,
+                description: `Venda avulsa: ${venda.map((i) => `${i.qtd}x ${i.name}`).join(', ')}${nome ? ` - ${nome}` : ''} (${method})`,
+                amount: Number((repassa ? total : total * (1 - taxa)).toFixed(2)), charged: cobrado, itens: venda.map((i) => ({ ...i })) });
+            venda = [];
+            document.getElementById('modal-extra').remove();
+            saveState(['transactions', 'stock']);
+            showToast(`Venda registrada: ${fmtBRL(cobrado)}`);
+        }
+
         function confirmCharge(e) {
             const enviarZap = !e?.submitter?.dataset?.semZap;
             e.preventDefault();
@@ -2453,10 +2680,20 @@
                 apptId: appt.id, profId: appt.profId || '', payAmount: Number(payNow.toFixed(2)),
                 assistantProfId: assistProf?.id || '', assistantProfName: assistProf?.name || '', assistantAmount: Number(assistAmount.toFixed(2))
             });
+            const produtos = venda.map((i) => ({ ...i }));
+            const vendaTotal = totalVenda();
+            const vendaCobrada = passFee ? vendaTotal * (1 + feeRate) : vendaTotal;
+            if (produtos.length) {
+                produtos.forEach((i) => { const x = state.stock.find((p) => p.id === i.id); if (x) x.qty -= i.qtd; });
+                state.transactions.push({ id: uid(), date: getTodayISO(), time: nowTime, createdAt: paidAt, type: 'entrada', paymentMethod: method,
+                    description: `Venda: ${produtos.map((i) => `${i.qtd}x ${i.name}`).join(', ')} - ${appt.clientName} (${method})`,
+                    amount: Number((passFee ? vendaTotal : vendaTotal * (1 - feeRate)).toFixed(2)), charged: Number(vendaCobrada.toFixed(2)), itens: produtos });
+                venda = [];
+            }
             appt.lastChargeTxId = txId;
             appt.lastChargeAt = paidAt;
             closeModal('modal-charge');
-            saveState(['appointments', 'transactions']);
+            saveState(['appointments', 'transactions', 'stock']);
             showToast(remainingAfter <= 0.01 ? `Quitado! Recebimento de ${fmtBRL(charged)} registrado.` : `Pagamento parcial de ${fmtBRL(charged)} registrado!`);
 
             if (appt.clientPhone) {
@@ -2469,6 +2706,8 @@
                     `• ${appt.serviceName}: ${fmtBRL(appt.price)}`,
                     ...(feeAmount > 0 ? [`• Taxa (${method}): ${fmtBRL(feeAmount)}`] : []),
                     ...(leftAfter > 0.01 ? [`• Saldo em aberto (Ficha): ${fmtBRL(leftAfter)}`] : []),
+                    ...produtos.map((i) => `• ${i.qtd}x ${i.name}: ${fmtBRL(i.qtd * i.price)}`),
+                    ...(vendaTotal ? [`• Total pago hoje: ${fmtBRL(charged + vendaCobrada)}`] : []),
                     `• Forma de pagamento: ${method}`,
                     `*Total cobrado agora: ${fmtBRL(charged)}*`
                 ];
@@ -2515,7 +2754,7 @@
             });
             const moreBtn = document.getElementById('mobile-more-btn');
             if (moreBtn) {
-                const isMoreActive = ['equipe', 'servicos', 'financeiro'].includes(tab);
+                const isMoreActive = ['equipe', 'servicos', 'estoque', 'financeiro'].includes(tab);
                 moreBtn.classList.toggle('tab-active', isMoreActive);
                 moreBtn.classList.toggle('text-warm-muted', !isMoreActive);
             }
@@ -2565,6 +2804,7 @@
                 if (document.getElementById('appt-client-birth-day')) document.getElementById('appt-client-birth-day').value = '';
                 if (document.getElementById('appt-client-birth-month')) document.getElementById('appt-client-birth-month').value = '';
                 if (document.getElementById('appt-client-address')) document.getElementById('appt-client-address').value = '';
+                if (document.getElementById('appt-client-apelido')) document.getElementById('appt-client-apelido').value = '';
                 if (document.getElementById('modal-appointment-title')) document.getElementById('modal-appointment-title').textContent = 'Novo Agendamento';
                 if (document.getElementById('appt-submit-btn')) document.getElementById('appt-submit-btn').textContent = 'Agendar & WhatsApp';
             if (document.getElementById('appt-submit-sem')) document.getElementById('appt-submit-sem').textContent = 'Agendar';
@@ -2692,11 +2932,13 @@
 
         function canUndoTransaction(tx) {
             if (!tx || !tx.createdAt) return false;
+            if (isCurrentUserAdmin()) return true;
             const elapsed = Date.now() - Number(tx.createdAt);
             const ONE_HOUR = 60 * 60 * 1000;
             const ONE_WEEK = 7 * 24 * 60 * 60 * 1000;
+            if (tx.itens) return elapsed <= ONE_HOUR;
             if (tx.type === 'entrada' && tx.apptId) return elapsed <= ONE_HOUR;
-            if (tx.type === 'saida' && Array.isArray(tx.payoutDetails)) return elapsed <= ONE_WEEK;
+            if (tx.type === 'saida' && Array.isArray(tx.payoutDetails)) return false;
             if (tx.type === 'saida') return isCurrentUserAdmin();
             return false;
         }
@@ -2712,6 +2954,7 @@
                 showToast('Este vale já foi descontado: desfaça primeiro o pagamento da comissão.', 'error');
                 return;
             }
+            (tx.itens || []).forEach((i) => { const x = state.stock.find((p) => p.id === i.id); if (x) x.qty += i.qtd; });
             if (tx.type === 'entrada' && tx.apptId) {
                 const appt = (state.appointments || []).find((a) => a.id === tx.apptId);
                 if (appt && (Number(appt.staffPaidAmount) > 0 || Number(appt.assistantPaidAmount) > 0)) {
@@ -2737,7 +2980,7 @@
                 });
             }
             state.transactions = (state.transactions || []).filter((t) => t.id !== txId);
-            saveState(['appointments', 'transactions']);
+            saveState(['appointments', 'transactions', 'stock']);
             showToast('Lançamento desfeito com sucesso.');
         }
 
@@ -2801,6 +3044,7 @@
         }
 
         function deleteService(id) {
+            if (!isCurrentUserAdmin()) { showToast('Apenas administradores podem excluir.', 'error'); return; }
             state.services = (state.services || []).filter((s) => s.id !== id);
             saveState(['services']);
             showToast('Serviço excluído.');
@@ -2848,7 +3092,8 @@
 
                 if (a.profId === profId) {
                     const commRate = Number(a.commission ?? prof?.commission ?? 0) / 100;
-                    const grossComm = paidBase * commRate;
+                    const parteAux = a.assistantProfId && a.assistantProfId !== profId ? Number(a.assistantAmount || 0) : 0;
+                    const grossComm = Math.max(0, paidBase * commRate - parteAux);
                     const alreadyPaid = Number(a.staffPaidAmount || 0);
                     const remaining = Math.max(0, Number((grossComm - alreadyPaid).toFixed(2)));
                     if (remaining > 0.009) {
@@ -2886,6 +3131,7 @@
         }
 
         function openPayStaffModal(profId) {
+            if (!isCurrentUserAdmin()) { showToast('Apenas administradores.', 'error'); return; }
             if (!isCurrentUserAdmin()) {
                 showToast('Apenas administradores podem pagar comissões.', 'error');
                 return;
@@ -2920,6 +3166,8 @@
         }
 
         function confirmStaffPayout(e) {
+            e.preventDefault();
+            if (!isCurrentUserAdmin()) { showToast('Apenas administradores.', 'error'); return; }
             e.preventDefault();
             if (!isCurrentUserAdmin()) {
                 showToast('Apenas administradores podem confirmar pagamentos.', 'error');
@@ -3305,6 +3553,8 @@
             win.print();
         }
         function renderAll(forceTab = null) {
+            renderEstoque();
+            ocultarComissoes();
             const activeTab = forceTab || getActiveTab();
             const isAdmin = isCurrentUserAdmin();
             const myProf = getCurrentUserProf();
@@ -3875,8 +4125,9 @@
                                     </div>
                                     <div class="flex items-center gap-1 shrink-0">
                                         ${c.phone ? `<button type="button" onclick="openWhatsApp('${c.phone}', 'Olá, ${c.name.replace(/'/g, "\\'")}! Tudo bem? Aqui é do Salão da Lu.')" class="text-emerald-700 bg-emerald-50 hover:bg-emerald-100 p-1.5 rounded-lg" title="WhatsApp"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>` : ''}
+                                        <button type="button" onclick="abrirHistorico('${c.id}')" class="text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-1 rounded-lg">Histórico</button>
                                         <button type="button" onclick="editClient('${c.id}')" class="text-[11px] font-semibold text-salmon-700 bg-salmon-50 hover:bg-salmon-100 px-2 py-1 rounded-lg">Editar</button>
-                                        <button type="button" onclick="deleteClient('${c.id}')" class="text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-lg">Excluir</button>
+                                        ${isCurrentUserAdmin() ? `<button type="button" onclick="deleteClient('${c.id}')" class="text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-lg">Excluir</button>` : ''}
                                     </div>
                                 </div>`;
                             }).join('')}
@@ -3915,7 +4166,7 @@
                         <div class="min-w-0"><p class="font-semibold text-sm truncate">${s.name}</p><p class="text-xs font-bold text-salmon-700">${fmtBRL(s.price)}</p></div>
                         <div class="flex items-center gap-1 shrink-0">
                             <button type="button" onclick="editService('${s.id}')" class="text-[11px] font-semibold text-salmon-700 bg-salmon-50 px-2 py-1 rounded-lg">Editar</button>
-                            <button type="button" onclick="deleteService('${s.id}')" class="text-[11px] font-semibold text-rose-600 bg-rose-50 px-2 py-1 rounded-lg">Excluir</button>
+                            ${isCurrentUserAdmin() ? `<button type="button" onclick="deleteService('${s.id}')" class="text-[11px] font-semibold text-rose-600 bg-rose-50 px-2 py-1 rounded-lg">Excluir</button>` : ''}
                         </div>
                     </div>`).join('') || '<p class="text-sm text-warm-muted">Nenhum serviço cadastrado.</p>';
             }
@@ -3970,7 +4221,7 @@
                     <div class="bg-white border border-salmon-100 rounded-2xl p-3.5"><p class="text-[11px] text-warm-muted font-semibold">Entradas</p><p class="text-lg font-bold text-emerald-700">${fmtBRL(caixaRev)}</p></div>
                     <div class="bg-white border border-salmon-100 rounded-2xl p-3.5"><p class="text-[11px] text-warm-muted font-semibold">Saídas</p><p class="text-lg font-bold text-rose-600">${fmtBRL(caixaExp)}</p></div>
                     <div class="bg-white border border-salmon-100 rounded-2xl p-3.5"><p class="text-[11px] text-warm-muted font-semibold">Saldo</p><p class="text-lg font-bold">${fmtBRL(caixaRev - caixaExp)}</p></div>
-                    <div class="bg-white border border-salmon-100 rounded-2xl p-3.5"><p class="text-[11px] text-warm-muted font-semibold">Comissões em aberto (total)</p><p class="text-lg font-bold text-indigo-700">${fmtBRL(caixaPending)}</p></div>
+                    ${!isCurrentUserAdmin() ? '' : `<div class="bg-white border border-salmon-100 rounded-2xl p-3.5"><p class="text-[11px] text-warm-muted font-semibold">Comissões em aberto (total)</p><p class="text-lg font-bold text-indigo-700">${fmtBRL(caixaPending)}</p></div>`}
                 `;
             }
             const staffGrid = document.getElementById('caixa-staff-grid');
@@ -4135,7 +4386,7 @@
         const db = getFirestore(app);
         const provider = new GoogleAuthProvider();
         const CLOUD_COLLECTION = 'salao_da_lu_v1';
-        const STATE_KEYS = ['clients', 'professionals', 'services', 'paymentMethods', 'appointments', 'transactions'];
+        const STATE_KEYS = ['stock', 'clients', 'professionals', 'services', 'paymentMethods', 'appointments', 'transactions'];
         let unsubscribeListeners = [];
 
         function clearCloudListeners() {
