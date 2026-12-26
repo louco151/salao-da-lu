@@ -440,6 +440,7 @@
                         <p class="text-xs text-warm-muted">Gerencie profissionais, permissões e percentuais de comissão</p>
                     </div>
                     <div class="flex flex-wrap items-center justify-end gap-2">
+<button type="button" onclick="salvarBackupDrive()" class="text-xs sm:text-sm font-semibold border border-slate-300 bg-white rounded-xl px-4 py-2">Salvar no Google Drive</button>
 <button type="button" onclick="document.getElementById('restaurar-arquivo').click()" class="text-xs sm:text-sm font-semibold border border-slate-300 bg-white rounded-xl px-4 py-2">Restaurar backup</button>
 <input id="restaurar-arquivo" type="file" accept=".json" class="hidden" onchange="restaurarBackup(this)">
 <button type="button" onclick="baixarBackup()" class="text-xs sm:text-sm font-semibold border border-slate-300 bg-white rounded-xl px-4 py-2">Baixar backup</button>
@@ -4557,7 +4558,7 @@ function paginar(lista, porPagina = 25) {
     <script type="module">
 
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-        import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+        import { getAuth, GoogleAuthProvider, signInWithPopup, reauthenticateWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
         import { getFirestore, doc, collection, query, where, getDoc, setDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
         const firebaseConfig = {
@@ -4662,6 +4663,80 @@ function paginar(lista, porPagina = 25) {
             }
         };
 
+        // ===== Backup no Google Drive da conta conectada =====
+        const CONTA_BACKUP_DIARIO = 'salaodaluguaiba@gmail.com';
+        const PASTA_BACKUP = 'Backups Salão da Lu';
+        let tokenDrive = null;
+        let tokenValidoAte = 0;
+        let enviandoBackup = false;
+
+        async function obterTokenDrive() {
+            if (tokenDrive && Date.now() < tokenValidoAte) return tokenDrive;
+            const provedor = new GoogleAuthProvider();
+            provedor.addScope('https://www.googleapis.com/auth/drive.file');
+            provedor.setCustomParameters({ login_hint: auth.currentUser.email });
+            const resultado = await reauthenticateWithPopup(auth.currentUser, provedor);
+            tokenDrive = GoogleAuthProvider.credentialFromResult(resultado)?.accessToken || null;
+            if (!tokenDrive) throw new Error('O Google não liberou o acesso ao Drive.');
+            tokenValidoAte = Date.now() + 50 * 60 * 1000;
+            return tokenDrive;
+        }
+
+        async function drive(url, opcoes = {}) {
+            const resposta = await fetch(url, { ...opcoes, headers: { ...(opcoes.headers || {}), Authorization: `Bearer ${tokenDrive}` } });
+            if (!resposta.ok) {
+                if (resposta.status === 401) tokenDrive = null;
+                throw new Error(`Google Drive respondeu ${resposta.status}`);
+            }
+            return resposta.json();
+        }
+
+        window.salvarBackupDrive = async function () {
+            if (!isCurrentUserAdmin() || enviandoBackup || carregadas.size < STATE_KEYS.length) return;
+            enviandoBackup = true;
+            try {
+                await obterTokenDrive();
+                showToast('Enviando backup para o Google Drive...');
+                const busca = encodeURIComponent(`name='${PASTA_BACKUP}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+                const achadas = await drive(`https://www.googleapis.com/drive/v3/files?q=${busca}&fields=files(id)`);
+                const pasta = achadas.files?.[0] || await drive('https://www.googleapis.com/drive/v3/files', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: PASTA_BACKUP, mimeType: 'application/vnd.google-apps.folder' })
+                });
+                const agora = new Date();
+                const hora = `${String(agora.getHours()).padStart(2, '0')}h${String(agora.getMinutes()).padStart(2, '0')}`;
+                const nome = `backup-salao-da-lu-${getTodayISO()}-${hora}.json`;
+                const corpo = new FormData();
+                corpo.append('metadata', new Blob([JSON.stringify({ name: nome, parents: [pasta.id] })], { type: 'application/json' }));
+                corpo.append('file', new Blob([JSON.stringify({ geradoEm: agora.toISOString(), ...state }, null, 2)], { type: 'application/json' }));
+                await drive('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', body: corpo });
+                localStorage.setItem('salao_backup_drive', getTodayISO());
+                document.getElementById('aviso-backup')?.remove();
+                showToast('Backup salvo no Google Drive.');
+            } catch (err) {
+                console.error('Erro no backup para o Drive:', err);
+                showToast('Não foi possível salvar no Google Drive. Tente de novo.', 'error');
+            } finally {
+                enviandoBackup = false;
+            }
+        };
+
+        function avisarBackupDiario() {
+            const pendente = (auth.currentUser?.email || '').toLowerCase() === CONTA_BACKUP_DIARIO
+                && carregadas.size === STATE_KEYS.length
+                && localStorage.getItem('salao_backup_drive') !== getTodayISO();
+            if (!pendente) { document.getElementById('aviso-backup')?.remove(); return; }
+            if (document.getElementById('aviso-backup')) return;
+            const caixa = document.createElement('div');
+            caixa.id = 'aviso-backup';
+            caixa.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;margin:auto;max-width:420px;z-index:45;display:flex;gap:8px;align-items:center;justify-content:space-between;background:#fffbeb;border:1px solid #f59e0b;border-radius:14px;padding:10px 12px;font-size:13px;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,.15)';
+            caixa.innerHTML = '<span>O backup de hoje ainda não foi feito.</span><button type="button" style="background:#059669;color:#fff;border-radius:10px;padding:8px 10px;white-space:nowrap">Fazer backup</button>';
+            caixa.querySelector('button').onclick = () => window.salvarBackupDrive();
+            document.body.appendChild(caixa);
+        }
+        // se o app ficar aberto de um dia para o outro, o aviso volta
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && auth.currentUser) avisarBackupDiario(); });
+
         window.syncAuthorizedUser = async function (email, role = 'staff') {
             const normalized = (email || '').trim().toLowerCase();
             const safeRole = ['admin', 'staff'].includes((role || '').toLowerCase()) ? role.toLowerCase() : 'staff';
@@ -4682,6 +4757,8 @@ function paginar(lista, porPagina = 25) {
             try {
                 clearCloudListeners();
                 await signOut(auth);
+            tokenDrive = null;
+            document.getElementById('aviso-backup')?.remove();
                 localStorage.removeItem(STORAGE_KEY);
                 state = createSeedState();
                 currentSession = { email: '', role: 'staff' };
@@ -4768,7 +4845,7 @@ function paginar(lista, porPagina = 25) {
                     if (carregadas.size < STATE_KEYS.length) return;
                     document.getElementById('login-screen')?.classList.add('hidden');
                     setCloudSyncStatus(snap.metadata.fromCache ? 'offline' : 'synced');
-                    if (primeira) { montarAlternadorDeVisao(); window.syncStateToCloud(state, ['professionals', 'services', 'paymentMethods']); switchTab(sessionStorage.getItem('salao_aba') || 'dashboard'); }
+                    if (primeira) { montarAlternadorDeVisao(); avisarBackupDiario(); window.syncStateToCloud(state, ['professionals', 'services', 'paymentMethods']); switchTab(sessionStorage.getItem('salao_aba') || 'dashboard'); }
                     renderAll();
                 }, falha)));
             });
