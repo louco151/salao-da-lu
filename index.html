@@ -1,25 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <script>
-    // Mostra os erros na própria tela, para facilitar o diagnóstico
-    (function () {
-        const mostrar = (texto) => {
-            let box = document.getElementById('aviso-erro');
-            if (!box) {
-                box = document.createElement('div');
-                box.id = 'aviso-erro';
-                box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;max-height:35vh;overflow:auto;background:#7f1d1d;color:#fff;padding:10px;font:12px monospace;border-radius:8px;white-space:pre-wrap';
-                document.documentElement.appendChild(box);
-            }
-            box.textContent += texto + '\n';
-        };
-        window.addEventListener('error', (e) => mostrar(`ERRO: ${e.message || 'arquivo não carregou: ' + (e.target.src || e.target.href)} (linha ${e.lineno || '-'})`), true);
-        window.addEventListener('unhandledrejection', (e) => mostrar(`ERRO: ${e.reason?.message || e.reason}`));
-        const original = console.error;
-        console.error = (...a) => { original(...a); mostrar(a.map((x) => x?.stack || x?.message || String(x)).join(' ').slice(0, 400)); };
-    })();
-    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Salão da Lu — BellaGestão V1</title>
@@ -456,12 +437,14 @@
                         <h2 class="text-xl font-bold">Equipe & Comissões</h2>
                         <p class="text-xs text-warm-muted">Gerencie profissionais, permissões e percentuais de comissão</p>
                     </div>
-                    <button type="button" onclick="document.getElementById('restaurar-arquivo').click()" class="text-xs font-semibold border border-slate-300 rounded-xl px-3 py-2">Restaurar backup</button>
+                    <div class="flex flex-wrap items-center justify-end gap-2">
+<button type="button" onclick="document.getElementById('restaurar-arquivo').click()" class="text-xs sm:text-sm font-semibold border border-slate-300 bg-white rounded-xl px-4 py-2">Restaurar backup</button>
 <input id="restaurar-arquivo" type="file" accept=".json" class="hidden" onchange="restaurarBackup(this)">
-<button type="button" onclick="baixarBackup()" class="text-xs font-semibold border border-slate-300 rounded-xl px-3 py-2">Baixar backup</button>
+<button type="button" onclick="baixarBackup()" class="text-xs sm:text-sm font-semibold border border-slate-300 bg-white rounded-xl px-4 py-2">Baixar backup</button>
 <button type="button" onclick="openModal('modal-prof')" class="bg-salmon-600 hover:bg-salmon-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition">
                         + Nova Profissional
                     </button>
+</div>
                 </div>
                 <div id="team-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
             </section>
@@ -533,6 +516,11 @@
                             <option value="all">Todos (Geral)</option>
                         </select>
                         <label for="caixa-period-filter" class="text-xs font-semibold text-warm-muted ml-1">Período:</label>
+                        <select id="caixa-tipo-filter" onchange="renderAll()" title="Tipo de lançamento" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                            <option value="">Entradas e saídas</option>
+                            <option value="entrada">Só entradas</option>
+                            <option value="saida">Só saídas</option>
+                        </select>
                         <select id="caixa-period-filter" onchange="setCaixaPeriodFilter(this.value)" class="border border-salmon-200 rounded-lg px-2.5 py-1.5 text-xs bg-white">
                             <option value="today">Hoje</option>
                             <option value="yesterday">Ontem</option>
@@ -974,7 +962,7 @@
         function exportCaixaCSV(e) {
             if (e) { e.preventDefault(); e.stopPropagation(); }
             const rows = [['Hora/Data', 'Descricao', 'Tipo', 'Valor', 'Detalhes Concatenados']];
-            lastCaixaRecords.forEach((t) => {
+            doTipo(lastCaixaRecords).forEach((t) => {
                 rows.push([
                     fmtTxDateTime(t),
                     t.description || '',
@@ -999,17 +987,17 @@
         function exportCaixaPDF() {
             const win = window.open('', '_blank', 'width=960,height=720');
             if (!win) { showToast('Permita pop-ups para exportar o PDF.', 'error'); return; }
-            const bodyRows = lastCaixaRecords.map((t) => `
+            const bodyRows = doTipo(lastCaixaRecords).map((t) => `
                 <tr>
                     <td>${fmtTxDateTime(t)}</td>
-                    <td>${t.description || ''}</td>
+                    <td>${t.description || ''}${t.por ? ` (por ${t.por} às ${horaDe(t)})` : ''}</td>
                     <td>${t.type === 'entrada' ? 'Entrada' : 'Saída'}</td>
                     <td style="text-align:right;font-weight:bold;color:${t.type === 'entrada' ? '#047857' : '#be123c'}">${fmtBRL(t.amount)}</td>
                     <td style="font-size:11px;color:#57534e">${getTxConcatDetails(t)}</td>
                 </tr>
             `).join('');
-            const totalEnt = lastCaixaRecords.filter((t) => t.type === 'entrada').reduce((s, t) => s + Number(t.amount || 0), 0);
-            const totalSai = lastCaixaRecords.filter((t) => t.type === 'saida').reduce((s, t) => s + Number(t.amount || 0), 0);
+            const totalEnt = doTipo(lastCaixaRecords).filter((t) => t.type === 'entrada').reduce((s, t) => s + Number(t.amount || 0), 0);
+            const totalSai = doTipo(lastCaixaRecords).filter((t) => t.type === 'saida').reduce((s, t) => s + Number(t.amount || 0), 0);
             const htmlDoc = [
                 '<!DOCTYPE html><html><head><title>Caixa - Salão da Lu</title>',
                 '<style>body{font-family:Arial,sans-serif;padding:20px;color:#3D3130}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}th{background:#f7e4df}.summary{margin-top:14px;font-size:13px;font-weight:bold;text-align:right}</style>',
@@ -1794,6 +1782,7 @@
             const appt = (state.appointments || []).find((a) => a.id === id);
             if (!appt) return;
             appt.fichaAt = Date.now();
+            appt.fichaPor = quemSouEu();
             appt.status = 'Ficha';
             if (!appt.billedDate) appt.billedDate = getTodayISO();
             if (!appt.billedTime) appt.billedTime = getNowTimeHHMM();
@@ -2262,8 +2251,10 @@
                     }
                 });
             }
+            state.logs = state.logs || [];
+            state.logs.push({ id: uid(), createdAt: Date.now(), por: quemSouEu(), descricao: tx.description, valor: tx.amount, tipo: tx.type, feitoPor: tx.por || '' });
             state.transactions = (state.transactions || []).filter((t) => t.id !== txId);
-            saveState(['appointments', 'transactions', 'stock']);
+            saveState(['appointments', 'transactions', 'stock', 'logs']);
             showToast('Lançamento desfeito com sucesso.');
         }
 
@@ -2884,6 +2875,10 @@
         function getCurrentUserProf() {
             const email = (currentSession.email || '').toLowerCase();
             if (!email) return null;
+            if (currentSession.simulando) {
+                const equipe = (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL && !ADMIN_EMAILS.includes((p.email || '').toLowerCase()));
+                return equipe.find((p) => p.id === sessionStorage.getItem('salao_ver_como')) || equipe[0] || null;
+            }
             return (state.professionals || []).find((p) => (p.email || '').toLowerCase() === email) || null;
         }
 
@@ -3025,7 +3020,85 @@
 
 </script>
     <script>
+        function montarAlternadorDeVisao() {
+            document.getElementById('alternar-visao')?.remove();
+            if ((currentSession.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL) return;
+            const box = document.createElement('div');
+            box.id = 'alternar-visao';
+            box.style.cssText = 'position:fixed;right:12px;bottom:84px;z-index:40;display:flex;gap:6px;align-items:center;background:#fff;border:1px solid #cbd5e1;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.15)';
+            const recarregar = (chave, valor) => { sessionStorage.setItem(chave, valor); location.reload(); };
+            const botao = document.createElement('button');
+            botao.type = 'button';
+            botao.textContent = currentSession.simulando ? '👤 Visão: equipe (voltar)' : '🛡️ Visão: admin (trocar)';
+            botao.onclick = () => recarregar('salao_ver_equipe', currentSession.simulando ? '0' : '1');
+            box.appendChild(botao);
+            if (currentSession.simulando) {
+                const sel = document.createElement('select');
+                (state.professionals || []).filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL && !ADMIN_EMAILS.includes((p.email || '').toLowerCase()))
+                    .forEach((p) => sel.add(new Option(p.name, p.id)));
+                sel.value = getCurrentUserProf()?.id || '';
+                sel.onchange = () => recarregar('salao_ver_como', sel.value);
+                box.appendChild(sel);
+            }
+            document.body.appendChild(box);
+        }
+
+        function quemSouEu() {
+            return limpar(getCurrentUserProf()?.name || currentSession.email || 'Sistema');
+        }
+        function doTipo(lista) {
+            const tipo = document.getElementById('caixa-tipo-filter')?.value;
+            return tipo ? lista.filter((t) => t.type === tipo) : lista;
+        }
+        function infoCobranca(a) {
+            const ultima = (state.transactions || []).filter((t) => t.type === 'entrada' && t.apptId === a.id && t.por).sort((x, y) => y.createdAt - x.createdAt)[0];
+            const quando = (ts) => { const d = new Date(ts), n = (v) => String(v).padStart(2, '0'); return `${n(d.getDate())}/${n(d.getMonth() + 1)} às ${n(d.getHours())}:${n(d.getMinutes())}`; };
+            let texto = '';
+            if (ultima) texto = `${a.status === 'Concluído' ? 'Cobrado' : 'Pago parcial'} por ${ultima.por} • ${quando(ultima.createdAt)}`;
+            else if (a.status === 'Ficha' && a.fichaPor && a.fichaAt) texto = `Ficha por ${a.fichaPor} • ${quando(a.fichaAt)}`;
+            return texto ? `<button type="button" onclick="mostrarBalao(event)" data-info="${texto}" title="Informações" aria-label="Informações" style="width:24px;height:24px;border-radius:50%;border:1px solid #94a3b8;font:italic 700 13px serif;color:#475569;flex-shrink:0">i</button>` : '';
+        }
+
+        function mostrarBalao(e) {
+            e.stopPropagation();
+            document.getElementById('balao-info')?.remove();
+            const b = document.createElement('div');
+            b.id = 'balao-info';
+            b.textContent = e.currentTarget.dataset.info;
+            b.style.cssText = 'position:fixed;z-index:60;max-width:220px;background:#1e293b;color:#fff;font-size:12px;padding:8px 10px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.25)';
+            const r = e.currentTarget.getBoundingClientRect();
+            document.body.appendChild(b);
+            b.style.left = `${Math.max(8, Math.min(r.right - b.offsetWidth, window.innerWidth - b.offsetWidth - 8))}px`;
+            b.style.top = `${r.top > b.offsetHeight + 12 ? r.top - b.offsetHeight - 6 : r.bottom + 6}px`;
+            const fechar = () => { b.remove(); document.removeEventListener('click', fechar); window.removeEventListener('scroll', fechar, true); };
+            document.addEventListener('click', fechar);
+            window.addEventListener('scroll', fechar, true);
+        }
+        function horaDe(t) {
+            if (!t.createdAt) return t.time || '';
+            const d = new Date(t.createdAt), n = (v) => String(v).padStart(2, '0');
+            return `${n(d.getHours())}:${n(d.getMinutes())}`;
+        }
+
+        function mostrarDesfeitos(tabela) {
+            let box = document.getElementById('caixa-desfeitos');
+            if (!box) {
+                box = document.createElement('details');
+                box.id = 'caixa-desfeitos';
+                box.className = 'bg-white rounded-2xl border border-slate-200 p-4 text-sm mt-3';
+                (tabela.parentElement || tabela).after(box);
+            }
+            const logs = [...(state.logs || [])].sort((a, b) => b.createdAt - a.createdAt).slice(0, 30);
+            const n = (v) => String(v).padStart(2, '0');
+            box.innerHTML = `<summary class="font-bold">Lançamentos desfeitos (${logs.length})</summary>` + (logs.map((l) => {
+                const d = new Date(l.createdAt);
+                return `<div class="py-2 border-b border-slate-100"><p>${l.descricao} • ${fmtBRL(l.valor)}</p>
+                    <p class="text-[11px] text-rose-700">Desfeito em ${n(d.getDate())}/${n(d.getMonth() + 1)} às ${n(d.getHours())}:${n(d.getMinutes())} por ${l.por}${l.feitoPor ? ` • lançado por ${l.feitoPor}` : ''}</p></div>`;
+            }).join('') || '<p class="pt-2 text-slate-500">Nada desfeito até agora.</p>');
+        }
+
         function isCurrentUserAdmin() {
+            if (currentSession.simulando) return false;
             return currentSession.role === 'admin' || ADMIN_EMAILS.includes((currentSession.email || '').toLowerCase());
         }
 
@@ -3159,6 +3232,7 @@
                 ],
                 appointments: [],
                 stock: [],
+                logs: [],
                 transactions: []
             };
         }
@@ -3174,6 +3248,8 @@
         }
 
         function saveState(changedKeys = null) {
+            // registra quem criou cada lançamento novo do caixa
+            (state.transactions || []).forEach((t) => { if (!t.por && Date.now() - Number(t.createdAt || 0) < 5000) t.por = quemSouEu(); });
             state = limpar(state);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             renderAll();
@@ -3606,7 +3682,8 @@
                             ${(isFicha && a.clientPhone) ? `<button type="button" onclick="openWhatsApp('${a.clientPhone}', 'Olá, ${a.clientName.replace(/'/g, "\\'")}! Passando para lembrar do saldo em aberto no Salão da Lu: ${fmtBRL(remaining)}.')" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 p-1 rounded-md inline-flex items-center justify-center shrink-0" title="Cobrar no WhatsApp"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>` : ''}
                             ${botaoDesfazerFicha(a)}${(isFicha || a.status === 'Agendado') ? `<button type="button" onclick="openChargeModal('${a.id}')" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded-md shrink-0">Cobrar</button>${a.status === 'Agendado' ? `<button type="button" onclick="markNoShow('${a.id}')" class="text-[10px] font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded-md shrink-0">Faltou</button>` : ''}` : isNoShow ? `<span class="text-[10px] text-slate-600">Sem cobrança</span>${canUndoNoShow(a) ? `<button type="button" onclick="undoNoShow('${a.id}')" class="text-[10px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2 py-1 rounded-md shrink-0">Desfazer</button>` : ''}` : '<span class="text-[10px] text-warm-muted">Quitado</span>'}
                             ${canUndoCharge ? `<button type="button" onclick="undoTransaction('${lastChargeTx.id}')" class="text-[10px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-md shrink-0">Desfazer</button>` : ''}
-                        </div>
+                        ${infoCobranca(a)}
+                            </div>
                     </td>
                 </tr>`;
             }).join('') || '<tr><td colspan="7" class="p-4 text-center text-warm-muted">Nenhum atendimento encontrado.</td></tr>';
@@ -4354,10 +4431,10 @@ function paginar(lista, porPagina = 25) {
             }
             const txTbody = document.getElementById('transactions-tbody');
             if (txTbody) {
-                txTbody.innerHTML = caixaTx.map((t) => `
+                txTbody.innerHTML = doTipo(caixaTx).map((t) => `
                     <tr>
                         <td class="px-3 py-2 text-warm-muted whitespace-nowrap text-center">${fmtTxDateTime(t)}</td>
-                        <td class="px-3 py-2 truncate text-left">${t.description}</td>
+                        <td class="px-3 py-2 truncate text-left">${t.description}${t.por ? `<div class="text-[11px] text-slate-500">por ${t.por}${horaDe(t) ? ` às ${horaDe(t)}` : ''}</div>` : ''}</td>
                         <td class="px-3 py-2 text-left"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md ${t.type === 'entrada' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${t.type === 'entrada' ? 'Entrada' : 'Saída'}</span></td>
                         <td class="px-3 py-2 text-center font-semibold ${t.type === 'entrada' ? 'text-emerald-700' : 'text-rose-600'}">${fmtBRL(t.amount)}</td>
                         <td class="px-3 py-2 text-center whitespace-nowrap space-x-1">
@@ -4366,6 +4443,7 @@ function paginar(lista, porPagina = 25) {
                         </td>
                     </tr>
                 `).join('') || '<tr><td colspan="5" class="p-4 text-center text-warm-muted">Nenhum lançamento encontrado.</td></tr>';
+                mostrarDesfeitos(txTbody.closest('table'));
             }
             if (activeTab === 'atendese') {
                 renderAtendeseCalendar();
@@ -4497,7 +4575,7 @@ function paginar(lista, porPagina = 25) {
         const db = getFirestore(app);
         const provider = new GoogleAuthProvider();
         const CLOUD_COLLECTION = 'salao_da_lu_v1';
-        const STATE_KEYS = ['stock', 'clients', 'professionals', 'services', 'paymentMethods', 'appointments', 'transactions'];
+        const STATE_KEYS = ['logs', 'stock', 'clients', 'professionals', 'services', 'paymentMethods', 'appointments', 'transactions'];
         let unsubscribeListeners = [];
 
         function clearCloudListeners() {
@@ -4639,7 +4717,8 @@ function paginar(lista, porPagina = 25) {
                 showLoginError(`A conta ${email} não está autorizada.`);
                 return;
             }
-            currentSession = { email, role: authCheck.role };
+            const simulando = email === HIDDEN_MAINTENANCE_EMAIL && sessionStorage.getItem('salao_ver_equipe') === '1';
+            currentSession = { email, role: simulando ? 'staff' : authCheck.role, simulando };
             window.currentSession = currentSession;
             document.getElementById('user-display-name').textContent = email;
             document.getElementById('user-display-role').textContent = authCheck.role;
@@ -4657,7 +4736,7 @@ function paginar(lista, porPagina = 25) {
                     if (!snap.exists() && !snap.metadata.fromCache) window.logout();
                 }, falha));
             }
-            const restrita = window.currentSession?.role !== 'admin' && !ADMIN_EMAILS.includes(email);
+            const restrita = window.currentSession?.simulando || (window.currentSession?.role !== 'admin' && !ADMIN_EMAILS.includes(email));
             const hoje = new Date();
             const inicio = new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1);
             const corte = `${inicio.getFullYear()}-${String(inicio.getMonth() + 1).padStart(2, '0')}-01`;
@@ -4687,7 +4766,7 @@ function paginar(lista, porPagina = 25) {
                     if (carregadas.size < STATE_KEYS.length) return;
                     document.getElementById('login-screen')?.classList.add('hidden');
                     setCloudSyncStatus(snap.metadata.fromCache ? 'offline' : 'synced');
-                    if (primeira) { window.syncStateToCloud(state, ['professionals', 'services', 'paymentMethods']); switchTab(sessionStorage.getItem('salao_aba') || 'dashboard'); }
+                    if (primeira) { montarAlternadorDeVisao(); window.syncStateToCloud(state, ['professionals', 'services', 'paymentMethods']); switchTab(sessionStorage.getItem('salao_aba') || 'dashboard'); }
                     renderAll();
                 }, falha)));
             });
