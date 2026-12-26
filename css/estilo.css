@@ -1,0 +1,7 @@
+
+        body { font-family: 'Inter', sans-serif; background-color: #FFF9F7; color: #3D3130; }
+        .tab-active { background-color: #FDE8E1; color: #CC5559; font-weight: 600; }
+        .fade-in { animation: fadeIn 0.2s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+      [id^="modal-"] > form, [id^="modal-"] > div { max-height: 90vh; max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; }
+    
