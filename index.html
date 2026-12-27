@@ -578,6 +578,10 @@
             </div>
             <div id="appt-new-client-phone-wrap" class="hidden space-y-2 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
                 <div>
+                    <label for="appt-client-apelido" class="block text-[10px] font-semibold text-amber-800">Apelido (opcional, só a equipe vê)</label>
+                    <input id="appt-client-apelido" type="text" maxlength="30" class="w-full border border-amber-300 rounded-lg px-3 py-1.5 text-xs bg-white mt-0.5">
+                </div>
+                <div>
                     <label for="appt-client-phone" class="block text-[11px] font-semibold text-amber-800">Cliente nova! Informe o WhatsApp:</label>
                     <input id="appt-client-phone" type="tel" placeholder="(51) 99999-9999" class="w-full border border-amber-300 rounded-lg px-3 py-1.5 text-sm bg-white mt-1">
                 </div>
@@ -599,10 +603,7 @@
                         </select>
                     </div>
                 </div>
-                <div>
-                    <label for="appt-client-apelido" class="block text-[10px] font-semibold text-amber-800">Apelido (opcional, só a equipe vê)</label>
-                    <input id="appt-client-apelido" type="text" maxlength="30" class="w-full border border-amber-300 rounded-lg px-3 py-1.5 text-xs bg-white mt-0.5">
-                </div>
+                
                 <div>
                     <label for="appt-client-address" class="block text-[10px] font-semibold text-amber-800">Endereço (opcional)</label>
                     <input id="appt-client-address" type="text" placeholder="Rua, número, bairro..." class="w-full border border-amber-300 rounded-lg px-3 py-1.5 text-xs bg-white mt-0.5">
@@ -624,6 +625,9 @@
                     <button type="button" onclick="addApptItemRow()" class="text-[11px] font-semibold text-salmon-700 bg-salmon-50 hover:bg-salmon-100 px-2.5 py-1 rounded-lg">+ Adicionar outro</button>
                 </div>
                 <div id="appt-items-container" class="space-y-2"></div>
+                <label class="block text-xs font-semibold text-warm-muted">Auxiliar (opcional)
+                    <select id="appt-auxiliar" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm mt-1 bg-white"></select>
+                </label>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div class="space-y-1">
@@ -716,6 +720,7 @@
                 </button>
             </div>
             <input id="charge-appt-id" type="hidden">
+            <div id="charge-prof" style="border:2px solid #e11d48;background:#fff1f2;border-radius:12px;padding:8px 12px;font-size:15px;font-weight:800;color:#9f1239"></div>
             <div id="charge-summary" class="text-xs bg-cream border border-salmon-100 rounded-xl p-3 space-y-1"></div>
             <div class="space-y-1">
                 <label for="charge-amount" class="block text-xs font-semibold text-warm-muted">Valor a pagar agora (R$) — parcial ou total</label>
@@ -785,8 +790,8 @@
         <form onsubmit="saveClient(event)" class="bg-white w-full max-w-md rounded-2xl p-6 space-y-3.5 shadow-xl">
             <h3 id="modal-client-title" class="font-bold text-lg">Nova Cliente</h3>
             <input id="client-id" type="hidden">
+            <input id="client-name" required placeholder="Nome completo" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
             <input id="client-apelido" maxlength="30" placeholder="Apelido (só a equipe vê)" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm mb-2">
-<input id="client-name" required placeholder="Nome completo" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
             <input id="client-phone" required placeholder="WhatsApp (ex.: 51999999999)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
             <div class="grid grid-cols-2 gap-2">
                 <select id="client-birth-day" class="border border-salmon-200 rounded-xl px-3 py-2 text-sm bg-white"><option value="">Dia (opcional)</option></select>
@@ -879,6 +884,7 @@
             <input id="service-id" type="hidden">
             <input id="service-name" required placeholder="Nome do serviço" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
             <input id="service-price" type="number" step="0.01" min="0" required placeholder="Valor (R$)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
+            <input id="service-fixo" type="number" step="0.01" min="0" placeholder="Valor fixo para a profissional (vazio = porcentagem)" class="w-full border border-salmon-200 rounded-xl px-3.5 py-2.5 text-sm">
             <div class="flex justify-end gap-2">
                 <button type="button" onclick="closeModal('modal-service')" class="px-4 py-2 text-sm text-warm-muted">Cancelar</button>
                 <button type="submit" class="px-4 py-2 text-sm font-semibold bg-salmon-600 text-white rounded-xl">Salvar</button>
@@ -1528,6 +1534,10 @@
         }
 
         function saveAppointment(e) {
+            const idsAntes = new Set(state.appointments.map((a) => a.id));
+            // lidos antes de o formulário ser limpo
+            const auxEscolhido = document.getElementById('appt-auxiliar').value;
+            const idEditado = document.getElementById('appt-edit-id').value;
             const enviarZap = !e?.submitter?.dataset?.semZap;
             e.preventDefault();
             const editId = document.getElementById('appt-edit-id')?.value || '';
@@ -1652,7 +1662,7 @@
                 document.getElementById('appt-edit-id').value = '';
                 e.target.reset();
                 closeModal('modal-appointment');
-                saveState(createdNewClient ? ['appointments', 'clients'] : ['appointments']);
+                aplicarAuxiliar(idsAntes, auxEscolhido, idEditado); saveState(createdNewClient ? ['appointments', 'clients'] : ['appointments']);
                 showToast('Agendamento atualizado!');
                 if (antes && antes !== datetime && clientPhone) {
                     if (enviarZap) openWhatsApp(clientPhone, `Olá, ${clientName}! Seu horário no Salão da Lu foi remarcado de ${fmtDateTimeShort(antes)} para ${fmtDateTimeShort(datetime)}.`);
@@ -1691,7 +1701,7 @@
                 if (dateEl) dateEl.value = datetime.slice(0, 10);
                 agendaFilterMode = 'date';
             }
-            saveState(createdNewClient ? ['appointments', 'clients'] : ['appointments']);
+            aplicarAuxiliar(idsAntes, auxEscolhido, idEditado); saveState(createdNewClient ? ['appointments', 'clients'] : ['appointments']);
             showToast('Agendamento salvo!');
             if (clientPhone) {
                 if (enviarZap) openWhatsApp(clientPhone, `Olá, ${clientName}! Seu agendamento no Salão da Lu foi confirmado para ${fmtDateTimeShort(datetime)}.\n\n(${createdNames.join(', ') || 'Serviço'} • ${fmtDuration(duration)})`);
@@ -1705,6 +1715,7 @@
             document.getElementById('modal-appointment-title').textContent = 'Editar Agendamento';
             document.getElementById('appt-submit-btn').textContent = 'Salvar & WhatsApp';
             document.getElementById('appt-submit-sem').textContent = 'Salvar';
+            prepararAuxiliar(a.assistantProfId);
             document.getElementById('appt-client').value = a.clientName || '';
             document.getElementById('appt-client').dataset.clientId = state.clients.find((c) => c.name === a.clientName && c.phone === a.clientPhone)?.id || '';
             document.getElementById('appt-datetime').value = a.datetime || `${getTodayISO()}T09:00`;
@@ -2010,6 +2021,8 @@
             const paid = Number(appt.paidAmount || 0);
             const remaining = Math.max(0, Number(appt.price || 0) - paid);
             document.getElementById('charge-appt-id').value = appt.id;
+            const nomeProf = state.professionals.find((p) => p.id === appt.profId)?.name || appt.profName || 'não informado';
+            document.getElementById('charge-prof').textContent = `Atendimento de: ${nomeProf}`;
             const pmSel = document.getElementById('charge-method');
             const methods = state.paymentMethods || [];
             if (pmSel) {
@@ -2031,7 +2044,7 @@
                 assistSel.value = appt.assistantProfId || '';
             }
             if (assistAmt) assistAmt.value = appt.assistantAmount ? Number(appt.assistantAmount).toFixed(2) : '';
-            if (assistCb) assistCb.checked = Boolean(appt.assistantProfId && Number(appt.assistantAmount || 0) > 0);
+            if (assistCb) assistCb.checked = Boolean(appt.assistantProfId);
             toggleChargeAssistant();
             const chargeAmtEl = document.getElementById('charge-amount');
             if (chargeAmtEl) {
@@ -2099,6 +2112,10 @@
         function confirmCharge(e) {
             const enviarZap = !e?.submitter?.dataset?.semZap;
             e.preventDefault();
+            if (document.getElementById('charge-has-assistant')?.checked && !(Number(document.getElementById('charge-assistant-amount').value) > 0)) {
+                showToast('Informe o valor do auxiliar ou desmarque a opção.', 'error');
+                return;
+            }
             const appt = (state.appointments || []).find((a) => a.id === document.getElementById('charge-appt-id').value);
             if (!appt) return;
             const pm = getSelectedChargePaymentMethod();
@@ -2335,7 +2352,11 @@
                 if (a.profId === profId) {
                     const commRate = Number(a.commission ?? prof?.commission ?? 0) / 100;
                     const parteAux = a.assistantProfId && a.assistantProfId !== profId ? Number(a.assistantAmount || 0) : 0;
-                    const grossComm = Math.max(0, paidBase * commRate - parteAux);
+                    // valor fixo: a profissional é paga primeiro, até o limite do que já entrou
+                    const fixo = Number(a.fixo || 0);
+                    const grossComm = fixo
+                        ? Math.max(0, Math.min(fixo, paidBase) - parteAux)
+                        : Math.max(0, paidBase * commRate - parteAux);
                     const alreadyPaid = Number(a.staffPaidAmount || 0);
                     const remaining = Math.max(0, Number((grossComm - alreadyPaid).toFixed(2)));
                     if (remaining > 0.009) {
@@ -2991,11 +3012,13 @@
             const id = document.getElementById('service-id')?.value || '';
             const name = document.getElementById('service-name').value.trim();
             const price = Number(document.getElementById('service-price').value) || 0;
+            const campoFixo = Math.max(0, Number(document.getElementById('service-fixo').value) || 0);
+            const extra = isCurrentUserAdmin() && campoFixo ? { fixo: campoFixo } : {};
             if (id) {
                 const s = (state.services || []).find((x) => x.id === id);
-                if (s) { s.name = name; s.price = price; }
+                if (s) { s.name = name; s.price = price; if (isCurrentUserAdmin()) s.fixo = campoFixo; }
             } else {
-                state.services.push({ id: uid(), name, price });
+                state.services.push({ id: uid(), name, price, ...extra });
             }
             if (document.getElementById('service-id')) document.getElementById('service-id').value = '';
             e.target.reset();
@@ -3010,6 +3033,7 @@
             document.getElementById('service-id').value = s.id;
             document.getElementById('service-name').value = s.name || '';
             document.getElementById('service-price').value = Number(s.price) || 0;
+            document.getElementById('service-fixo').value = s.fixo || '';
             document.getElementById('modal-service-title').textContent = 'Editar Serviço';
             openModal('modal-service');
         }
@@ -3081,6 +3105,42 @@
             if (!t.createdAt) return t.time || '';
             const d = new Date(t.createdAt), n = (v) => String(v).padStart(2, '0');
             return `${n(d.getHours())}:${n(d.getMinutes())}`;
+        }
+
+        const opcoesAuxiliar = (atual) => '<option value="">Sem auxiliar</option>' + (state.professionals || [])
+            .filter((p) => (p.email || '').toLowerCase() !== HIDDEN_MAINTENANCE_EMAIL && !p.blocked)
+            .map((p) => `<option value="${p.id}" ${p.id === atual ? 'selected' : ''}>${p.name}</option>`).join('');
+        function prepararAuxiliar(atual) {
+            document.getElementById('appt-auxiliar').innerHTML = opcoesAuxiliar(atual);
+        }
+        function definirAuxiliar(a, profId) {
+            if (Number(a.assistantPaidAmount || 0) > 0 || (Number(a.paidAmount || 0) > 0 && Number(a.assistantAmount || 0) > 0)) return false;
+            const p = state.professionals.find((x) => x.id === profId && x.id !== a.profId);
+            a.assistantProfId = p?.id || '';
+            a.assistantProfName = p?.name || '';
+            if (!p) a.assistantAmount = 0;
+            return true;
+        }
+        function aplicarAuxiliar(idsAntes, escolhido, editado) {
+            state.appointments.filter((a) => !a.isBlocked && (!idsAntes.has(a.id) || a.id === editado))
+                .forEach((a) => definirAuxiliar(a, escolhido));
+        }
+        function botaoAuxiliar(a) {
+            if (!['Agendado', 'Ficha'].includes(a.status)) return '';
+            return `<button type="button" onclick="abrirAuxiliar('${a.id}')" class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-1 rounded-lg">${a.assistantProfId ? `Aux: ${a.assistantProfName}` : '+ Auxiliar'}</button>`;
+        }
+        function abrirAuxiliar(id) {
+            const a = state.appointments.find((x) => x.id === id);
+            if (!a) return;
+            janela('Auxiliar do atendimento', `<p class="mb-2">${a.clientName} • ${a.serviceName}</p>
+                <select id="aux-escolha" class="w-full border rounded-lg p-2 mb-2">${opcoesAuxiliar(a.assistantProfId)}</select>
+                <button type="button" onclick="salvarAuxiliar('${a.id}')" class="w-full py-2 rounded-xl bg-emerald-600 text-white font-semibold">Salvar</button>`);
+        }
+        function salvarAuxiliar(id) {
+            const a = state.appointments.find((x) => x.id === id);
+            if (!a || !definirAuxiliar(a, document.getElementById('aux-escolha').value)) return showToast('Já há pagamento registrado para o auxiliar.', 'error');
+            document.getElementById('modal-extra').remove();
+            saveState(['appointments']);
         }
 
         function mostrarDesfeitos(tabela) {
@@ -3251,6 +3311,11 @@
         }
 
         function saveState(changedKeys = null) {
+            (state.appointments || []).forEach((a) => {
+                if (a.isBlocked || Number(a.paidAmount || 0) > 0) return;
+                const fixo = Number((state.services || []).find((x) => x.name === a.serviceName)?.fixo || 0);
+                if (fixo) a.fixo = fixo; else if (a.fixo) a.fixo = 0;
+            });
             // registra quem criou cada lançamento novo do caixa
             (state.transactions || []).forEach((t) => { if (!t.por && Date.now() - Number(t.createdAt || 0) < 5000) t.por = quemSouEu(); });
             state = limpar(state);
@@ -3427,6 +3492,7 @@
         }
 
         function openModal(id) {
+            if (id === 'modal-appointment') prepararAuxiliar();
             if (id === 'modal-payment-method' && !isCurrentUserAdmin()) {
                 showToast('Apenas administradores podem gerenciar métodos de pagamento.', 'error');
                 return;
@@ -3527,7 +3593,7 @@
             el?.classList.add('hidden');
             el?.classList.remove('flex');
             const form = el?.querySelector('form');
-            if (id === 'modal-appointment') delete document.getElementById('appt-client').dataset.clientId;
+            if (id === 'modal-appointment') { delete document.getElementById('appt-client').dataset.clientId; prepararAuxiliar(); }
             if (id === 'modal-prof') {
                 if (document.getElementById('prof-id')) document.getElementById('prof-id').value = '';
                 form?.reset();
@@ -3685,7 +3751,7 @@
                             ${(isFicha && a.clientPhone) ? `<button type="button" onclick="openWhatsApp('${a.clientPhone}', 'Olá, ${a.clientName.replace(/'/g, "\\'")}! Passando para lembrar do saldo em aberto no Salão da Lu: ${fmtBRL(remaining)}.')" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 p-1 rounded-md inline-flex items-center justify-center shrink-0" title="Cobrar no WhatsApp"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>` : ''}
                             ${botaoDesfazerFicha(a)}${(isFicha || a.status === 'Agendado') ? `<button type="button" onclick="openChargeModal('${a.id}')" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded-md shrink-0">Cobrar</button>${a.status === 'Agendado' ? `<button type="button" onclick="markNoShow('${a.id}')" class="text-[10px] font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded-md shrink-0">Faltou</button>` : ''}` : isNoShow ? `<span class="text-[10px] text-slate-600">Sem cobrança</span>${canUndoNoShow(a) ? `<button type="button" onclick="undoNoShow('${a.id}')" class="text-[10px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2 py-1 rounded-md shrink-0">Desfazer</button>` : ''}` : '<span class="text-[10px] text-warm-muted">Quitado</span>'}
                             ${canUndoCharge ? `<button type="button" onclick="undoTransaction('${lastChargeTx.id}')" class="text-[10px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-md shrink-0">Desfazer</button>` : ''}
-                        ${infoCobranca(a)}
+                        ${botaoAuxiliar(a)}${infoCobranca(a)}
                             </div>
                     </td>
                 </tr>`;
@@ -4781,8 +4847,26 @@ function paginar(lista, porPagina = 25) {
             }
         };
 
+        const LIMITE_SESSAO = 8 * 60 * 60 * 1000;
+        const CHAVE_SESSAO = 'salao_login_em';
+        async function conferirSessao() {
+            const inicio = Number(localStorage.getItem(CHAVE_SESSAO) || 0);
+            if (!auth.currentUser || !inicio || Date.now() - inicio < LIMITE_SESSAO) return false;
+            localStorage.removeItem(CHAVE_SESSAO);
+            await window.logout();
+            showToast('Sessão encerrada após 8 horas. Entre novamente.', 'error');
+            return true;
+        }
+        setInterval(conferirSessao, 60000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) conferirSessao(); });
+
         onAuthStateChanged(auth, async (user) => {
             clearCloudListeners();
+            if (!user?.email) localStorage.removeItem(CHAVE_SESSAO);
+            else {
+                if (!localStorage.getItem(CHAVE_SESSAO)) localStorage.setItem(CHAVE_SESSAO, String(Date.now()));
+                if (await conferirSessao()) return;
+            }
             const statusEl = document.getElementById('app-status-text');
             if (!user?.email) {
                 if (statusEl) statusEl.textContent = 'Pronto para entrar.';
